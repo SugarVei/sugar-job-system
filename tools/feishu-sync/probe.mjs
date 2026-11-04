@@ -101,7 +101,12 @@ export async function ensureSourceLogin(page) {
   await login.click();
   const frame = page.frameLocator('iframe[src*="accounts.feishu.cn/accounts/page/login"]');
   const account = frame.getByText(accountName, { exact: true });
-  await account.waitFor({ state: 'visible', timeout: 30_000 }).catch(() => {
+  await account.waitFor({ state: 'visible', timeout: 30_000 }).catch(async () => {
+    const loginFrame = page.frames().find((candidate) => candidate.url().includes('/accounts/page/login'));
+    const prompt = loginFrame ? await loginFrame.locator('body').innerText().catch(() => '') : '';
+    console.log(JSON.stringify({ loginCheck: { accountChooser: /选择.*账号|切换.*账号/u.test(prompt),
+      verificationRequired: /验证码|扫码|安全验证|账号异常|帐号异常/u.test(prompt), frameLoaded: Boolean(prompt),
+      authorizationExpired: /密码|手机号|邮箱/u.test(prompt) } }));
     throw new Error('INTERACTIVE_LOGIN_REQUIRED: 飞书要求重新验证，不能自动选择已授权账号。');
   });
   if (await account.count() !== 1) throw new Error('AMBIGUOUS_LOGIN_ACCOUNT');
@@ -194,7 +199,7 @@ export async function main(command = process.argv[2]) {
   const output = join(stateDir, 'output');
   await mkdir(output, { recursive: true });
   const options = {
-    ...(process.env.FEISHU_BROWSER_CHANNEL === 'chromium' ? {} : { channel: process.env.FEISHU_BROWSER_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) }),
+    channel: process.env.FEISHU_BROWSER_CHANNEL || (process.platform === 'win32' ? 'chrome' : 'chromium'),
     headless: command !== 'login' && process.env.FEISHU_HEADED !== '1',
   };
   let browser;
