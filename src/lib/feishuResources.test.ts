@@ -23,6 +23,11 @@ test('source record IDs survive text edits and distinguish interviews with ident
   assert.equal(after[0].id, before[0].id);
   assert.notEqual(after[0].answer, before[0].answer);
 });
+test('separates a company name from an unspaced company and role heading', () => {
+  const result = parseExperienceBlocks([{ ...blocks[0], text: '面经分享·腾讯IEG消费互联网营销一面二面' }, blocks[1]]);
+  assert.equal(result[0].company, '腾讯');
+  assert.equal(result[0].role, 'IEG消费互联网营销一面二面');
+});
 test('rejects empty, partial and duplicate-ID snapshots', () => {
   assert.throws(() => parseExperienceBlocks([blocks[0]]), /INVALID_EXPERIENCE_BODY/u);
   assert.throws(() => validateSourceExperiences([]), /INVALID_EXPERIENCE_COUNT/u);

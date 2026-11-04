@@ -174,7 +174,7 @@ function ExperienceShare() {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[308px_minmax(0,1fr)] gap-[18px] min-h-0 flex-1" style={{ height: '100%' }}>
+    <div className="grid grid-cols-1 grid-rows-[360px_minmax(480px,1fr)] lg:grid-cols-[308px_minmax(0,1fr)] lg:grid-rows-1 gap-[18px] min-h-0 flex-1 overflow-y-auto lg:overflow-visible" style={{ height: '100%' }}>
       <aside style={{ ...CARD, borderRadius: 20, overflow: 'hidden', minHeight: 0, height: '100%', display: 'flex', flexDirection: 'column' }}>
         <div style={{ padding: '22px 20px 16px', borderBottom: '1px solid #eee6da' }}>
           <div style={{ fontSize: 12, color: '#a65a3c', fontWeight: 700, letterSpacing: '.03em' }}>资料目录</div>
