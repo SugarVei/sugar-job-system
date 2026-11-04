@@ -24,10 +24,12 @@ jobs:
     concurrency:
       group: feishu-authenticated-source-session
       cancel-in-progress: false
-    env:
-      FEISHU_SYNC_STATE_DIR: ${{ runner.temp }}/sugar-feishu-state
-      FEISHU_SESSION_CACHE_DIR: ${{ runner.temp }}/sugar-feishu-encrypted-cache
     steps:
+      - name: Initialize private runner directories
+        shell: bash
+        run: |
+          echo "FEISHU_SYNC_STATE_DIR=$RUNNER_TEMP/sugar-feishu-state" >> "$GITHUB_ENV"
+          echo "FEISHU_SESSION_CACHE_DIR=$RUNNER_TEMP/sugar-feishu-encrypted-cache" >> "$GITHUB_ENV"
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           persist-credentials: false
