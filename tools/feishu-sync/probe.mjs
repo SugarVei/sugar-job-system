@@ -92,6 +92,24 @@ async function findExport(page) {
   ]);
 }
 
+export async function ensureSourceLogin(page) {
+  await page.locator('.suite-more-menu button[data-e2e="suite-more-btn"]:visible, button.more-btn:not(.header-ssr-layout-component-MoreBtn):visible').first().waitFor({ timeout: 90_000 });
+  const login = page.getByText('登录/注册', { exact: true });
+  if (!await login.isVisible()) return;
+  const accountName = process.env.FEISHU_ACCOUNT_DISPLAY_NAME;
+  if (!accountName) throw new Error('ACCOUNT_SELECTION_NOT_CONFIGURED');
+  await login.click();
+  const frame = page.frameLocator('iframe[src*="accounts.feishu.cn/accounts/page/login"]');
+  const account = frame.getByText(accountName, { exact: true });
+  await account.waitFor({ state: 'visible', timeout: 30_000 }).catch(() => {
+    throw new Error('INTERACTIVE_LOGIN_REQUIRED: 飞书要求重新验证，不能自动选择已授权账号。');
+  });
+  if (await account.count() !== 1) throw new Error('AMBIGUOUS_LOGIN_ACCOUNT');
+  await account.click();
+  await login.waitFor({ state: 'hidden', timeout: 30_000 });
+  console.log('Renewed Feishu login using the previously authorized account.');
+}
+
 export async function openExportMenu(page) {
   // Feishu can leave the SSR header mounted beside the hydrated header.
   // Exclude its placeholder even after stage-0 disappears, and select only a
@@ -247,6 +265,7 @@ export async function main(command = process.argv[2]) {
       await page.screenshot({ path: join(output, 'inspect.png') });
       return;
     }
+    await ensureSourceLogin(page);
     const download = await downloadWorkbook(page);
     const pending = join(output, 'catalog.pending.xlsx');
     await download.saveAs(pending);

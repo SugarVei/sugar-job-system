@@ -15,6 +15,7 @@
 - `public.feishu_sync_resources` 提供只读共享快照和最近成功/失败时间。RLS 开启，网页账号不能写入；所有写入由签名 Edge Function 完成。失败只更新状态，保留上次正文和成功时间。
 - 网站分别显示招聘和面经同步状态，面经按云端快照读取，失败时保留已有内容。原文修改日期与同步检查日期分开显示。
 - 登录续期仍受飞书有效期、设备/IP 校验和下载权限约束；任务不能绕过扫码、验证码或平台账号验证。
+- `FEISHU_ACCOUNT_DISPLAY_NAME` 记录用户已授权账号在飞书账号选择器中的显示名。当访问令牌失效时，自动点击登录并选择这个账号，通过已有 SSO 授权续登录；账号不唯一、授权失效或出现验证要求时停止，不尝试其他账号。
 
 部署资源函数：`npm run build:resource-sync`，将 `node_modules/.resource-sync/index.js` 部署为 Supabase `feishu-resource-sync`。与原公司库同步使用相同的 Ed25519 请求验证；平台 JWT 校验关闭，因为函数自行认证。
 

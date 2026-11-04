@@ -60,6 +60,7 @@ jobs:
           FEISHU_AUTH_STATE: ${{ env.FEISHU_SYNC_STATE_DIR }}/session-state.json
           FEISHU_SESSION_GZIP_B64: ${{ secrets.FEISHU_SESSION_GZIP_B64 }}
           FEISHU_BROWSER_CHANNEL: chromium
+          FEISHU_ACCOUNT_DISPLAY_NAME: ${{ vars.FEISHU_ACCOUNT_DISPLAY_NAME }}
           FEISHU_REFRESH_SESSION: '1'
         run: node tools/feishu-sync/cloud-export.mjs
       - name: Read the complete interview document
