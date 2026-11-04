@@ -4,6 +4,20 @@
 
 ## 云端执行
 
+### 2026-11-04 更新
+
+- 招聘同步保留每天美东时间 08:17；新增 `.github/workflows/feishu-experience-sync.yml`，每周一美东时间 08:43 同步面经。GitHub 排队可能推迟实际运行时间。
+- 两个任务复用 `feishu-source-sync.yml`，串行读取同一个飞书账号。依赖安装不接触登录凭据；下载步骤只读取飞书会话，写库步骤只获得同步签名密钥。
+- `FEISHU_SESSION_CIPHER_KEY` 是独立的 32 字节 Base64 AES-256-GCM 密钥，保存在 GitHub Secret。每次成功读取后保存更新的登录状态，仅将认证加密后的密文缓存到 GitHub Actions；不公开 Cookies、登录证明、密码、Excel 或原始浏览器状态。
+- `FEISHU_SESSION_GENERATION` 是仓库 Variable。手动登录续期并更新 `FEISHU_SESSION_GZIP_B64` 后，同时把它改为一个新的版本号，例如日期时间，以跳过旧会话缓存。
+- 新增 `FEISHU_RESOURCE_SYNC_URL` Variable 指向 `feishu-resource-sync` Edge Function；`FEISHU_EXPERIENCE_SYNC_ENABLED=true` 开启每周同步。
+- 面经入口从侧栏“💎面经分享”实时发现，校验文档标题，连续滚动收集完整正文。按来源记录 ID 保持稳定，不把目录当成正文，不生成或改写原文。空内容、采集缺块或篇数大幅减少均拒绝发布。
+- `public.feishu_sync_resources` 提供只读共享快照和最近成功/失败时间。RLS 开启，网页账号不能写入；所有写入由签名 Edge Function 完成。失败只更新状态，保留上次正文和成功时间。
+- 网站分别显示招聘和面经同步状态，面经按云端快照读取，失败时保留已有内容。原文修改日期与同步检查日期分开显示。
+- 登录续期仍受飞书有效期、设备/IP 校验和下载权限约束；任务不能绕过扫码、验证码或平台账号验证。
+
+部署资源函数：`npm run build:resource-sync`，将 `node_modules/.resource-sync/index.js` 部署为 Supabase `feishu-resource-sync`。与原公司库同步使用相同的 Ed25519 请求验证；平台 JWT 校验关闭，因为函数自行认证。
+
 工作流为 `.github/workflows/feishu-catalog-sync.yml`，每天美东时间 08:17 运行，时区为 `America/New_York`，随夏令时调整；电脑无需开机。执行可能受 GitHub 队列影响。
 
 - `FEISHU_SESSION_GZIP_B64`：独立飞书登录会话，保存在 GitHub 加密 Secret。

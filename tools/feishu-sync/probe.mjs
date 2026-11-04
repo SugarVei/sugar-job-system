@@ -49,6 +49,30 @@ export function cloudSessionState(stored) {
   return { cookies, origins };
 }
 
+export async function navigateSource(page, url, timeout = 60_000) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try { return await page.goto(url, { waitUntil: 'domcontentloaded', timeout }); }
+    catch (error) {
+      if (attempt === 2 || !/net::ERR_|Timeout/iu.test(error.message)) throw error;
+      await page.waitForTimeout(1000 * (attempt + 1));
+    }
+  }
+}
+
+export async function saveCloudSession(context, stateDir) {
+  const authPage = await context.newPage();
+  try {
+    await navigateSource(authPage, 'https://accounts.feishu.cn/robots.txt');
+  } finally { await authPage.close(); }
+  const { cookies, origins } = cloudSessionState(await context.storageState());
+  const state = JSON.stringify({ cookies, origins });
+  const compressed = gzipSync(Buffer.from(state)).toString('base64');
+  if (Buffer.byteLength(compressed) > 47_000) throw new Error('SESSION_TOO_LARGE');
+  await writeFile(join(stateDir, 'session-state.json'), state, { mode: 0o600 });
+  await writeFile(join(stateDir, 'session-gzip.b64'), compressed, { mode: 0o600 });
+  return { saved: true, cookieCount: cookies.length, authOriginCount: origins.length, compressedBytes: Buffer.byteLength(compressed) };
+}
+
 async function firstVisible(locators) {
   for (const locator of locators) {
     for (const item of await locator.all()) {
@@ -69,14 +93,20 @@ export async function openExportMenu(page) {
   // Feishu can leave the SSR header mounted beside the hydrated header.
   // Exclude its placeholder even after stage-0 disappears, and select only a
   // visible live button so duplicate/hidden headers cannot break strict mode.
-  const menu = page.locator('button.more-btn:not(.header-ssr-layout-component-MoreBtn):not(.header-ssr-layout-stage-0):visible').first();
+  const menu = page.locator('.suite-more-menu button[data-e2e="suite-more-btn"]:visible, button.more-btn:not(.header-ssr-layout-component-MoreBtn):not(.header-ssr-layout-stage-0):visible').first();
   await menu.waitFor({ state: 'visible', timeout: 90_000 });
   const direct = await findExport(page);
   if (direct) return direct;
-  await menu.click();
-  await page.getByText(/^(导出|Export)$/iu, { exact: true }).first().waitFor({ state: 'visible', timeout: 5000 })
-    .catch(() => { throw new Error('AUTH_OR_PERMISSION_REQUIRED: 当前会话没有导出入口，请重新登录并检查下载权限。'); });
-  return findExport(page);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await menu.click();
+    await page.getByText(/^(导出|Export)$/iu, { exact: true }).first().waitFor({ state: 'visible', timeout: 10_000 }).catch(() => {});
+    const item = await findExport(page);
+    if (item) return item;
+    // The header can become interactive before its menu permissions finish
+    // loading. Close that partial menu and retry against the hydrated control.
+    await page.keyboard.press('Escape');
+  }
+  throw new Error('AUTH_OR_PERMISSION_REQUIRED: 当前会话没有导出入口，请重新登录并检查下载权限。');
 }
 
 export async function downloadWorkbook(page) {
@@ -147,7 +177,7 @@ export async function main(command = process.argv[2]) {
   const stateFile = process.env.FEISHU_AUTH_STATE;
   let storedState;
   if (stateB64 || stateFile) {
-    storedState = JSON.parse(stateB64 ? gunzipSync(Buffer.from(stateB64, 'base64')).toString('utf8') : await readFile(stateFile, 'utf8'));
+    storedState = JSON.parse(stateFile ? await readFile(stateFile, 'utf8') : gunzipSync(Buffer.from(stateB64, 'base64')).toString('utf8'));
     browser = await chromium.launch(options);
   }
   const contextOptions = {
@@ -198,7 +228,7 @@ export async function main(command = process.argv[2]) {
       console.log('LOGIN_WINDOW_CLOSED: 登录窗口已关闭。是否有有效导出权限仍需运行 export 验证。');
       return;
     }
-    await page.goto(SOURCE_URL, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+    await navigateSource(page, SOURCE_URL);
     // Grid headers may be painted on a canvas, so do not wait for a DOM text
     // locator for 公司名称. Wait for the surrounding page shell instead.
     await page.locator('body').filter({ hasText: /校招汇总表|登录|Log In/iu }).waitFor({ state: 'visible', timeout: 30_000 });
@@ -219,7 +249,13 @@ export async function main(command = process.argv[2]) {
     await rename(pending, file);
     await writeFile(join(output, 'last-success.pending.json'), JSON.stringify({ ...report, checkedAt, file, source: SOURCE_URL, databaseWritten: false }, null, 2), 'utf8');
     await rename(join(output, 'last-success.pending.json'), join(output, 'last-success.json'));
+    if (process.env.FEISHU_REFRESH_SESSION === '1') await saveCloudSession(context, stateDir);
     console.log(JSON.stringify({ ...report, file, databaseWritten: false }, null, 2));
+  } catch (error) {
+    if (process.env.FEISHU_DEBUG_SCREENSHOT === '1' && !closed) {
+      await page.screenshot({ path: join(output, 'export-error.png') }).catch(() => {});
+    }
+    throw error;
   } finally {
     if (!closed) await context.close();
     if (browser) await browser.close();

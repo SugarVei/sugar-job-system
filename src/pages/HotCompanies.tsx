@@ -27,6 +27,8 @@ import {
 } from '../hooks/useHotCompanyCatalog';
 import { EXCEL_CAMPUS_UPDATE_DATES } from '../data/excelCampusRecruitmentUpdateDates';
 import { recentCatalogUpdateDates } from '../lib/standardCompanyImport';
+import { useFeishuResource } from '../hooks/useFeishuResource';
+import FeishuSyncStatus from '../components/FeishuSyncStatus';
 
 const ALL = ALL_GROUP_NAME;
 const ALL_RECRUITMENT_STATUSES = 'all';
@@ -76,6 +78,7 @@ function updateDateForCompany(company: HotCompany) {
 }
 
 export default function HotCompanies() {
+  const { resource: syncResource, error: syncError } = useFeishuResource('company-catalog');
   const { setScreen, setQuery, setHeaderChrome } = useAppShell();
   const { user } = useAuth();
   const { requireActiveConfig } = useApiKeys();
@@ -416,7 +419,7 @@ export default function HotCompanies() {
         </button>)}
         <button type="button" className="hc-total-filter" aria-pressed={activeRecruitmentStatus === ALL_RECRUITMENT_STATUSES} title={`标准公司 ${standardCompanyCount} 家 · 我添加 ${accountOnlyCompanyCount} 家 · ${latestCheckLabel}`} onClick={() => { setActiveRecruitmentStatus(ALL_RECRUITMENT_STATUSES); setPageIndex(0); }}><Info size={20} /><span>每日自动核查<br />共 {recruitmentOverviewCompanyCount.toLocaleString()} 家公司</span></button>
       </section>
-
+      <FeishuSyncStatus resource={syncResource} error={syncError} />
       <div className={`hc-workspace${discoveryOpen ? '' : ' hc-workspace-collapsed'}`}>
       <div className="hc-company-browser">
         <section className="hc-filters" aria-label="筛选公司">

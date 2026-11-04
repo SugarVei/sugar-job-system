@@ -16,6 +16,8 @@ import { interviewCompanyKey } from '../lib/interviewApplicationMatch';
 import type { DateTime } from 'luxon';
 import { interviewDate, interviewInputToISO, interviewTimeInput, moveInterviewToHour } from '../lib/interviewCalendar';
 import { IMPORTED_EXPERIENCE_ARTICLES } from '../data/interviewExperienceData';
+import { useFeishuResource } from '../hooks/useFeishuResource';
+import FeishuSyncStatus from '../components/FeishuSyncStatus';
 
 const TYPES: InterviewType[] = ['电话', '视频', '现场'];
 
@@ -156,16 +158,19 @@ function ModuleToggle({ active, onChange }: { active: 'calendar' | 'experience';
 }
 
 function ExperienceShare() {
+  const { resource, error: syncError } = useFeishuResource('interview-experiences');
+  const sourceArticles = resource?.data.articles;
+  const allArticles = sourceArticles?.length ? [...EXPERIENCE_ARTICLES.filter((article) => article.category === 'common'), ...sourceArticles] : EXPERIENCE_ARTICLES;
   const [category, setCategory] = useState<ExperienceCategory>('common');
   const [selectedId, setSelectedId] = useState('common-06');
-  const articles = EXPERIENCE_ARTICLES.filter((article) => article.category === category);
-  const selected = EXPERIENCE_ARTICLES.find((article) => article.id === selectedId && article.category === category) ?? articles[0];
+  const articles = allArticles.filter((article) => article.category === category);
+  const selected = allArticles.find((article) => article.id === selectedId && article.category === category) ?? articles[0];
 
   if (!selected) return null;
 
   const switchCategory = (next: ExperienceCategory) => {
     setCategory(next);
-    setSelectedId(EXPERIENCE_ARTICLES.find((article) => article.category === next)?.id ?? '');
+    setSelectedId(allArticles.find((article) => article.category === next)?.id ?? '');
   };
 
   return (
@@ -175,6 +180,7 @@ function ExperienceShare() {
           <div style={{ fontSize: 12, color: '#a65a3c', fontWeight: 700, letterSpacing: '.03em' }}>资料目录</div>
           <div style={{ fontSize: 18, fontWeight: 750, marginTop: 7 }}>{category === 'common' ? '通用问题导航' : '公司岗位导航'}</div>
           <div style={{ color: 'var(--sugar-ink-tertiary)', fontSize: 12.5, marginTop: 5 }}>{category === 'common' ? '整理面试中高频出现的问题' : '按公司和岗位整理真实面经'}</div>
+          <FeishuSyncStatus resource={resource} error={syncError} weekly />
         </div>
         <div className="grid grid-cols-2 gap-2" style={{ padding: 12, borderBottom: '1px solid #eee6da' }}>
           {([
@@ -274,7 +280,9 @@ function ExperienceShare() {
             {selected.answer}
           </div>
         </section>
-
+        <div style={{ marginTop: 22, fontSize: 12, color: 'var(--sugar-ink-tertiary)' }}>
+          来源：{category === 'company' && resource?.source_url ? <a href={resource.source_url} target="_blank" rel="noreferrer">{selected.source}</a> : selected.source}
+        </div>
       </article>
     </div>
   );

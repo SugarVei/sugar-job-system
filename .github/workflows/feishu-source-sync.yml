@@ -1,0 +1,94 @@
+name: Feishu authenticated source sync
+on:
+  workflow_call:
+    inputs:
+      resource:
+        type: string
+        required: true
+      mode:
+        type: string
+        default: preview
+    secrets:
+      FEISHU_SESSION_GZIP_B64:
+        required: true
+      FEISHU_SYNC_SIGNING_KEY:
+        required: true
+      FEISHU_SESSION_CIPHER_KEY:
+        required: true
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: feishu-authenticated-source-session
+      cancel-in-progress: false
+    env:
+      FEISHU_SYNC_STATE_DIR: ${{ runner.temp }}/sugar-feishu-state
+      FEISHU_SESSION_CACHE_DIR: ${{ runner.temp }}/sugar-feishu-encrypted-cache
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install parser and browser dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix tools/feishu-sync --ignore-scripts --no-audit --no-fund
+          cd tools/feishu-sync
+          npx playwright install --with-deps chromium
+      - name: Restore encrypted renewed login session
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ env.FEISHU_SESSION_CACHE_DIR }}
+          key: ${{ runner.os }}-feishu-session-v2-${{ vars.FEISHU_SESSION_GENERATION }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ runner.os }}-feishu-session-v2-${{ vars.FEISHU_SESSION_GENERATION }}-
+      - name: Unlock source login state
+        env:
+          FEISHU_SESSION_GZIP_B64: ${{ secrets.FEISHU_SESSION_GZIP_B64 }}
+          FEISHU_SESSION_CIPHER_KEY: ${{ secrets.FEISHU_SESSION_CIPHER_KEY }}
+        run: node tools/feishu-sync/session-cache.mjs restore
+      - name: Download and validate latest company Excel
+        if: inputs.resource == 'company-catalog'
+        env:
+          FEISHU_AUTH_STATE: ${{ env.FEISHU_SYNC_STATE_DIR }}/session-state.json
+          FEISHU_BROWSER_CHANNEL: chromium
+          FEISHU_REFRESH_SESSION: '1'
+        run: node tools/feishu-sync/probe.mjs export
+      - name: Read the complete interview document
+        if: inputs.resource == 'interview-experiences'
+        env:
+          FEISHU_AUTH_STATE: ${{ env.FEISHU_SYNC_STATE_DIR }}/session-state.json
+          FEISHU_BROWSER_CHANNEL: chromium
+          FEISHU_REFRESH_SESSION: '1'
+        run: node --experimental-strip-types --import ./scripts/register-ts-ext.mjs tools/feishu-sync/experiences.mjs
+      - name: Encrypt refreshed session for the next run
+        env:
+          FEISHU_SESSION_CIPHER_KEY: ${{ secrets.FEISHU_SESSION_CIPHER_KEY }}
+        run: node tools/feishu-sync/session-cache.mjs save
+      - name: Apply company changes
+        if: inputs.resource == 'company-catalog'
+        env:
+          FEISHU_SYNC_SIGNING_KEY: ${{ secrets.FEISHU_SYNC_SIGNING_KEY }}
+          FEISHU_CATALOG_SYNC_URL: ${{ vars.FEISHU_CATALOG_SYNC_URL }}
+          SYNC_MODE: ${{ inputs.mode }}
+        run: node --experimental-strip-types --import ./scripts/register-ts-ext.mjs tools/feishu-sync/sync.mjs "$SYNC_MODE"
+      - name: Publish interview snapshot or catalog health
+        if: inputs.resource == 'interview-experiences' || inputs.mode == 'apply'
+        env:
+          FEISHU_SYNC_SIGNING_KEY: ${{ secrets.FEISHU_SYNC_SIGNING_KEY }}
+          FEISHU_RESOURCE_SYNC_URL: ${{ vars.FEISHU_RESOURCE_SYNC_URL }}
+          SYNC_RESOURCE: ${{ inputs.resource }}
+          SYNC_MODE: ${{ inputs.mode }}
+        run: node tools/feishu-sync/resource-sync.mjs "$SYNC_RESOURCE" "$SYNC_MODE"
+      - name: Record a failed synchronization without replacing content
+        if: failure() && inputs.mode == 'apply'
+        env:
+          FEISHU_SYNC_SIGNING_KEY: ${{ secrets.FEISHU_SYNC_SIGNING_KEY }}
+          FEISHU_RESOURCE_SYNC_URL: ${{ vars.FEISHU_RESOURCE_SYNC_URL }}
+          SYNC_RESOURCE: ${{ inputs.resource }}
+        run: node tools/feishu-sync/resource-sync.mjs "$SYNC_RESOURCE" failure

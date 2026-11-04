@@ -1,4 +1,5 @@
-import { CATALOG_SYNC_PUBLIC_KEY } from './catalog-sync-public-key';
+import { verifyCatalogSignature } from './feishu-signature';
+export { verifyCatalogSignature } from './feishu-signature';
 import { normalizeCompanyName } from '../../src/lib/companyName';
 import { diffCatalog, normalizeImportedCompanies, STANDARD_CATALOG_MAX_ROWS, type CatalogCompany } from '../../src/lib/standardCompanyImport';
 import { EXCEL_CAMPUS_COMPANIES } from '../../src/data/excelCampusRecruitment2027';
@@ -17,22 +18,6 @@ type StoredCompany = {
 function reply(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 }
-function base64Bytes(value: string) {
-  const base64 = value.replace(/-/gu, '+').replace(/_/gu, '/');
-  return Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
-}
-export async function verifyCatalogSignature(request: Request, body: string, publicKey = CATALOG_SYNC_PUBLIC_KEY, now = Date.now()) {
-  const timestamp = request.headers.get('x-catalog-timestamp') || '';
-  const signature = request.headers.get('x-catalog-signature') || '';
-  if (!/^\d{13}$/u.test(timestamp) || Math.abs(now - Number(timestamp)) > 120_000 || !/^[A-Za-z0-9_-]{86}$/u.test(signature)) return false;
-  try {
-    const key = await crypto.subtle.importKey('raw', base64Bytes(publicKey), { name: 'Ed25519' }, false, ['verify']);
-    return crypto.subtle.verify('Ed25519', key, base64Bytes(signature), encoder.encode(`${timestamp}\n${body}`));
-  } catch {
-    return false;
-  }
-}
-
 function baselineCatalog(rows: StoredCompany[]): CatalogCompany[] {
   const companies = new Map<string, CatalogCompany>();
   for (const seed of EXCEL_CAMPUS_COMPANIES) {
