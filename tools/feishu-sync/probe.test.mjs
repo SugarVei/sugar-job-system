@@ -8,6 +8,7 @@ test('cloud session retains login proof but excludes document caches and other w
   const state = cloudSessionState({ cookies: [
     { name: 'session', value: 'test-session', domain: '.feishu.cn' },
     { name: 'unrelated', value: 'test-unrelated', domain: 'example.com' },
+    { name: 'passport_app_access_token', value: 'test-browser-bound-token', domain: 'accounts.feishu.cn' },
   ], origins: [auth, { origin: 'https://yal2at57cvq.feishu.cn', localStorage: [{ name: 'base_chunk0_tmpl_data', value: 'document-cache' }] }] });
   assert.deepEqual(state.origins, [auth]);
   assert.equal(state.cookies.length, 1);

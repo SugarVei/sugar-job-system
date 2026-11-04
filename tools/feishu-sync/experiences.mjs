@@ -4,17 +4,17 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { SOURCE_URL, saveCloudSession, navigateSource } from './probe.mjs';
+import { SOURCE_URL, saveCloudSession, navigateSource, cloudSessionState } from './probe.mjs';
 import { cleanSourceText, parseExperienceBlocks } from '../../src/lib/feishuResources.ts';
 
 const dir = process.env.FEISHU_SYNC_STATE_DIR || join(homedir(), '.sugar-job-system', 'feishu-sync');
 const output = join(dir, 'output');
 await mkdir(output, { recursive: true });
-const storageState = process.env.FEISHU_AUTH_STATE
+const storageState = cloudSessionState(process.env.FEISHU_AUTH_STATE
   ? JSON.parse(await readFile(process.env.FEISHU_AUTH_STATE, 'utf8'))
   : process.env.FEISHU_SESSION_GZIP_B64
     ? JSON.parse(gunzipSync(Buffer.from(process.env.FEISHU_SESSION_GZIP_B64, 'base64')).toString('utf8'))
-    : JSON.parse(await readFile(join(dir, 'session-state.json'), 'utf8'));
+    : JSON.parse(await readFile(join(dir, 'session-state.json'), 'utf8')));
 const browser = await chromium.launch({ ...(process.env.FEISHU_BROWSER_CHANNEL === 'chromium' ? {} : { channel: process.env.FEISHU_BROWSER_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) }), headless: true });
 try {
   const context = await browser.newContext({ storageState, locale: 'zh-CN', viewport: { width: 1440, height: 960 } });

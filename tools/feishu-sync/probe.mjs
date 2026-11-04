@@ -39,7 +39,10 @@ export function validateWorkbook(bytes) {
 }
 
 export function cloudSessionState(stored) {
-  const cookies = stored.cookies.filter((cookie) => /(^|\.)(feishu\.cn|larksuite\.com)$/iu.test(cookie.domain));
+  // App access tokens are short lived and tied to the originating browser.
+  // Let Feishu mint them again from the durable session and login proof.
+  const cookies = stored.cookies.filter((cookie) => cookie.name !== 'passport_app_access_token'
+    && /(^|\.)(feishu\.cn|larksuite\.com)$/iu.test(cookie.domain));
   if (!cookies.length) throw new Error('SESSION_MISSING: 请先登录飞书。');
   // Preserve the sign-in origin, excluding all Base document caches.
   const origins = stored.origins.filter((origin) => origin.origin === 'https://accounts.feishu.cn');
@@ -177,7 +180,7 @@ export async function main(command = process.argv[2]) {
   const stateFile = process.env.FEISHU_AUTH_STATE;
   let storedState;
   if (stateB64 || stateFile) {
-    storedState = JSON.parse(stateFile ? await readFile(stateFile, 'utf8') : gunzipSync(Buffer.from(stateB64, 'base64')).toString('utf8'));
+    storedState = cloudSessionState(JSON.parse(stateFile ? await readFile(stateFile, 'utf8') : gunzipSync(Buffer.from(stateB64, 'base64')).toString('utf8')));
     browser = await chromium.launch(options);
   }
   const contextOptions = {
