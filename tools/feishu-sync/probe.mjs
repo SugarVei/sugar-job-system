@@ -99,17 +99,28 @@ export async function ensureSourceLogin(page) {
   const accountName = process.env.FEISHU_ACCOUNT_DISPLAY_NAME;
   if (!accountName) throw new Error('ACCOUNT_SELECTION_NOT_CONFIGURED');
   await login.click();
-  const frame = page.frameLocator('iframe[src*="accounts.feishu.cn/accounts/page/login"]');
-  const account = frame.getByText(accountName, { exact: true });
-  await account.waitFor({ state: 'visible', timeout: 30_000 }).catch(async () => {
+  let account;
+  const deadline = Date.now() + 45_000;
+  while (Date.now() < deadline && !account) {
+    const visibleAccounts = [];
+    for (const candidate of page.frames().filter((frame) => frame.url().includes('accounts.feishu.cn/accounts/page/login'))) {
+      for (const item of await candidate.getByText(accountName, { exact: true }).all()) {
+        if (await item.isVisible()) visibleAccounts.push(item);
+      }
+    }
+    if (visibleAccounts.length > 1) throw new Error('AMBIGUOUS_LOGIN_ACCOUNT');
+    account = visibleAccounts[0];
+    if (!account) await page.waitForTimeout(300);
+  }
+  if (!account) {
     const loginFrame = page.frames().find((candidate) => candidate.url().includes('/accounts/page/login'));
     const prompt = loginFrame ? await loginFrame.locator('body').innerText().catch(() => '') : '';
     console.log(JSON.stringify({ loginCheck: { accountChooser: /选择.*账号|切换.*账号/u.test(prompt),
       verificationRequired: /验证码|扫码|安全验证|账号异常|帐号异常/u.test(prompt), frameLoaded: Boolean(prompt),
+      expectedAccountPresent: prompt.includes(accountName),
       authorizationExpired: /密码|手机号|邮箱/u.test(prompt) } }));
     throw new Error('INTERACTIVE_LOGIN_REQUIRED: 飞书要求重新验证，不能自动选择已授权账号。');
-  });
-  if (await account.count() !== 1) throw new Error('AMBIGUOUS_LOGIN_ACCOUNT');
+  }
   await account.click();
   await login.waitFor({ state: 'hidden', timeout: 30_000 });
   console.log('Renewed Feishu login using the previously authorized account.');
