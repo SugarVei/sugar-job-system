@@ -32,11 +32,8 @@ export async function handleResourceSync(request: Request, env: Environment, fet
     }
     if (body.action === 'failure') {
       // PATCH preserves the last successful content and timestamp.
-      const previous = await (await db(`feishu_sync_resources?resource_id=eq.${id}&select=resource_id`)).json() as unknown[];
-      const failure = { status: 'error', checked_at: now, error_code: 'FEISHU_SYNC_FAILED' };
-      await db(previous.length ? `feishu_sync_resources?resource_id=eq.${id}` : 'feishu_sync_resources', {
-        method: previous.length ? 'PATCH' : 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(previous.length ? failure : { resource_id: id, source_url: source, ...failure }) });
+      await db(`feishu_sync_resources?resource_id=eq.${id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ status: 'error', checked_at: now, error_code: 'FEISHU_SYNC_FAILED' }) });
       return reply({ ok: true, status: 'error' });
     }
     let data: Record<string, unknown> = {};
