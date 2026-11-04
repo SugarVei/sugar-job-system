@@ -109,6 +109,10 @@ export async function openExportMenu(page) {
     // loading. Close that partial menu and retry against the hydrated control.
     await page.keyboard.press('Escape');
   }
+  console.log(JSON.stringify({ exportUnavailable: true,
+    menuLabels: (await page.locator('[role="menuitem"], .ud__menu-item').allTextContents()).map((label) => label.trim()).slice(0, 30),
+    loginPrompt: await page.getByText(/^(登录\/注册|登录)$/u).count(),
+    anonymousSession: (await page.context().cookies()).some((cookie) => cookie.name === 'is_anonymous_session' && cookie.value === 'true') }));
   throw new Error('AUTH_OR_PERMISSION_REQUIRED: 当前会话没有导出入口，请重新登录并检查下载权限。');
 }
 
