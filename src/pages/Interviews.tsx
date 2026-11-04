@@ -158,6 +158,7 @@ function ModuleToggle({ active, onChange }: { active: 'calendar' | 'experience';
 }
 
 function ExperienceShare() {
+  const articleRef = useRef<HTMLElement>(null);
   const { resource, error: syncError } = useFeishuResource('interview-experiences');
   const sourceArticles = resource?.data.articles;
   const allArticles = sourceArticles?.length ? [...EXPERIENCE_ARTICLES.filter((article) => article.category === 'common'), ...sourceArticles] : EXPERIENCE_ARTICLES;
@@ -215,7 +216,10 @@ function ExperienceShare() {
                 <button
                   key={article.id}
                   type="button"
-                  onClick={() => setSelectedId(article.id)}
+                  onClick={() => {
+                    setSelectedId(article.id);
+                    if (window.matchMedia('(max-width: 1023px)').matches) articleRef.current?.scrollIntoView({ block: 'start' });
+                  }}
                   style={{
                     width: '100%',
                     display: 'flex',
@@ -244,7 +248,7 @@ function ExperienceShare() {
         </div>
       </aside>
 
-      <article style={{ ...CARD, borderRadius: 20, padding: '34px clamp(22px, 4vw, 42px)', minHeight: 0, height: '100%', overflowY: 'auto', overscrollBehavior: 'contain' }}>
+      <article ref={articleRef} style={{ ...CARD, borderRadius: 20, padding: '34px clamp(22px, 4vw, 42px)', minHeight: 0, height: '100%', overflowY: 'auto' }}>
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <span style={{ display: 'inline-flex', padding: '7px 11px', borderRadius: 9, background: '#edf5eb', color: '#52705a', fontSize: 12, fontWeight: 700 }}>
