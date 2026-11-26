@@ -18,111 +18,38 @@ const FACES: string[] = [
 const BLOB =
   '<path d="M32 5C16 5 7 17 7 33c0 17 12 26 25 26s25-9 25-26C57 17 48 5 32 5Z" fill="#F4B72A"/>';
 
-function makeRing(count: number, radius: number, size: number) {
-  return Array.from({ length: count }, (_, i) => {
-    const f = FACES[i % FACES.length];
-    const a = (i / count) * 360;
+function makeRing(count: number) {
+  return Array.from({ length: count }, (_, index) => {
+    const angle = (2 * Math.PI * index) / count;
     return {
-      html: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${BLOB}${f}</svg>`,
-      pos: `position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(${a}deg) translate(${radius}px) rotate(${-a}deg);`,
+      left: `${50 + 50 * Math.cos(angle)}%`,
+      top: `${50 + 50 * Math.sin(angle)}%`,
+      face: BLOB + FACES[index % FACES.length],
     };
   });
 }
 
-const outer = makeRing(16, 300, 56);
-const inner = makeRing(10, 150, 60);
+const rings = [
+  { name: 'outer', beans: makeRing(16) },
+  { name: 'inner', beans: makeRing(10) },
+];
 
 export default function EmojiRings() {
-  return (
-    <div
-      style={{
-        flex: 1.15,
-        position: 'relative',
-        background:
-          'radial-gradient(120% 120% at 50% 28%, rgba(255,255,255,0.22), rgba(255,255,255,0.04))',
-        overflow: 'hidden',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <div
-        style={{
-          position: 'absolute',
-          width: 300,
-          height: 300,
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(244,200,74,.18), transparent 70%)',
-          filter: 'blur(12px)',
-        }}
-      />
-      {/* 外圈 */}
-      <div
-        style={{
-          position: 'absolute',
-          width: 600,
-          height: 600,
-          border: '1px solid rgba(80,66,40,.07)',
-          borderRadius: '50%',
-          animation: 'spin 82s linear infinite',
-        }}
-      >
-        {outer.map((e, i) => (
-          <div key={i} style={cssToObj(e.pos)}>
-            <div
-              style={{ animation: 'spinrev 82s linear infinite', width: 56, height: 56, filter: 'drop-shadow(0 7px 11px rgba(60,50,35,.14))' }}
-              dangerouslySetInnerHTML={{ __html: e.html }}
-            />
+  return <>
+    <div className="auth-orbit-frame">
+      <div className="auth-orbits">
+        {rings.map(({ name, beans }) => (
+          <div className={`auth-orbit auth-orbit--${name}`} key={name}>
+            {beans.map(({ left, top, face }, index) => (
+              <div className="auth-bean" key={index} style={{ left, top }}>
+                <svg viewBox="0 0 64 64" aria-hidden="true" dangerouslySetInnerHTML={{ __html: face }} />
+              </div>
+            ))}
           </div>
         ))}
-      </div>
-      {/* 内圈 */}
-      <div
-        style={{
-          position: 'absolute',
-          width: 300,
-          height: 300,
-          border: '1px solid rgba(80,66,40,.09)',
-          borderRadius: '50%',
-          animation: 'spinrev 56s linear infinite',
-        }}
-      >
-        {inner.map((e, i) => (
-          <div key={i} style={cssToObj(e.pos)}>
-            <div
-              style={{ animation: 'spin 56s linear infinite', width: 60, height: 60, filter: 'drop-shadow(0 7px 11px rgba(60,50,35,.14))' }}
-              dangerouslySetInnerHTML={{ __html: e.html }}
-            />
-          </div>
-        ))}
-      </div>
-      <div
-        className="auth-art-caption"
-        style={{
-          position: 'absolute',
-          bottom: 30,
-          left: 42,
-          textAlign: 'left',
-          fontSize: 13,
-          color: 'var(--sugar-ink-tertiary)',
-          fontWeight: 500,
-          letterSpacing: '.02em',
-        }}
-      >
-        Sugar · 让求职更有节奏
+        <div className="auth-art-name">Sugar<span>.</span></div>
       </div>
     </div>
-  );
-}
-
-// 把内联 css 字符串转成 React style 对象
-function cssToObj(css: string): React.CSSProperties {
-  const obj: Record<string, string> = {};
-  css.split(';').forEach((decl) => {
-    const [k, v] = decl.split(':');
-    if (!k || !v) return;
-    const key = k.trim().replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-    obj[key] = v.trim();
-  });
-  return obj as React.CSSProperties;
+    <div className="auth-art-caption">Sugar · 让求职更有节奏</div>
+  </>;
 }

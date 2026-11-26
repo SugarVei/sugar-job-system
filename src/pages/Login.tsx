@@ -189,7 +189,7 @@ export default function Login({ passwordRecovery = false, onVerifying }: LoginPr
     screen === 'gmail' ? '使用在 Sugar 注册的 Gmail 邮箱登录。' : '使用注册邮箱接收验证码，或输入账号密码。';
   return <main className="sugar-auth">
     <div className="auth-shell">
-      <aside className="auth-art" aria-hidden="true"><EmojiRings/><div className="auth-art-name">Sugar<span>.</span></div></aside>
+      <aside className="auth-art" aria-hidden="true"><EmojiRings/></aside>
       <section className="auth-panel" aria-label="账号登录">
         {!choose && !passwordRecovery && <button className="auth-back" type="button" disabled={locked}
           onClick={() => navigate(screen === 'forgot' ? 'email' : 'choose')}><ArrowLeft size={15} aria-hidden/> {screen === 'forgot' ? '返回邮箱登录' : '其他登录方式'}</button>}
