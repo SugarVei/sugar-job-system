@@ -10,10 +10,11 @@ import './Login.css';
 
 type Screen = EmailRoute | 'choose' | 'signup' | 'forgot';
 type Status = 'idle' | 'busy' | 'success';
-const titles = { choose: '欢迎回来', qq: 'QQ 邮箱登录', gmail: 'Gmail 邮箱登录', icloud: 'iCloud 邮箱登录', email: '邮箱登录', signup: '创建账号', forgot: '找回密码' };
+const titles = { choose: '欢迎回来', qq: 'QQ 邮箱登录', gmail: 'Gmail 邮箱登录', email: '邮箱登录', signup: '创建账号', forgot: '找回密码' };
 
 function currentScreen(): Screen {
   const value = new URLSearchParams(location.search).get('login');
+  if (value === 'icloud') return 'email';
   return value && Object.prototype.hasOwnProperty.call(titles, value) ? value as Screen : 'choose';
 }
 function writeScreen(screen: Screen, replace = false) {
@@ -75,7 +76,7 @@ export default function Login({ passwordRecovery = false, onVerifying }: LoginPr
   const lock = useRef(false);
   const form = useRef<HTMLFormElement>(null);
   const remaining = Math.max(0, Math.ceil((availableAt - now) / 1000));
-  const isSignIn = !passwordRecovery && ['email', 'qq', 'gmail', 'icloud'].includes(screen);
+  const isSignIn = !passwordRecovery && ['email', 'qq', 'gmail'].includes(screen);
   const locked = sending || status !== 'idle';
   const selectedEmail = email.trim();
   const address = screen === 'qq' && /^\d+$/.test(selectedEmail) ? selectedEmail + '@qq.com' : selectedEmail;
@@ -96,8 +97,13 @@ export default function Login({ passwordRecovery = false, onVerifying }: LoginPr
     setPassword(''); setConfirmation(''); setCode(''); setSentTo(''); setBadCode(false); setError(''); setInfo('');
   }
   useEffect(() => {
+    const normalizeLegacyLink = () => {
+      if (new URLSearchParams(location.search).get('login') === 'icloud') writeScreen('email', true);
+    };
+    normalizeLegacyLink();
     const pop = () => {
       if (lock.current) { writeScreen(screen, true); return; }
+      normalizeLegacyLink();
       clearEntry(); setMethod('code'); setScreen(currentScreen());
     };
     window.addEventListener('popstate', pop);
@@ -180,7 +186,6 @@ export default function Login({ passwordRecovery = false, onVerifying }: LoginPr
   const description = passwordRecovery ? '为你的求职账号设置新密码。' : choose ? '登录 Sugar，继续你的求职记录。' :
     screen === 'forgot' ? '输入注册邮箱，接收重置密码邮件。' : screen === 'signup' ? '使用邮箱和密码创建你的求职账号。' :
     screen === 'qq' ? '输入 QQ 号或完整的 QQ 邮箱地址。' :
-    screen === 'icloud' ? '使用在 Sugar 注册的 iCloud 邮箱登录。' :
     screen === 'gmail' ? '使用在 Sugar 注册的 Gmail 邮箱登录。' : '使用注册邮箱接收验证码，或输入账号密码。';
   return <main className="sugar-auth">
     <div className="auth-shell">

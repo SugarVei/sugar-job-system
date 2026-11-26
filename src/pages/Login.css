@@ -48,7 +48,6 @@
 .sugar-auth .auth-choice:active:enabled {transform:scale(.98)}
 .sugar-auth .auth-qq {background:#deedf9;color:#193f67}
 .sugar-auth .auth-google {background:var(--auth-surface);color:var(--auth-ink);box-shadow:inset 0 0 0 1.4px var(--auth-line)}
-.sugar-auth .auth-apple {background:#252422;color:#fff}
 .sugar-auth .auth-mail {width:calc(100% - 6px);margin:0 3px;background:var(--auth-soft);color:var(--auth-ink);height:50px}
 .sugar-auth .auth-or {display:flex;align-items:center;gap:12px;color:var(--auth-muted);font-size:12px;margin:4px 4px 14px}
 .sugar-auth .auth-or::before,.sugar-auth .auth-or::after {content:'';flex:1;height:1px;background:var(--auth-line)}
@@ -87,7 +86,6 @@
 @media (prefers-color-scheme:dark) {
   .sugar-auth {color-scheme:dark;--auth-ink:#f8f0eb;--auth-muted:#c9beb7;--auth-surface:#302d2b;--auth-panel:#242220;--auth-soft:#373330;--auth-line:#514843;--auth-accent:#df9fae;background:#1b1918}
   .sugar-auth .auth-qq {background:#24425b;color:#e7f5ff}
-  .sugar-auth .auth-apple {background:#f3f0eb;color:#1f1d1c}
   .sugar-auth .auth-art {filter:brightness(.86)}
   .sugar-auth header img {filter:invert(1)}
   .sugar-auth .auth-message {color:#ffb29d}

@@ -257,7 +257,7 @@ supabase/migrations/20260812065000_job_assist_foreign_key_indexes.sql
 {{ end }}
 ```
 
-4. 开启 Google 或 Apple 快速登录时，在对应开发者控制台登记回调 `https://evnnkfclhxmjprttcmal.supabase.co/auth/v1/callback`。将 Google Web OAuth 的 Client ID、Client Secret 或 Apple 的 Services ID、签发的 Client Secret 填入对应的 Supabase 提供方设置后启用。客户端读取项目当前启用状态。[登录提供方设置](https://supabase.com/dashboard/project/evnnkfclhxmjprttcmal/auth/providers)
+4. 开启 Google 快速登录时，在 Google Cloud 控制台登记回调 `https://evnnkfclhxmjprttcmal.supabase.co/auth/v1/callback`。将 Google Web OAuth 的 Client ID 和 Client Secret 填入 Supabase 的 Google 提供方设置后启用。客户端读取项目当前启用状态。[登录提供方设置](https://supabase.com/dashboard/project/evnnkfclhxmjprttcmal/auth/providers)
 
 ---
 

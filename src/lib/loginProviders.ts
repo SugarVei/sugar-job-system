@@ -1,6 +1,6 @@
 import { supabaseAnonKey, supabaseUrl } from './supabase';
 
-export type LoginProvider = 'google' | 'apple';
+export type LoginProvider = 'google';
 
 export async function getLoginProviders(signal?: AbortSignal): Promise<Record<LoginProvider, boolean>> {
   if (!supabaseUrl || !supabaseAnonKey) throw new Error('登录服务尚未配置。');
@@ -10,5 +10,5 @@ export async function getLoginProviders(signal?: AbortSignal): Promise<Record<Lo
   });
   if (!response.ok) throw new Error('暂时无法读取登录方式。');
   const { external } = await response.json();
-  return { google: external?.google === true, apple: external?.apple === true };
+  return { google: external?.google === true };
 }
