@@ -243,6 +243,22 @@ supabase/migrations/20260812065000_job_assist_foreign_key_indexes.sql
 
 迁移只增加求职辅助表和 `jd_matches` 扩展字段，并为新表启用按账号隔离的 RLS；不会删除现有简历、投递或面试稿件。完整手动验收步骤见 [docs/job-assist-manual-check.md](docs/job-assist-manual-check.md)。
 
+## 正式站登录配置
+
+邮箱密码、邮箱验证码和第三方登录共用 Supabase 会话。QQ 邮箱可使用已注册的邮箱地址登录。以下设置属于正式站的「简历信息」项目。
+
+1. 在 Redirect URLs 中添加 `https://www.sugarv.mom/`，并保留已有应用的回调地址。[URL 配置](https://supabase.com/dashboard/project/evnnkfclhxmjprttcmal/auth/url-configuration)
+2. 在 Email 设置中核对邮件验证码长度与页面的六位输入一致。要向普通注册用户投递，需配置允许向这些地址发信的 SMTP 服务和通过邮件服务商验证的发件人。Supabase 默认发信服务仅面向项目团队地址。[Email 设置](https://supabase.com/dashboard/project/evnnkfclhxmjprttcmal/auth/providers) · [SMTP 设置](https://supabase.com/dashboard/project/evnnkfclhxmjprttcmal/auth/smtp)
+3. 打开 **Magic Link** 邮件模板，在现有正文内追加下方片段。原登录链接、注册确认模板和密码恢复模板继续用于已有流程。本地开发使用仓库的 `supabase/templates/magic_link.html`。[邮件模板](https://supabase.com/dashboard/project/evnnkfclhxmjprttcmal/auth/templates)
+
+```html
+{{ if or (eq .RedirectTo "https://www.sugarv.mom") (eq .RedirectTo "https://www.sugarv.mom/") }}
+<p>求职系统登录验证码：<strong>{{ .Token }}</strong></p>
+{{ end }}
+```
+
+4. 开启 Google 或 Apple 快速登录时，在对应开发者控制台登记回调 `https://evnnkfclhxmjprttcmal.supabase.co/auth/v1/callback`。将 Google Web OAuth 的 Client ID、Client Secret 或 Apple 的 Services ID、签发的 Client Secret 填入对应的 Supabase 提供方设置后启用。客户端读取项目当前启用状态。[登录提供方设置](https://supabase.com/dashboard/project/evnnkfclhxmjprttcmal/auth/providers)
+
 ---
 
 ![祝愿大家都可以找到自己心仪的工作](docs/images/readme/12-best-wishes.png)

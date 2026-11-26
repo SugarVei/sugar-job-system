@@ -1,0 +1,167 @@
+/* Lucian UX/UI Prompt #434 and #406 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/ */
+.u434, .u406 {
+  --field-surface: var(--sugar-surface, #fffdf8);
+  --field-ink: var(--sugar-ink, #1b1a17);
+  --field-secondary: var(--sugar-ink-secondary, #4a463e);
+  --field-line: var(--sugar-line, #d8cfc2);
+  --field-accent: var(--sugar-accent, #a13c5b);
+  --field-halo: color-mix(in srgb, var(--field-accent) 16%, transparent);
+  --field-ok: var(--sugar-status-success, #2f5d36);
+  --field-error: var(--sugar-status-danger, #a23d24);
+  --field-on-status: white;
+  --field-spring: cubic-bezier(.34, 1.45, .64, 1);
+  --field-ease: cubic-bezier(.2, .8, .2, 1);
+  width: 100%;
+  min-width: 0;
+}
+
+.u434 label, .u406 label {
+  display: block;
+  margin: 0 0 8px 2px;
+  color: var(--field-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.u434 .u434-field {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 13px 0 16px;
+  border-radius: 14px;
+  background: var(--field-surface);
+  box-shadow: inset 0 0 0 1px var(--field-line), 0 8px 20px -14px #40332733;
+  transition: box-shadow .3s var(--field-ease);
+}
+.u434 .u434-field:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--field-accent), 0 0 0 5px var(--field-halo);
+}
+.u434[data-state="error"] .u434-field {
+  box-shadow: inset 0 0 0 1.5px var(--field-error), 0 0 0 5px color-mix(in srgb, var(--field-error) 12%, transparent);
+  animation: u434-shake .45s cubic-bezier(.36,.07,.19,.97);
+}
+.u434[data-state="ok"] .u434-field {
+  box-shadow: inset 0 0 0 1.5px var(--field-ok), 0 0 0 5px color-mix(in srgb, var(--field-ok) 12%, transparent);
+}
+.u434 .u434-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--field-ink);
+  font: inherit;
+  font-size: 16px;
+}
+.u434 .u434-field input::placeholder { color: color-mix(in srgb, var(--field-secondary) 75%, transparent); }
+.u434 .u434-icons { position: relative; width: 24px; height: 24px; flex: none; pointer-events: none; }
+.u434 .u434-icons svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 4px;
+  border-radius: 50%;
+  opacity: 0;
+  fill: none;
+  stroke: var(--field-on-status);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: scale(.2) rotate(-40deg);
+  transition: opacity .15s, transform .25s var(--field-ease);
+}
+.u434 .u434-valid { background: var(--field-ok); }
+.u434 .u434-invalid { background: var(--field-error); }
+.u434[data-state="ok"] .u434-valid, .u434[data-state="error"] .u434-invalid {
+  opacity: 1;
+  transform: none;
+  transition: opacity .15s, transform .6s cubic-bezier(.3,1.9,.5,1);
+}
+.u434 .u434-valid path { stroke-dasharray: 20; stroke-dashoffset: 20; }
+.u434[data-state="ok"] .u434-valid path { stroke-dashoffset: 0; transition: stroke-dashoffset .35s var(--field-ease) .12s; }
+.u434 .u434-hint { margin: 7px 0 0 2px; min-height: 18px; font-size: 12px; line-height: 1.5; }
+.u434 .u434-hint span { display: block; animation: u434-hint .35s var(--field-ease); }
+.u434[data-state="ok"] .u434-hint { color: var(--field-ok); }
+.u434[data-state="error"] .u434-hint { color: var(--field-error); }
+@keyframes u434-shake { 15%,85% { transform: translateX(-2px); } 30%,70% { transform: translateX(5px); } 45%,55% { transform: translateX(-7px); } }
+@keyframes u434-hint { from { opacity: 0; transform: translateY(-6px); } }
+
+.u406 .u406-track { position: relative; width: min(100%, 292px); }
+.u406 .u406-boxes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.u406 .u406-box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 54px;
+  border-radius: 12px;
+  background: var(--field-surface);
+  box-shadow: inset 0 0 0 1px var(--field-line);
+  transition: box-shadow .2s, background .3s, transform .55s var(--field-spring), opacity .3s;
+  transition-delay: 0s, 0s, calc(var(--delay) * 35ms), calc(var(--delay) * 35ms);
+}
+.u406 .u406-box[data-filled="true"] { box-shadow: inset 0 0 0 1px var(--field-secondary); }
+.u406 .u406-box[data-current="true"] { box-shadow: inset 0 0 0 1.5px var(--field-accent), 0 0 0 4px var(--field-halo); }
+.u406 .u406-box[data-current="true"][data-filled="false"]::after {
+  content: ''; position: absolute; width: 2px; height: 21px; background: var(--field-accent);
+}
+.u406 .u406-box span {
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--field-ink);
+  animation: u406-pop .45s var(--field-spring);
+}
+.u406 .u406-native {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0;
+  font-size: 20px; cursor: text;
+}
+.u406[data-state="error"] .u406-boxes { animation: u406-shake .45s cubic-bezier(.36,.07,.19,.97); }
+.u406[data-state="error"] .u406-box {
+  box-shadow: inset 0 0 0 1px var(--field-error);
+  background: color-mix(in srgb, var(--field-error) 7%, var(--field-surface));
+}
+.u406[data-busy] .u406-box { animation: u406-wave .8s var(--field-ease) calc(var(--i) * 70ms) infinite; }
+.u406[data-state="success"] .u406-box {
+  opacity: 0;
+  transform: translateX(calc(var(--merge) * (100% + 8px))) scale(.35);
+  background: var(--field-ok);
+}
+.u406 .u406-check {
+  position: absolute; top: 50%; left: 50%; width: 54px; height: 54px; pointer-events: none;
+  transform: translate(-50%, -50%) scale(.2); opacity: 0;
+  transition: transform .6s var(--field-spring) .18s, opacity .2s .18s;
+}
+.u406 .u406-check circle { fill: var(--field-ok); }
+.u406 .u406-check path {
+  fill: none; stroke: var(--field-on-status); stroke-width: 3.4; stroke-linecap: round;
+  stroke-linejoin: round; stroke-dasharray: 32; stroke-dashoffset: 32;
+}
+.u406[data-state="success"] .u406-check { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.u406[data-state="success"] .u406-check path { stroke-dashoffset: 0; transition: stroke-dashoffset .45s var(--field-ease) .45s; }
+.u406 .u406-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@keyframes u406-shake { 15% { transform: translateX(-8px); } 35% { transform: translateX(7px); } 55% { transform: translateX(-4px); } 75% { transform: translateX(2px); } }
+@keyframes u406-pop { from { opacity: 0; transform: translateY(10px) scale(.4); } }
+@keyframes u406-wave { 40% { transform: translateY(-4px); } }
+
+@media (prefers-color-scheme: dark) {
+  .u434, .u406 {
+    --field-surface: #302c30;
+    --field-ink: #faf3ee;
+    --field-secondary: #c5babb;
+    --field-line: #716468;
+    --field-accent: color-mix(in srgb, var(--sugar-accent, #ce7894) 58%, white);
+    --field-ok: #95d5ac;
+    --field-error: #ffaea5;
+    --field-on-status: #181918;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .u406 *, .u434 *, .u434 *::after {
+    animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important; transition-delay: 0s !important;
+  }
+}

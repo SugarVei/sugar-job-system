@@ -75,6 +75,7 @@ function Gate() {
   const initialized = useRef(false);
   const previousSession = useRef(session);
   const [showWelcomeNotice, setShowWelcomeNotice] = useState(false);
+  const [finishingLogin, setFinishingLogin] = useState(false);
 
   useEffect(() => {
     if (loading) return;
@@ -85,12 +86,11 @@ function Gate() {
   }, [loading, session]);
 
   if (loading) return <><LiquidBackground /><div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#7a7468', fontSize: 15 }}>加载中…</div></>;
-  if (!session || passwordRecovery) return <><LiquidBackground /><Login passwordRecovery={passwordRecovery} /></>;
-  return <>
+  if (!session || passwordRecovery || finishingLogin) return <><LiquidBackground /><Login passwordRecovery={passwordRecovery} onVerifying={setFinishingLogin} /></>;
+  return <ToastProvider key={session.user.id}>
     <LiquidBackground />
     <AppShellProvider><ApiKeysProvider key={session.user.id}><ResumeTaskProvider><AppLayout><CurrentPage /></AppLayout></ResumeTaskProvider></ApiKeysProvider></AppShellProvider>
     {showWelcomeNotice && <WelcomeNoticeModal onClose={() => setShowWelcomeNotice(false)} />}
-  </>;
+  </ToastProvider>;
 }
-function AccountFeedback() { const { session } = useAuth(); return <ToastProvider key={session?.user.id ?? 'signed-out'}><Gate /></ToastProvider>; }
-export default function App() { return <ThemeProvider><AuthProvider><AccountFeedback /></AuthProvider></ThemeProvider>; }
+export default function App() { return <ThemeProvider><AuthProvider><Gate /></AuthProvider></ThemeProvider>; }

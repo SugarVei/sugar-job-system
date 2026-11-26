@@ -97,6 +97,7 @@ export default function EmojiRings() {
         ))}
       </div>
       <div
+        className="auth-art-caption"
         style={{
           position: 'absolute',
           bottom: 30,

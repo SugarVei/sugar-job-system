@@ -1,0 +1,169 @@
+/* Lucian UX/UI Prompt #462 & #407 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/ */
+.sign-slide {
+  --slide-ink: var(--auth-ink, var(--sugar-ink, #23211d));
+  --slide-muted: var(--auth-muted, var(--sugar-muted, #69645c));
+  --slide-line: var(--auth-line, var(--sugar-line, #ded8ca));
+  --slide-surface: var(--auth-surface, var(--sugar-surface, #fffdf8));
+  --slide-accent: var(--auth-accent, var(--sugar-accent, #ac5e70));
+  --slide-success: var(--auth-success, var(--sugar-status-success, #2f5d36));
+  --slide-ease: cubic-bezier(.2,.8,.2,1);
+  --slide-spring: cubic-bezier(.34,1.32,.5,1);
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+}
+
+.sign-slide__track {
+  position: relative;
+  width: 100%;
+  height: 60px;
+  border-radius: 30px;
+  background: color-mix(in srgb, var(--slide-accent) 7%, var(--slide-surface));
+  box-shadow: inset 0 1px 3px #211a1812, inset 0 0 0 1px var(--slide-line);
+  user-select: none;
+  transition: width .62s var(--slide-spring), height .6s var(--slide-spring), border-radius .5s var(--slide-ease), background-color .35s, box-shadow .35s;
+}
+
+.sign-slide__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(60px + (100% - 60px) * var(--slide-progress));
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--slide-accent) 16%, transparent);
+  transition: width .62s var(--slide-spring), opacity .2s;
+}
+
+.sign-slide__label, .sign-slide__result {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font-size: 15px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.sign-slide__label {
+  right: 18px;
+  padding-left: 70px;
+  color: var(--slide-muted);
+  background: linear-gradient(100deg, var(--slide-muted) 42%, var(--slide-ink) 50%, var(--slide-muted) 58%) 0 0 / 300% 100% no-repeat;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: sign-slide-glint 2.6s linear infinite;
+  opacity: calc(1 - var(--slide-progress) * 1.7);
+  transform: translateX(calc(var(--slide-progress) * 18px));
+  transition: opacity .3s var(--slide-ease);
+}
+
+.sign-slide__result {
+  padding-right: 54px;
+  opacity: 0;
+  transform: translateY(6px);
+  filter: blur(3px);
+  transition: opacity .25s, transform .45s var(--slide-spring), filter .25s;
+}
+
+.sign-slide__thumb {
+  position: absolute;
+  top: 4px;
+  left: calc(4px + (100% - 60px) * var(--slide-progress));
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--slide-ink);
+  color: var(--slide-surface);
+  box-shadow: inset 0 1px 0 #ffffff30, 0 5px 12px -6px #211a1850;
+  cursor: grab;
+  touch-action: none;
+  transition: left .62s var(--slide-spring), width .6s var(--slide-spring), height .6s var(--slide-spring), background-color .35s, color .35s;
+}
+
+.sign-slide__thumb:active { cursor: grabbing; }
+.sign-slide__thumb:focus-visible { outline: 2px solid var(--slide-accent); outline-offset: 3px; }
+.sign-slide[data-dragging='true'] :is(.sign-slide__thumb, .sign-slide__fill) { transition: none; }
+.sign-slide[data-disabled='true'] { opacity: .58; }
+.sign-slide[data-disabled='true'] .sign-slide__thumb { cursor: not-allowed; }
+
+.sign-slide__arrow, .sign-slide__check {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sign-slide__arrow { animation: sign-slide-nudge 2.6s var(--slide-ease) infinite; }
+.sign-slide__check { opacity: 0; transform: scale(.5) rotate(-20deg); transition: opacity .2s, transform .45s var(--slide-spring); }
+.sign-slide__check path { stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset .4s var(--slide-ease) .18s; }
+.sign-slide__ring { position: absolute; inset: 0; pointer-events: none; opacity: 0; border-radius: inherit; box-shadow: 0 0 0 2px var(--slide-success); }
+.sign-slide__finger { width: 58px; height: 58px; opacity: 0; transform: scale(.38); transition: transform .6s var(--slide-spring), opacity .25s; }
+.sign-slide__ridges path { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1; }
+.sign-slide__lit, .sign-slide__beam { color: var(--slide-accent); }
+.sign-slide__scan-mask { transform: translateY(-66px); }
+.sign-slide__beam { opacity: 0; }
+.sign-slide__spinner { display: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; }
+
+.sign-slide:not([data-status='idle']) :is(.sign-slide__fill, .sign-slide__label, .sign-slide__arrow) { opacity: 0; animation: none; }
+.sign-slide:not([data-status='idle']) .sign-slide__thumb { cursor: default; }
+.sign-slide[data-status='busy'][data-method='code'] .sign-slide__result,
+.sign-slide[data-status='success'][data-method='code'] .sign-slide__result { opacity: 1; transform: none; filter: none; }
+.sign-slide[data-status='busy'][data-method='code'] .sign-slide__spinner { display: block; animation: sign-slide-spin .85s linear infinite; }
+.sign-slide[data-status='busy'][data-method='code'] .sign-slide__result { color: var(--slide-ink); }
+
+.sign-slide[data-status='busy'][data-method='password'] .sign-slide__track {
+  width: 94px;
+  height: 94px;
+  border-radius: 30px;
+  background: var(--slide-surface);
+  box-shadow: inset 0 0 0 1px var(--slide-line), 0 18px 40px -22px #30222544;
+}
+.sign-slide[data-method='password']:not([data-status='idle']) .sign-slide__thumb {
+  inset: 4px;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  background: transparent;
+  box-shadow: none;
+  color: var(--slide-muted);
+}
+.sign-slide[data-status='busy'] .sign-slide__finger { opacity: 1; transform: none; }
+.sign-slide[data-status='busy'] .sign-slide__ridges path { animation: sign-slide-draw .6s var(--slide-ease) backwards; }
+.sign-slide[data-status='busy'] .sign-slide__scan-mask { animation: sign-slide-sweep 1.2s cubic-bezier(.45,0,.4,1) .75s forwards; }
+.sign-slide[data-status='busy'] .sign-slide__beam { animation: sign-slide-beam 1.2s cubic-bezier(.45,0,.4,1) .75s forwards; }
+
+.sign-slide[data-status='success'] .sign-slide__track { width: min(172px, 100%); background: var(--slide-success); color: #fff; box-shadow: none; }
+.sign-slide[data-status='success'] .sign-slide__thumb { color: #fff; background: #ffffff33; box-shadow: none; }
+.sign-slide[data-status='success'][data-method='password'] .sign-slide__track { width: 72px; height: 72px; border-radius: 50%; }
+.sign-slide[data-status='success'][data-method='password'] .sign-slide__check { width: 30px; height: 30px; color: #fff; }
+.sign-slide[data-status='success'] .sign-slide__check { opacity: 1; transform: none; }
+.sign-slide[data-status='success'] .sign-slide__check path { stroke-dashoffset: 0; }
+.sign-slide[data-status='success'] .sign-slide__ring { animation: sign-slide-ring .8s var(--slide-ease) .35s; }
+.sign-slide__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@keyframes sign-slide-glint { 0% { background-position: 100% 0; } 70%, 100% { background-position: 0 0; } }
+@keyframes sign-slide-nudge { 0%,55%,100% { transform: translateX(0); } 70% { transform: translateX(3px); } }
+@keyframes sign-slide-draw { from { stroke-dashoffset: 1; } }
+@keyframes sign-slide-sweep { to { transform: translateY(0); } }
+@keyframes sign-slide-beam { 0% { opacity: 0; transform: translateY(2px); } 12%,88% { opacity: 1; } 100% { opacity: 0; transform: translateY(56px); } }
+@keyframes sign-slide-spin { to { transform: rotate(1turn); } }
+@keyframes sign-slide-ring { 0% { opacity: .6; transform: scale(1); } 100% { opacity: 0; transform: scale(1.35,1.9); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sign-slide *, .sign-slide *::before, .sign-slide *::after { animation: none !important; transition: none !important; }
+  .sign-slide .sign-slide__scan-mask { transform: none; }
+}
+
+@media (forced-colors: active) {
+  .sign-slide__track, .sign-slide__thumb { outline: 1px solid ButtonText; }
+  .sign-slide__label { -webkit-text-fill-color: ButtonText; }
+}

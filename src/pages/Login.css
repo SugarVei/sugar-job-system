@@ -1,0 +1,97 @@
+/* Lucian UX/UI Prompt #066 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#066 */
+.sugar-auth {
+  --auth-ink: var(--sugar-ink, #241e1c);
+  --auth-muted: var(--sugar-muted, #655b56);
+  --auth-surface: var(--sugar-surface, #fffdfa);
+  --auth-soft: var(--sugar-surface-muted, #f7f2eb);
+  --auth-line: var(--sugar-line, #ded5ce);
+  --auth-accent: var(--sugar-accent, #aa536f);
+  --auth-panel: var(--sugar-surface, #fffcf9);
+  --auth-ease: cubic-bezier(.2,.8,.2,1);
+  color-scheme: light;
+  width: 100%; min-height: 100vh; min-height: 100svh; display: grid; place-items: center;
+  padding: clamp(16px,4vw,60px); color: var(--auth-ink);
+}
+.sugar-auth .auth-shell {
+  width: min(1080px,100%); display: grid; grid-template-columns: 1.1fr 1fr;
+  min-height: 650px; overflow: hidden; border-radius: 30px;
+  background: var(--auth-panel); box-shadow: 0 22px 66px -32px #65413655;
+  border: 1px solid color-mix(in srgb,var(--auth-line) 80%,white);
+}
+.sugar-auth .auth-art { display:flex; position:relative; min-width:0; overflow:hidden;
+  background:radial-gradient(ellipse at 53% 48%, #fff0bc 0%, transparent 46%),
+  linear-gradient(150deg, #f6e7cf, #f5e0d6 53%, var(--sugar-accent-soft,#f3d3dc)); }
+.sugar-auth .auth-art-name { pointer-events:none; position:absolute; top:50%; left:50%; transform:translate(-50%, -50%);
+  font-family:Poppins,sans-serif; font-weight:700; font-size:clamp(48px,5.5vw,78px); letter-spacing:-.075em; color:#302520; }
+.sugar-auth .auth-art-name span {color:#c66c4f}
+.sugar-auth .auth-art-caption {isolation:isolate;color:#574a41!important}
+.sugar-auth .auth-art-caption::before {content:'';position:absolute;z-index:-1;inset:-5px -11px;border-radius:10px;background:#f4e3d6eb}
+.sugar-auth .auth-panel { position:relative; display:grid; align-items:center; min-width:0; padding:64px clamp(28px,4.8vw,68px); }
+.sugar-auth .auth-stage { min-width:0; animation:auth-stage-in .35s var(--auth-ease) both; }
+.sugar-auth header {margin-bottom:26px}
+.sugar-auth header img {margin:0 0 18px}
+.sugar-auth h1 {font-size:clamp(26px,3.1vw,34px); letter-spacing:-.045em; font-weight:750; line-height:1.3; margin:0 0 8px; color:var(--auth-ink)}
+.sugar-auth header p, .sugar-auth .auth-signup {margin:0; font-size:14px; line-height:1.65; color:var(--auth-muted)}
+.sugar-auth button {font:inherit; cursor:pointer}
+.sugar-auth button:disabled {cursor:default}
+.sugar-auth button:focus-visible {outline:2px solid var(--auth-accent); outline-offset:3px}
+.sugar-auth .auth-providers {display:grid}
+.sugar-auth .auth-choice-row {display:grid; grid-template-rows:1fr; transition:grid-template-rows .45s var(--auth-ease),opacity .25s,margin .45s; margin-bottom:8px}
+.sugar-auth .auth-choice-row > div {min-height:0;overflow:hidden;padding:3px}
+.sugar-auth .auth-choice-row[data-gone=true] {grid-template-rows:0fr;opacity:0;margin:0;transition-delay:calc(var(--i) * 40ms)}
+.sugar-auth .auth-choice {width:100%; height:54px; border:0; border-radius:15px; display:flex; align-items:center;
+  gap:13px; padding:0 17px; text-align:start; font-size:15px; font-weight:650; transition:transform .3s cubic-bezier(.34,1.45,.64,1),background .2s}
+.sugar-auth .auth-choice span {flex:1}
+.sugar-auth .auth-choice svg:first-child {width:23px;height:23px}
+.sugar-auth .auth-choice svg:last-child:not(:first-child) {opacity:.5}
+.sugar-auth .auth-choice:hover:enabled {transform:translateY(-1px)}
+.sugar-auth .auth-choice:active:enabled {transform:scale(.98)}
+.sugar-auth .auth-qq {background:#deedf9;color:#193f67}
+.sugar-auth .auth-google {background:var(--auth-surface);color:var(--auth-ink);box-shadow:inset 0 0 0 1.4px var(--auth-line)}
+.sugar-auth .auth-apple {background:#252422;color:#fff}
+.sugar-auth .auth-mail {width:calc(100% - 6px);margin:0 3px;background:var(--auth-soft);color:var(--auth-ink);height:50px}
+.sugar-auth .auth-or {display:flex;align-items:center;gap:12px;color:var(--auth-muted);font-size:12px;margin:4px 4px 14px}
+.sugar-auth .auth-or::before,.sugar-auth .auth-or::after {content:'';flex:1;height:1px;background:var(--auth-line)}
+.sugar-auth .auth-signup {margin-top:23px;text-align:center;font-size:13px}
+.sugar-auth .auth-signup button,.sugar-auth .auth-forgot,.sugar-auth .auth-resend,.sugar-auth .auth-back {
+  background:none;border:0;color:var(--auth-ink);font-size:13px;font-weight:650;padding:5px 2px}
+.sugar-auth .auth-signup button,.sugar-auth .auth-forgot,.sugar-auth .auth-resend {text-decoration:underline;text-underline-offset:4px}
+.sugar-auth .auth-back {position:absolute;top:20px;left:clamp(28px,4.8vw,68px);display:flex;align-items:center;gap:6px;color:var(--auth-muted)}
+.sugar-auth .auth-methods {display:flex;gap:4px;padding:4px;background:var(--auth-soft);border-radius:12px;margin:0 0 22px}
+.sugar-auth .auth-methods button {border:0;border-radius:9px;flex:1;padding:9px 4px;font-size:13px;font-weight:600;background:transparent;color:var(--auth-muted)}
+.sugar-auth .auth-methods button[aria-pressed=true] {background:var(--auth-surface);color:var(--auth-ink);box-shadow:0 1px 4px #38251318}
+.sugar-auth .auth-password {margin-bottom:18px}
+.sugar-auth .auth-password label {display:block;font-size:13px;font-weight:600;margin:0 0 8px 2px}
+.sugar-auth .auth-password > div {display:flex;align-items:center;border:1px solid var(--auth-line);border-radius:14px;background:var(--auth-surface);height:52px;padding:0 12px 0 16px}
+.sugar-auth .auth-password > div:focus-within {border-color:var(--auth-accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--auth-accent) 14%,transparent)}
+.sugar-auth .auth-password input {width:100%;min-width:0;border:0;outline:none;background:transparent;color:var(--auth-ink);font-size:16px}
+.sugar-auth .auth-password button {display:grid;place-items:center;padding:8px;border:0;background:none;color:var(--auth-muted)}
+.sugar-auth .auth-forgot {display:block;margin:10px 0 0 auto}
+.sugar-auth .auth-primary {width:100%;min-height:50px;border:0;border-radius:15px;background:var(--auth-ink);color:var(--auth-surface);font-size:15px;font-weight:650}
+.sugar-auth .auth-primary:disabled,.sugar-auth .auth-resend:disabled {opacity:.54}
+.sugar-auth .auth-resend {display:block;margin:8px 0 13px auto}
+.sugar-auth .auth-message,.sugar-auth .auth-note {margin:12px 0;font-size:13px;line-height:1.5}
+.sugar-auth .auth-message {color:var(--sugar-status-danger,#a23d24)}
+.sugar-auth .auth-note {color:var(--auth-muted)}
+.sugar-auth .auth-spin {width:18px;height:18px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:auth-choice-spin .7s linear infinite}
+.sugar-auth .auth-implicit {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);border:0;padding:0}
+@keyframes auth-stage-in {from {opacity:0;transform:translateY(7px)}}
+@keyframes auth-choice-spin {to {transform:rotate(360deg)}}
+@media (max-width:740px) {
+  .sugar-auth {padding:18px}
+  .sugar-auth .auth-shell {display:block;min-height:0;max-width:440px;border-radius:24px}
+  .sugar-auth .auth-art {display:none}
+  .sugar-auth .auth-panel {padding:54px clamp(21px,6vw,36px) 36px}
+  .sugar-auth .auth-back {left:clamp(21px,6vw,36px);top:14px}
+}
+@media (prefers-color-scheme:dark) {
+  .sugar-auth {color-scheme:dark;--auth-ink:#f8f0eb;--auth-muted:#c9beb7;--auth-surface:#302d2b;--auth-panel:#242220;--auth-soft:#373330;--auth-line:#514843;--auth-accent:#df9fae;background:#1b1918}
+  .sugar-auth .auth-qq {background:#24425b;color:#e7f5ff}
+  .sugar-auth .auth-apple {background:#f3f0eb;color:#1f1d1c}
+  .sugar-auth .auth-art {filter:brightness(.86)}
+  .sugar-auth header img {filter:invert(1)}
+  .sugar-auth .auth-message {color:#ffb29d}
+}
+@media (prefers-reduced-motion:reduce) {
+  .sugar-auth *, .sugar-auth *::before, .sugar-auth *::after {animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001ms!important;transition-delay:0s!important}
+}

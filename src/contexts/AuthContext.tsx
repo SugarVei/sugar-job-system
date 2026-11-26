@@ -1,12 +1,16 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import type { LoginProvider } from '../lib/loginProviders';
 
 interface AuthContextValue {
   session: Session | null;
   user: User | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
+  sendEmailCode: (email: string) => Promise<void>;
+  verifyEmailCode: (email: string, code: string) => Promise<void>;
+  signInWithProvider: (provider: LoginProvider) => Promise<void>;
   signUp: (email: string, password: string) => Promise<{ needsConfirm: boolean; existingHint: boolean }>;
   resetPassword: (email: string) => Promise<void>;
   updatePassword: (password: string) => Promise<void>;
@@ -66,6 +70,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(data.session);
   };
 
+  const sendEmailCode = async (email: string) => {
+    const { error } = await supabase.auth.signInWithOtp({
+      email: email.trim(),
+      options: { shouldCreateUser: false, emailRedirectTo: window.location.origin },
+    });
+    // Keep the same response for unknown addresses without creating an account.
+    if (error?.code === 'user_not_found' || error?.message === 'Signups not allowed for otp') return;
+    if (error) throw error;
+  };
+
+  const verifyEmailCode = async (email: string, code: string) => {
+    const { data, error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code, type: 'email' });
+    if (error) throw error;
+    if (!data.session) throw new Error('无法建立登录会话，请重新验证。');
+    setSession(data.session);
+  };
+
+  const signInWithProvider = async (provider: LoginProvider) => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: window.location.origin },
+    });
+    if (error) throw error;
+  };
+
   const signUp = async (email: string, password: string) => {
     const { data, error } = await supabase.auth.signUp({ email, password });
     if (error) throw error;
@@ -97,7 +126,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ session, user: session?.user ?? null, loading, signIn, signUp, resetPassword, updatePassword, passwordRecovery, signOut }}
+      value={{ session, user: session?.user ?? null, loading, signIn, sendEmailCode, verifyEmailCode,
+        signInWithProvider, signUp, resetPassword, updatePassword, passwordRecovery, signOut }}
     >
       {children}
     </AuthContext.Provider>
