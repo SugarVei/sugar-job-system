@@ -19,11 +19,50 @@ html[data-sugar-theme=custom] .interview-event-card{background:var(--sugar-card-
 html[data-sugar-theme=custom] .sugar-theme-switcher{background:var(--sugar-surface)}
 @media(max-width:767px){.sugar-theme-switcher .sugar-palette-tip{left:auto;right:-6px;transform:translateY(-3px)}.sugar-palette-entry:hover .sugar-palette-tip,.sugar-palette-entry:focus-within .sugar-palette-tip{transform:translateY(0)}.sugar-palette-tip:before{left:auto;right:16px}}
 @media(prefers-reduced-motion:reduce){.sugar-palette-tip{transition:none}}
+
+.sugar-profile-and-theme,
+.sugar-profile-links {
+  display: flex;
+  align-items: center;
+}
+.sugar-profile-and-theme { gap: 10px; }
+.sugar-profile-links { flex: none; gap: 7px; }
+.sugar-profile-link {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1);
+}
+.sugar-profile-link svg { width: 78%; height: 78%; fill: currentColor; }
+.sugar-profile-rednote { background: #ff2442; color: #fff; }
+.sugar-profile-github { background: currentColor; color: #24262a; }
+.sugar-profile-link:focus-visible { outline: 2px solid var(--sugar-ink); outline-offset: 3px; }
+@media (hover: hover) {
+  .sugar-profile-link:hover { transform: translateY(-2px); }
+}
+.sugar-profile-link:active { transform: scale(.95); }
+@media (hover: none) {
+  .sugar-profile-link { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sugar-profile-link { transition: none; }
+}
+
 @media(max-width:767px){
   .sugar-mobile-header{flex-wrap:wrap}
   .sugar-mobile-header>div:last-child{display:contents!important}
   .sugar-mobile-header>div:last-child>button{order:2;margin-left:auto}
-  .sugar-mobile-header .sugar-theme-switcher{order:3;flex-basis:100%;justify-content:center;max-width:100%}
+  .sugar-mobile-header .sugar-profile-and-theme { order: 3; flex-basis: 100%; min-width: 0; justify-content: center; }
+  .sugar-mobile-header .sugar-theme-switcher { min-width: 0; justify-content: center; }
+  .sugar-mobile-header .sugar-theme-switcher > button { min-width: 0; }
+}
+@media (max-width: 359px) {
+  .sugar-mobile-header .sugar-theme-switcher {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 html[data-sugar-theme=custom] .app-sidebar-nav-button.active{background:var(--sugar-accent);color:var(--sugar-on-accent)}

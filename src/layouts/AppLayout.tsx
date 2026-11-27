@@ -20,6 +20,29 @@ import {
 } from '../components/icons';
 import type { ScreenKey } from '../types';
 
+function ProfileAndThemeControls() {
+  return (
+    <div className="sugar-profile-and-theme">
+      <nav className="sugar-profile-links" aria-label="SugarV 的社交主页">
+        <a className="sugar-profile-link sugar-profile-rednote"
+          href="https://www.xiaohongshu.com/user/profile/5f2ea8180000000001008b56"
+          target="_blank" rel="noopener noreferrer" aria-label="SugarV 的小红书主页（在新标签页打开）">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/social-marks.svg#xiaohongshu" /></svg>
+        </a>
+        <a className="sugar-profile-link sugar-profile-github"
+          href="https://github.com/SugarVei"
+          target="_blank" rel="noopener noreferrer" aria-label="SugarV 的 GitHub 主页（在新标签页打开）">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="11.5" fill="#fff" />
+            <use href="/social-marks.svg#github" />
+          </svg>
+        </a>
+      </nav>
+      <ThemeSwitcher />
+    </div>
+  );
+}
+
 // ============================================================
 // 应用主框架：桌面侧边栏 + 顶栏；平板两列；手机底部导航
 // ============================================================
@@ -102,7 +125,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               <div style={{ fontFamily: 'Geist', fontWeight: 600, fontSize: 17 }}>Sugar</div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <ThemeSwitcher />
+              <ProfileAndThemeControls />
               <button onClick={() => signOut()} aria-label="退出登录" className="btn-press" style={mobileIconBtn}>
                 <IconLogout size={17} />
               </button>
@@ -146,10 +169,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               </h1>
               {headerChrome?.inlineContent}
             </div>
-            <div className="flex items-center gap-3 flex-none w-full sm:w-auto">
+            <div className="flex items-center gap-3 flex-none w-full sm:w-auto lg:max-w-full lg:flex-wrap">
               {/* 主题切换仅桌面顶栏显示（移动端在顶部条） */}
               <div className="hidden lg:block">
-                <ThemeSwitcher />
+                <ProfileAndThemeControls />
               </div>
               {headerChrome?.searchPlaceholder !== null && <div
                 className="flex-1 sm:flex-none"
