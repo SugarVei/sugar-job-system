@@ -4,7 +4,6 @@ import { useAuth } from '../contexts/AuthContext';
 import LoginParticleArt from '../components/auth/LoginParticleArt';
 import { SugarMark } from '../components/icons';
 import LoginChoices, { type LoginRoute } from '../components/auth/LoginChoices';
-import WeChatLoginCard from '../components/auth/WeChatLoginCard';
 import { EmailField, VerificationCode } from '../components/auth/LoginFields';
 import SlideToSignIn from '../components/auth/SlideToSignIn';
 import { GuestFeedback } from '../components/FeedbackDialog';
@@ -12,7 +11,7 @@ import './Login.css';
 
 type Screen = LoginRoute | 'choose' | 'signup' | 'forgot';
 type Status = 'idle' | 'busy' | 'success';
-const titles = { choose: '欢迎回来', qq: 'QQ 邮箱登录', gmail: 'Gmail 邮箱登录', '163': '163 邮箱登录', wechat: '微信扫码登录', email: '邮箱登录', signup: '创建账号', forgot: '找回密码' };
+const titles = { choose: '欢迎回来', qq: 'QQ 邮箱登录', gmail: 'Gmail 邮箱登录', '163': '163 邮箱登录', email: '邮箱登录', signup: '创建账号', forgot: '找回密码' };
 
 function currentScreen(): Screen {
   const value = new URLSearchParams(location.search).get('login');
@@ -21,8 +20,9 @@ function currentScreen(): Screen {
 }
 function writeScreen(screen: Screen, replace = false) {
   const url = new URL(location.href);
-  if (url.searchParams.get('login') === 'wechat' && screen !== 'wechat') {
+  if (url.searchParams.get('login') === 'wechat') {
     for (const key of ['code', 'state', 'wechat_error', 'error', 'error_code', 'error_description']) url.searchParams.delete(key);
+    if (new URLSearchParams(url.hash.slice(1)).has('error')) url.hash = '';
   }
   if (screen === 'choose') url.searchParams.delete('login');
   else url.searchParams.set('login', screen);
@@ -74,6 +74,7 @@ export default function Login({ passwordRecovery = false, onVerifying }: LoginPr
   const [sending, setSending] = useState(false);
   const [badCode, setBadCode] = useState(false);
   const [error, setError] = useState(() => {
+    if (new URLSearchParams(location.search).get('login') === 'wechat') return '';
     const callback = new URLSearchParams(location.hash.slice(1));
     return callback.has('error') || new URLSearchParams(location.search).has('error') ? '账号授权未完成，请重新选择登录方式。' : '';
   });
@@ -104,7 +105,9 @@ export default function Login({ passwordRecovery = false, onVerifying }: LoginPr
   }
   useEffect(() => {
     const normalizeLegacyLink = () => {
-      if (new URLSearchParams(location.search).get('login') === 'icloud') writeScreen('email', true);
+      const route = new URLSearchParams(location.search).get('login');
+      if (route === 'icloud') writeScreen('email', true);
+      if (route === 'wechat') writeScreen('choose', true);
     };
     normalizeLegacyLink();
     const pop = () => {
@@ -192,7 +195,6 @@ export default function Login({ passwordRecovery = false, onVerifying }: LoginPr
   const description = passwordRecovery ? '为你的求职账号设置新密码。' : choose ? '登录 Sugar，继续你的求职记录。' :
     screen === 'forgot' ? '输入注册邮箱，接收重置密码邮件。' : screen === 'signup' ? '使用邮箱和密码创建你的求职账号。' :
     screen === 'qq' ? '输入 QQ 号或完整的 QQ 邮箱地址。' :
-    screen === 'wechat' ? '使用手机微信扫码，在电脑上登录 Sugar。' :
     screen === '163' ? '输入 163 邮箱账号，或完整的 @163.com 地址。' :
     screen === 'gmail' ? '使用在 Sugar 注册的 Gmail 邮箱登录。' : '使用注册邮箱接收验证码，或输入账号密码。';
   return <main className="sugar-auth">
@@ -203,7 +205,6 @@ export default function Login({ passwordRecovery = false, onVerifying }: LoginPr
         <div className="auth-stage" key={passwordRecovery ? 'recovery' : screen}>
           <header><SugarMark size={42}/><h1>{title}</h1><p>{description}</p></header>
           {choose ? <LoginChoices onRoute={navigate} onSignup={() => navigate('signup')}/> :
-            !passwordRecovery && screen === 'wechat' ? <WeChatLoginCard onEmail={() => navigate('email')}/> :
             <form ref={form} onSubmit={submit} noValidate>
               {!passwordRecovery && <EmailField value={email} valid={valid} onChange={updateEmail} qq={screen === 'qq'} netease={screen === '163'} disabled={locked}
                 onBlur={() => { if (address !== email) setEmail(address); }} />}

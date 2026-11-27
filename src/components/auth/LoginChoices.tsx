@@ -5,16 +5,11 @@ import { getLoginProviders, type LoginProvider } from '../../lib/loginProviders'
 import { useAuth } from '../../contexts/AuthContext';
 import qqMark from './tencent-qq.svg';
 
-export type LoginRoute = 'email' | 'qq' | 'gmail' | '163' | 'wechat';
-type Choice = 'qq' | '163' | 'wechat' | LoginProvider;
+export type LoginRoute = 'email' | 'qq' | 'gmail' | '163';
+type Choice = 'qq' | '163' | LoginProvider;
 
 function BrandIcon({ brand }: { brand: Choice }) {
   if (brand === 'qq') return <img className="auth-qq-mark" src={qqMark} width="23" height="23" alt="" />;
-  if (brand === 'wechat') return <svg aria-hidden viewBox="0 0 24 24">
-    <path fill="#09B83E" d="M9.6 2.8C4.8 2.8 1 5.8 1 9.6c0 2.2 1.2 4.1 3.3 5.4l-.8 3 3.4-1.8c.8.2 1.7.3 2.5.3a7.4 7.4 0 0 1-.4-2.3c0-4 3.6-7.1 8.2-7.1h.4c-1.2-2.5-4.3-4.3-8-4.3Z"/>
-    <path fill="#09B83E" d="M23.2 14.2c0-3-2.9-5.6-6.5-5.6s-6.6 2.6-6.6 5.6 2.9 5.7 6.6 5.7c.7 0 1.4-.1 2-.3l2.9 1.6-.6-2.5a5.2 5.2 0 0 0 2.2-4.5Z"/>
-    <g fill="#fff"><circle cx="6.6" cy="7.8" r="1.05"/><circle cx="12" cy="7.8" r="1.05"/><circle cx="14.7" cy="12.8" r=".85"/><circle cx="19" cy="12.8" r=".85"/></g>
-  </svg>;
   if (brand === '163') return <svg aria-hidden viewBox="0 0 24 24">
     <rect x="1" y="4" width="22" height="16" rx="4" fill="#D92828"/>
     <path d="m3 7 7.5 5.4a2.5 2.5 0 0 0 3 0L21 7" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"/>
@@ -70,11 +65,10 @@ export default function LoginChoices({ onRoute, onSignup }: { onRoute: (route: L
     qq: '使用 QQ 邮箱登录',
     google: enabled?.google === false ? '使用 Gmail 邮箱登录' : '使用 Google 账号登录',
     '163': '使用 163 邮箱登录',
-    wechat: '微信扫码登录',
   };
   return <div className="u066">
     <div className="auth-providers">
-      {(['qq', 'google', '163', 'wechat'] as const).map((brand, index) =>
+      {(['qq', 'google', '163'] as const).map((brand, index) =>
         <div key={brand} className="auth-choice-row" data-gone={!!selected && selected !== brand} style={{ '--i': index } as CSSProperties}>
           <div><button className="auth-choice auth-provider" type="button" disabled={!!selected} onClick={() => void choose(brand)} aria-busy={selected === brand}>
             <BrandIcon brand={brand} /><span>{labels[brand]}</span>
