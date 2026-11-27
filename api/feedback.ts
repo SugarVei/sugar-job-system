@@ -122,8 +122,8 @@ export default async function handler(request: Request) {
     }
     const attachments = parseImages(body.images);
     const key = process.env.RESEND_API_KEY;
-    const from = process.env.FEEDBACK_FROM_EMAIL;
-    if (!key || !from) return json(request, { error: '反馈邮箱暂未开通，请稍后再试。' }, 503);
+    const from = process.env.FEEDBACK_FROM_EMAIL?.trim() || 'feedback@sugarv.mom';
+    if (!key) return json(request, { error: '反馈邮箱暂未开通，请稍后再试。' }, 503);
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {

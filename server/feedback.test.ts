@@ -39,15 +39,18 @@ test('public feedback delivery', async (t) => {
     assert.equal(new Headers(init.headers).get('Idempotency-Key'), `feedback/${submissionId}`);
     const payload = JSON.parse(String(init.body));
     assert.deepEqual(payload.to, ['18190199757@163.com']);
+    assert.equal(payload.from, 'feedback@example.org');
     assert.equal(payload.reply_to, 'guest@example.com');
     assert.match(payload.text, /测试反馈/);
     assert.deepEqual(payload.attachments, [{ filename: '1-屏幕截图.png', content: image.content }]);
   });
 
   await t.test('accepts anonymous feedback with no attachments', async () => {
+    delete process.env.FEEDBACK_FROM_EMAIL;
     assert.equal((await submit({ message: '建议' })).status, 200);
     const [, init] = mail.mock.calls.at(-1)!.arguments as [string, RequestInit];
     const payload = JSON.parse(String(init.body));
+    assert.equal(payload.from, 'feedback@sugarv.mom');
     assert.equal(payload.reply_to, undefined);
     assert.equal(payload.attachments, undefined);
   });
