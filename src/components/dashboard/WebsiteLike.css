@@ -1,0 +1,63 @@
+.do-greeting-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-inline-start: auto;
+}
+.do-site-like {
+  --heart: #bd3557;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-width: 68px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--do-line);
+  border-radius: 14px;
+  background: var(--do-surface);
+  color: var(--do-ink);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.do-site-like[aria-disabled=true] { cursor: default; }
+.do-site-like:not([aria-disabled=true]):hover, .do-site-like[data-liked=true] {
+  color: var(--heart);
+  background: #fff2f4;
+  border-color: #efc2ca;
+}
+.do-like-icon { position: relative; display: inline-flex; color: var(--heart); }
+.do-site-like[data-liked=true] svg { fill: currentColor; }
+.do-like-count { display: inline-grid; overflow: hidden; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.do-like-count > span { grid-area: 1/1; }
+.do-site-like[data-bloom=true] svg { animation: do-heart-pop .55s ease-out; }
+.do-site-like[data-bloom=true] .do-like-count > span:last-child { animation: do-like-rise .38s ease-out; }
+.do-like-old { animation: do-like-exit .38s ease-in both; }
+.do-like-icon i { position: absolute; inset: 0; pointer-events: none; transform: rotate(var(--angle)); }
+.do-like-icon i::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 2px);
+  top: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #de6681;
+  opacity: 0;
+  animation: do-like-petal .58s ease-out both;
+}
+@keyframes do-heart-pop { 0% { transform: scale(.82); } 42% { transform: scale(1.26); } 73% { transform: scale(.96); } }
+@keyframes do-like-petal {
+  0% { transform: translateY(-4px) scale(.5); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translateY(-22px) scale(.45); opacity: 0; }
+}
+@keyframes do-like-rise { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes do-like-exit { from { transform: translateY(0); } to { transform: translateY(-100%); visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) {
+  .do-site-like[data-bloom=true] svg, .do-site-like[data-bloom=true] .do-like-count > span { animation: none; }
+  .do-site-like .do-like-old, .do-like-icon i { display: none; }
+}

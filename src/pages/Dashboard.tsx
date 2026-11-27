@@ -23,6 +23,7 @@ import RecentInterviewFolder from '../components/dashboard/RecentInterviewFolder
 import StatusDistributionCard from '../components/dashboard/StatusDistributionCard';
 import ApplicationDistributionCard from '../components/dashboard/ApplicationDistributionCard';
 import ApiBalanceStrip from '../components/dashboard/ApiBalanceStrip';
+import WebsiteLike from '../components/dashboard/WebsiteLike';
 import { dashboardPaletteStyle } from '../components/dashboard/dashboardPalette';
 import '../components/dashboard/dashboardOverview.css';
 
@@ -127,9 +128,12 @@ export default function Dashboard() {
               : '近 3 天没有临近截止的投递，按自己的节奏推进就好'}
           </p>
         </div>
-        {apps.length > 0 && (
-          <AIChatDialog systemPrompt={aiSystemPrompt} placeholder="问我任何关于你的投递情况的问题…" buttonLabel="AI 投递分析" />
-        )}
+        <div className="do-greeting-actions">
+          <WebsiteLike />
+          {apps.length > 0 && (
+            <AIChatDialog systemPrompt={aiSystemPrompt} placeholder="问我任何关于你的投递情况的问题…" buttonLabel="AI 投递分析" />
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
