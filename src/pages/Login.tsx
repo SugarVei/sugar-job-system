@@ -3,15 +3,16 @@ import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import LoginParticleArt from '../components/auth/LoginParticleArt';
 import { SugarMark } from '../components/icons';
-import LoginChoices, { type EmailRoute } from '../components/auth/LoginChoices';
+import LoginChoices, { type LoginRoute } from '../components/auth/LoginChoices';
+import WeChatLoginCard from '../components/auth/WeChatLoginCard';
 import { EmailField, VerificationCode } from '../components/auth/LoginFields';
 import SlideToSignIn from '../components/auth/SlideToSignIn';
 import { GuestFeedback } from '../components/FeedbackDialog';
 import './Login.css';
 
-type Screen = EmailRoute | 'choose' | 'signup' | 'forgot';
+type Screen = LoginRoute | 'choose' | 'signup' | 'forgot';
 type Status = 'idle' | 'busy' | 'success';
-const titles = { choose: '欢迎回来', qq: 'QQ 邮箱登录', gmail: 'Gmail 邮箱登录', email: '邮箱登录', signup: '创建账号', forgot: '找回密码' };
+const titles = { choose: '欢迎回来', qq: 'QQ 邮箱登录', gmail: 'Gmail 邮箱登录', '163': '163 邮箱登录', wechat: '微信扫码登录', email: '邮箱登录', signup: '创建账号', forgot: '找回密码' };
 
 function currentScreen(): Screen {
   const value = new URLSearchParams(location.search).get('login');
@@ -20,6 +21,9 @@ function currentScreen(): Screen {
 }
 function writeScreen(screen: Screen, replace = false) {
   const url = new URL(location.href);
+  if (url.searchParams.get('login') === 'wechat' && screen !== 'wechat') {
+    for (const key of ['code', 'state', 'wechat_error', 'error', 'error_code', 'error_description']) url.searchParams.delete(key);
+  }
   if (screen === 'choose') url.searchParams.delete('login');
   else url.searchParams.set('login', screen);
   if (url.href !== location.href) history[replace ? 'replaceState' : 'pushState'](history.state, '', url);
@@ -77,11 +81,12 @@ export default function Login({ passwordRecovery = false, onVerifying }: LoginPr
   const lock = useRef(false);
   const form = useRef<HTMLFormElement>(null);
   const remaining = Math.max(0, Math.ceil((availableAt - now) / 1000));
-  const isSignIn = !passwordRecovery && ['email', 'qq', 'gmail'].includes(screen);
+  const isSignIn = !passwordRecovery && ['email', 'qq', 'gmail', '163'].includes(screen);
   const locked = sending || status !== 'idle';
   const selectedEmail = email.trim();
-  const address = screen === 'qq' && /^\d+$/.test(selectedEmail) ? selectedEmail + '@qq.com' : selectedEmail;
-  const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address);
+  const address = screen === 'qq' && /^\d+$/.test(selectedEmail) ? selectedEmail + '@qq.com' :
+    screen === '163' && /^[a-z0-9][a-z0-9._+-]*$/i.test(selectedEmail) ? selectedEmail + '@163.com' : selectedEmail;
+  const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address) && (screen !== '163' || /@163\.com$/i.test(address));
   const sent = !!sentTo && sentTo === address.toLowerCase();
   const isCode = isSignIn && method === 'code';
   useEffect(() => {
@@ -187,6 +192,8 @@ export default function Login({ passwordRecovery = false, onVerifying }: LoginPr
   const description = passwordRecovery ? '为你的求职账号设置新密码。' : choose ? '登录 Sugar，继续你的求职记录。' :
     screen === 'forgot' ? '输入注册邮箱，接收重置密码邮件。' : screen === 'signup' ? '使用邮箱和密码创建你的求职账号。' :
     screen === 'qq' ? '输入 QQ 号或完整的 QQ 邮箱地址。' :
+    screen === 'wechat' ? '使用手机微信扫码，在电脑上登录 Sugar。' :
+    screen === '163' ? '输入 163 邮箱账号，或完整的 @163.com 地址。' :
     screen === 'gmail' ? '使用在 Sugar 注册的 Gmail 邮箱登录。' : '使用注册邮箱接收验证码，或输入账号密码。';
   return <main className="sugar-auth">
     <LoginParticleArt>
@@ -195,9 +202,10 @@ export default function Login({ passwordRecovery = false, onVerifying }: LoginPr
           onClick={() => navigate(screen === 'forgot' ? 'email' : 'choose')}><ArrowLeft size={15} aria-hidden/> {screen === 'forgot' ? '返回邮箱登录' : '其他登录方式'}</button>}
         <div className="auth-stage" key={passwordRecovery ? 'recovery' : screen}>
           <header><SugarMark size={42}/><h1>{title}</h1><p>{description}</p></header>
-          {choose ? <LoginChoices onEmail={navigate} onSignup={() => navigate('signup')}/> :
+          {choose ? <LoginChoices onRoute={navigate} onSignup={() => navigate('signup')}/> :
+            !passwordRecovery && screen === 'wechat' ? <WeChatLoginCard onEmail={() => navigate('email')}/> :
             <form ref={form} onSubmit={submit} noValidate>
-              {!passwordRecovery && <EmailField value={email} valid={valid} onChange={updateEmail} qq={screen === 'qq'} disabled={locked}
+              {!passwordRecovery && <EmailField value={email} valid={valid} onChange={updateEmail} qq={screen === 'qq'} netease={screen === '163'} disabled={locked}
                 onBlur={() => { if (address !== email) setEmail(address); }} />}
               {isSignIn && <div className="auth-methods" role="group" aria-label="邮箱登录方式">
                 {(['code', 'password'] as const).map(m => <button type="button" key={m} disabled={locked} aria-pressed={method === m}

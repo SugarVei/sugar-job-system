@@ -12,10 +12,11 @@ interface FieldProps {
 interface EmailFieldProps extends FieldProps {
   valid: boolean;
   qq?: boolean;
+  netease?: boolean;
   onBlur?: (value: string) => void;
 }
 
-export function EmailField({ value, valid, onChange, disabled, autoFocus, qq, onBlur }: EmailFieldProps) {
+export function EmailField({ value, valid, onChange, disabled, autoFocus, qq, netease, onBlur }: EmailFieldProps) {
   const id = useId();
   const [checked, setChecked] = useState<string | null>(null);
   useEffect(() => {
@@ -26,15 +27,15 @@ export function EmailField({ value, valid, onChange, disabled, autoFocus, qq, on
 
   const email = value.trim();
   const state = checked !== value || !email ? 'idle' : valid ? 'ok' : 'error';
-  const message = state === 'ok' ? '邮箱格式正确' : state === 'error' ? '请输入完整的邮箱地址' : '';
+  const message = state === 'ok' ? '邮箱格式正确' : state === 'error' ? (netease ? '请输入有效的 @163.com 邮箱' : '请输入完整的邮箱地址') : '';
 
   return (
     <div className="u434" data-state={state}>
-      <label htmlFor={id}>{qq ? 'QQ 邮箱' : '邮箱'}</label>
+      <label htmlFor={id}>{qq ? 'QQ 邮箱' : netease ? '163 邮箱' : '邮箱'}</label>
       <div className="u434-field">
         <input id={id} type="email" name="email" inputMode="email" autoComplete="email"
           autoCapitalize="none" spellCheck={false} value={value} disabled={disabled} autoFocus={autoFocus}
-          placeholder={qq ? '123456789@qq.com' : 'you@example.com'}
+          placeholder={qq ? '123456789@qq.com' : netease ? 'you@163.com' : 'you@example.com'}
           aria-invalid={state === 'error'} aria-describedby={id + '-hint'}
           onChange={event => { setChecked(null); onChange(event.target.value); }}
           onBlur={event => { setChecked(event.target.value); onBlur?.(event.target.value); }} />

@@ -3,15 +3,38 @@ main.sugar-auth {
   isolation: isolate;
   background: #faf9f7;
 }
+.auth-particle-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: .5;
+  color: #33312f;
+  touch-action: pan-y pinch-zoom;
+}
 .sugar-auth .auth-shell.auth-particle-shell {
   position: relative;
-  overflow: visible;
   pointer-events: none;
+  overflow: visible;
   border: 0;
   box-shadow: none;
   background: transparent;
 }
-.auth-particle-stage { position: relative; min-width: 0; }
+.sugar-auth .auth-particle-shell .auth-art {
+  background: transparent;
+}
+.sugar-auth .auth-particle-shell .auth-art-name {
+  color: var(--auth-ink);
+  text-shadow: 0 0 6px var(--auth-panel), 0 0 12px var(--auth-panel);
+}
+.sugar-auth .auth-particle-shell .auth-art-caption {
+  width: fit-content;
+  border-radius: 99px;
+  padding: 4px 12px;
+  color: var(--auth-muted);
+  background: var(--auth-panel);
+}
 .sugar-auth .auth-particle-shell .auth-panel {
   align-self: center;
   min-height: min(680px, calc(100svh - 2 * var(--auth-page-y)));
@@ -21,36 +44,17 @@ main.sugar-auth {
   box-shadow: 0 22px 66px -42px #51464155;
   pointer-events: auto;
 }
-.auth-particle-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  opacity: .5;
-  color: #161514;
-  touch-action: pan-y pinch-zoom;
-}
-.auth-particle-signature {
-  position: absolute;
-  inset: auto auto clamp(20px, 3vw, 42px) clamp(20px, 3vw, 42px);
-  display: grid;
-  gap: 4px;
-  pointer-events: none;
-}
-.auth-particle-signature strong {
-  font: 700 clamp(28px, 2.8vw, 42px)/1 Poppins, sans-serif;
-  letter-spacing: -.075em;
-}
-.auth-particle-signature strong span { color: var(--auth-accent); }
-.auth-particle-signature > span { font-size: 13px; letter-spacing: .04em; }
 @media (max-width: 740px) {
-  .auth-particle-stage { height: clamp(92px, 16svh, 135px); }
+  .sugar-auth .auth-particle-shell .auth-art {
+    display: grid;
+    height: clamp(136px, 22svh, 196px);
+    padding: 0 0 10px;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .sugar-auth .auth-particle-shell .auth-art-caption { display: none; }
   .sugar-auth .auth-particle-shell .auth-panel { min-height: 0; }
-  .auth-particle-signature { left: clamp(21px, 6vw, 36px); bottom: 50%; transform: translateY(50%); }
-  .auth-particle-signature strong { font-size: 26px; }
 }
 @media (prefers-color-scheme: dark) {
   main.sugar-auth { background: #1b1a19; }
-  .auth-particle-canvas { color: #f8f6f3; }
+  .auth-particle-canvas { color: #a7a09a; }
 }

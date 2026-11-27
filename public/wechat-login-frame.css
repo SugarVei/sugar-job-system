@@ -1,0 +1,24 @@
+/* Styles for the official WeChat login iframe, loaded using WxLogin's href option. */
+html, body { width: 100%; height: 100%; margin: 0; background: #fff; }
+.impowerBox, .impowerBox .loginPanel, .impowerBox .waiting, .impowerBox .wrp_code { width: 100%; margin: 0; padding: 0; }
+.impowerBox .title, .impowerBox .status_browser { display: none; }
+.impowerBox .qrcode {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  padding: 5%;
+  border: 0;
+  background: #fff;
+}
+.impowerBox .info { width: 100%; margin: 0; }
+.impowerBox .status:not(.status_browser) {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16px;
+  color: #262324;
+  background: #fff;
+}

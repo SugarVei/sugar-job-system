@@ -100,7 +100,6 @@
 }
 @media (prefers-color-scheme:dark) {
   .sugar-auth {color-scheme:dark;--auth-ink:#f8f0eb;--auth-muted:#c9beb7;--auth-surface:#302d2b;--auth-panel:#242220;--auth-soft:#373330;--auth-line:#514843;--auth-accent:#df9fae;background:#1b1918}
-  .sugar-auth .auth-qq-mark {filter:invert(1)}
   .sugar-auth .auth-art {filter:brightness(.86)}
   .sugar-auth header img {filter:invert(1)}
   .sugar-auth .auth-message {color:#ffb29d}
