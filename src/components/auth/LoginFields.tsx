@@ -10,11 +10,12 @@ interface FieldProps {
 }
 
 interface EmailFieldProps extends FieldProps {
+  valid: boolean;
   qq?: boolean;
   onBlur?: (value: string) => void;
 }
 
-export function EmailField({ value, onChange, disabled, autoFocus, qq, onBlur }: EmailFieldProps) {
+export function EmailField({ value, valid, onChange, disabled, autoFocus, qq, onBlur }: EmailFieldProps) {
   const id = useId();
   const [checked, setChecked] = useState<string | null>(null);
   useEffect(() => {
@@ -24,7 +25,6 @@ export function EmailField({ value, onChange, disabled, autoFocus, qq, onBlur }:
   }, [value]);
 
   const email = value.trim();
-  const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const state = checked !== value || !email ? 'idle' : valid ? 'ok' : 'error';
   const message = state === 'ok' ? '邮箱格式正确' : state === 'error' ? '请输入完整的邮箱地址' : '';
 

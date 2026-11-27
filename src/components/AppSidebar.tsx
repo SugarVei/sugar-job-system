@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type FocusEvent, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronUp, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { BookOpen, ChevronUp, MessageSquare, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { NAV_ITEMS } from './navConfig';
 import { SugarMark, IconSettings, IconLogout, IconUser } from './icons';
 import ApiKeySettings from './ApiKeySettingsGuide';
@@ -17,6 +17,8 @@ interface Props {
   avatar: string;
   onUpdateName: (name: string) => void;
   onAvatar: () => void;
+  onFeedback: () => void;
+  onShowUsageNotes: () => void;
   onLogout: () => Promise<void>;
 }
 
@@ -41,7 +43,7 @@ function SidebarButton({ label, onActivate, showTooltip, leaveTooltip, blurToolt
   );
 }
 
-export default function AppSidebar({ screen, onNavigate, name, avatar, onUpdateName, onAvatar, onLogout }: Props) {
+export default function AppSidebar({ screen, onNavigate, name, avatar, onUpdateName, onAvatar, onFeedback, onShowUsageNotes, onLogout }: Props) {
   const [expanded, setExpanded] = useState(() => {
     try { return localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'expanded'; }
     catch { return false; }
@@ -117,6 +119,10 @@ export default function AppSidebar({ screen, onNavigate, name, avatar, onUpdateN
           ))}
         </nav>
         <div className="app-sidebar-bottom">
+          <SidebarButton type="button" className="app-sidebar-nav-button" aria-haspopup="dialog" label="给作者反馈"
+            onActivate={() => { setAccountOpen(false); onFeedback(); }} {...tooltipEvents}>
+            <MessageSquare size={18}/><span>给作者反馈</span>
+          </SidebarButton>
           <div style={{ display: 'none' }}><ApiKeySettings /></div>
           <SidebarButton className="app-sidebar-account-button" aria-expanded={accountOpen} aria-haspopup="dialog" label="个人账号" onActivate={() => setAccountOpen(value => !value)} {...tooltipEvents}>
             <span className="app-sidebar-avatar">{avatar ? <img src={avatar} alt="用户头像" /> : <IconUser size={19} />}</span>
@@ -136,6 +142,7 @@ export default function AppSidebar({ screen, onNavigate, name, avatar, onUpdateN
             <label>昵称<input aria-label="编辑昵称" value={name} onChange={event => onUpdateName(event.target.value)} maxLength={100} /></label>
             <button onClick={() => { setAccountOpen(false); onAvatar(); }}><IconUser size={17} />更换头像</button>
             <button onClick={openSettings}><IconSettings size={17} />AI 设置</button>
+            <button type="button" aria-haspopup="dialog" onClick={() => { setAccountOpen(false); onShowUsageNotes(); }}><BookOpen size={17} />使用提示</button>
             <button onClick={() => { setAccountOpen(false); void onLogout(); }}><IconLogout size={17} />退出登录</button>
           </section>
         </>, document.body,

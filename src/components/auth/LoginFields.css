@@ -26,6 +26,7 @@
 .u434 .u434-field {
   display: flex;
   align-items: center;
+  gap: 8px;
   height: 52px;
   padding: 0 13px 0 16px;
   border-radius: 14px;
@@ -46,7 +47,7 @@
 .u434 .u434-field input {
   flex: 1;
   min-width: 0;
-  height: 100%;
+  height: calc(100% - 4px);
   padding: 0;
   border: 0;
   outline: 0;
@@ -54,6 +55,11 @@
   color: var(--field-ink);
   font: inherit;
   font-size: 16px;
+}
+.u434 .u434-field input:is(:autofill, :-webkit-autofill) {
+  box-shadow: inset 0 0 0 100px var(--field-surface);
+  -webkit-text-fill-color: var(--field-ink);
+  caret-color: var(--field-ink);
 }
 .u434 .u434-field input::placeholder { color: color-mix(in srgb, var(--field-secondary) 75%, transparent); }
 .u434 .u434-icons { position: relative; width: 24px; height: 24px; flex: none; pointer-events: none; }
@@ -82,7 +88,7 @@
 }
 .u434 .u434-valid path { stroke-dasharray: 20; stroke-dashoffset: 20; }
 .u434[data-state="ok"] .u434-valid path { stroke-dashoffset: 0; transition: stroke-dashoffset .35s var(--field-ease) .12s; }
-.u434 .u434-hint { margin: 7px 0 0 2px; min-height: 18px; font-size: 12px; line-height: 1.5; }
+.u434 .u434-hint { margin: 7px 0 8px 2px; min-height: 18px; font-size: 12px; line-height: 1.5; }
 .u434 .u434-hint span { display: block; animation: u434-hint .35s var(--field-ease); }
 .u434[data-state="ok"] .u434-hint { color: var(--field-ok); }
 .u434[data-state="error"] .u434-hint { color: var(--field-error); }

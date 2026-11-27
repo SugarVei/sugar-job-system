@@ -86,10 +86,10 @@ function Gate() {
   }, [loading, session]);
 
   if (loading) return <><LiquidBackground /><div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#7a7468', fontSize: 15 }}>加载中…</div></>;
-  if (!session || passwordRecovery || finishingLogin) return <><LiquidBackground /><Login passwordRecovery={passwordRecovery} onVerifying={setFinishingLogin} /></>;
+  if (!session || passwordRecovery || finishingLogin) return <Login passwordRecovery={passwordRecovery} onVerifying={setFinishingLogin} />;
   return <ToastProvider key={session.user.id}>
     <LiquidBackground />
-    <AppShellProvider><ApiKeysProvider key={session.user.id}><ResumeTaskProvider><AppLayout><CurrentPage /></AppLayout></ResumeTaskProvider></ApiKeysProvider></AppShellProvider>
+    <AppShellProvider><ApiKeysProvider key={session.user.id}><ResumeTaskProvider><AppLayout onShowUsageNotes={() => setShowWelcomeNotice(true)}><CurrentPage /></AppLayout></ResumeTaskProvider></ApiKeysProvider></AppShellProvider>
     {showWelcomeNotice && <WelcomeNoticeModal onClose={() => setShowWelcomeNotice(false)} />}
   </ToastProvider>;
 }

@@ -1,11 +1,12 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import EmojiRings from '../components/EmojiRings';
+import LoginParticleArt from '../components/auth/LoginParticleArt';
 import { SugarMark } from '../components/icons';
 import LoginChoices, { type EmailRoute } from '../components/auth/LoginChoices';
 import { EmailField, VerificationCode } from '../components/auth/LoginFields';
 import SlideToSignIn from '../components/auth/SlideToSignIn';
+import { GuestFeedback } from '../components/FeedbackDialog';
 import './Login.css';
 
 type Screen = EmailRoute | 'choose' | 'signup' | 'forgot';
@@ -188,8 +189,7 @@ export default function Login({ passwordRecovery = false, onVerifying }: LoginPr
     screen === 'qq' ? '输入 QQ 号或完整的 QQ 邮箱地址。' :
     screen === 'gmail' ? '使用在 Sugar 注册的 Gmail 邮箱登录。' : '使用注册邮箱接收验证码，或输入账号密码。';
   return <main className="sugar-auth">
-    <div className="auth-shell">
-      <aside className="auth-art" aria-hidden="true"><EmojiRings/></aside>
+    <LoginParticleArt>
       <section className="auth-panel" aria-label="账号登录">
         {!choose && !passwordRecovery && <button className="auth-back" type="button" disabled={locked}
           onClick={() => navigate(screen === 'forgot' ? 'email' : 'choose')}><ArrowLeft size={15} aria-hidden/> {screen === 'forgot' ? '返回邮箱登录' : '其他登录方式'}</button>}
@@ -197,7 +197,7 @@ export default function Login({ passwordRecovery = false, onVerifying }: LoginPr
           <header><SugarMark size={42}/><h1>{title}</h1><p>{description}</p></header>
           {choose ? <LoginChoices onEmail={navigate} onSignup={() => navigate('signup')}/> :
             <form ref={form} onSubmit={submit} noValidate>
-              {!passwordRecovery && <EmailField value={email} onChange={updateEmail} qq={screen === 'qq'} disabled={locked}
+              {!passwordRecovery && <EmailField value={email} valid={valid} onChange={updateEmail} qq={screen === 'qq'} disabled={locked}
                 onBlur={() => { if (address !== email) setEmail(address); }} />}
               {isSignIn && <div className="auth-methods" role="group" aria-label="邮箱登录方式">
                 {(['code', 'password'] as const).map(m => <button type="button" key={m} disabled={locked} aria-pressed={method === m}
@@ -221,8 +221,9 @@ export default function Login({ passwordRecovery = false, onVerifying }: LoginPr
               {isSignIn && method === 'password' && <button type="button" className="auth-forgot" disabled={locked} onClick={() => navigate('forgot')}>忘记密码？</button>}
             </form>}
           {choose && error && <p className="auth-message" role="alert">{error}</p>}
+          <GuestFeedback/>
         </div>
       </section>
-    </div>
+    </LoginParticleArt>
   </main>;
 }

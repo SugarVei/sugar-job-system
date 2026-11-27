@@ -1,13 +1,14 @@
 // Lucian UX/UI Prompt #066 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#066
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { AtSign, ChevronRight, Mail } from 'lucide-react';
+import { ChevronRight, Mail } from 'lucide-react';
 import { getLoginProviders, type LoginProvider } from '../../lib/loginProviders';
 import { useAuth } from '../../contexts/AuthContext';
+import qqMark from './tencent-qq.svg';
 
 export type EmailRoute = 'email' | 'qq' | 'gmail';
 
 function BrandIcon({ brand }: { brand: 'qq' | LoginProvider }) {
-  if (brand === 'qq') return <AtSign aria-hidden size={23} strokeWidth={2.2} />;
+  if (brand === 'qq') return <img className="auth-qq-mark" src={qqMark} width="23" height="23" alt="" />;
   return <svg aria-hidden viewBox="0 0 24 24"><path d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285F4"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853"/><path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1A10 10 0 0 0 2 12c0 1.6.4 3.1 1.1 4.6z" fill="#FBBC05"/><path d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10C7.2 7.7 9.4 6 12 6z" fill="#EA4335"/></svg>;
 }
 
@@ -63,7 +64,7 @@ export default function LoginChoices({ onEmail, onSignup }: { onEmail: (route: E
     <div className="auth-providers">
       {(['qq', 'google'] as const).map((brand, index) =>
         <div key={brand} className="auth-choice-row" data-gone={!!selected && selected !== brand} style={{ '--i': index } as CSSProperties}>
-          <div><button className={'auth-choice auth-' + brand} type="button" disabled={!!selected} onClick={() => void choose(brand)} aria-busy={selected === brand}>
+          <div><button className="auth-choice auth-provider" type="button" disabled={!!selected} onClick={() => void choose(brand)} aria-busy={selected === brand}>
             <BrandIcon brand={brand} /><span>{labels[brand]}</span>
             {selected === brand ? <i className="auth-spin" aria-hidden /> : <ChevronRight aria-hidden size={17}/>}
           </button></div>

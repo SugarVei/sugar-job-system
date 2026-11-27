@@ -8,6 +8,8 @@ import { MOBILE_MORE_NAV, MOBILE_PRIMARY_NAV, NAV_ITEMS } from '../components/na
 import ThemeSwitcher from '../components/ThemeSwitcher';
 import PaletteStudio from '../components/PaletteStudio';
 import AppSidebar from '../components/AppSidebar';
+import FeedbackDialog from '../components/FeedbackDialog';
+import { BookOpen, MessageSquare } from 'lucide-react';
 import AvatarFeatureAnnouncement from '../components/AvatarFeatureAnnouncement';
 import AvatarPicker, { OPEN_AVATAR_PICKER_EVENT } from '../components/AvatarPicker';
 import {
@@ -46,12 +48,13 @@ function ProfileAndThemeControls() {
 // ============================================================
 // 应用主框架：桌面侧边栏 + 顶栏；平板两列；手机底部导航
 // ============================================================
-export default function AppLayout({ children }: { children: ReactNode }) {
+export default function AppLayout({ children, onShowUsageNotes }: { children: ReactNode; onShowUsageNotes: () => void }) {
   const { signOut } = useAuth();
   const { theme } = useTheme();
   const { screen, setScreen, query, setQuery, triggerAdd, headerChrome } = useAppShell();
   const { name, avatar, updateName, updateAvatar } = useProfile();
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
 
   const moreActive = MOBILE_MORE_NAV.some((item) => item.key === screen);
@@ -103,6 +106,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           avatar={avatar}
           onUpdateName={updateName}
           onAvatar={() => setAvatarPickerOpen(true)}
+          onFeedback={() => setFeedbackOpen(true)}
+          onShowUsageNotes={onShowUsageNotes}
           onLogout={signOut}
         />
 
@@ -285,6 +290,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                   </button>
                 );
               })}
+              <button type="button" className="feedback-mobile-trigger btn-press" aria-haspopup="dialog" onClick={onShowUsageNotes}>
+                <BookOpen size={20}/><span>使用提示</span>
+              </button>
+              <button type="button" className="feedback-mobile-trigger btn-press" aria-haspopup="dialog" onClick={() => setFeedbackOpen(true)}>
+                <MessageSquare size={20}/><span>给作者反馈</span>
+              </button>
             </div>
           </div>
         </div>
@@ -359,6 +370,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         </button>
       </nav>
       <CommandPalette />
+      {feedbackOpen && <FeedbackDialog onClose={() => setFeedbackOpen(false)}/>}
       <PaletteStudio />
       <AvatarPicker
         open={avatarPickerOpen}
