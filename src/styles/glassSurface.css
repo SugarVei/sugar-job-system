@@ -1,0 +1,388 @@
+/* ============================================================
+   全站磨砂玻璃材质系统（与登录页 LoginParticleArt 玻璃语言一脉相承）
+   - 采用均衡护眼档位：blur(6px) + 60%–74% 暖白斜向渐变 + 顶部内高光与柔和双层描边
+   - 所有规则挂在 .app-fullscreen-surface 下，避免被懒加载页面 chunk 的样式覆盖
+   - 弹窗 / 抽屉 / 菜单 / 邮件正文阅读区保持高不透明度护眼，不纳入半透明层
+   ============================================================ */
+
+/* 控件与底栏实底兜底（不支持 backdrop-filter 时依然清晰） */
+.app-header-search {
+  background: var(--sugar-surface, #fffdf8);
+  box-shadow: 0 4px 14px rgba(60, 50, 35, 0.05);
+}
+
+.app-mobile-icon-btn {
+  border: 1px solid #e0d8c9;
+  background: var(--sugar-surface, #fffdf8);
+}
+
+.app-mobile-bottom-nav {
+  background: rgba(255, 253, 250, 0.94);
+  box-shadow: 0 12px 30px rgba(60, 50, 35, 0.18);
+}
+
+@supports ((backdrop-filter: blur(6px)) or (-webkit-backdrop-filter: blur(6px))) {
+  :root {
+    --sugar-glass-card-bg: var(--sugar-glass-bg);
+    --sugar-glass-card-border: 1px solid var(--sugar-glass-rim);
+    --sugar-glass-card-shadow: var(--sugar-glass-shadow);
+    --sugar-glass-filter: blur(var(--sugar-glass-blur)) saturate(1.12);
+    --sugar-glass-reading-bg: rgb(255 253 248 / 92%);
+    --sugar-glass-reading-filter: blur(12px) saturate(1.08);
+    --sugar-glass-tint-opacity: 72%;
+  }
+
+  /* 自定义配色主题：磨砂材质跟随配色工作室生成的表面与 5 个卡片槽位颜色 */
+  html[data-sugar-theme='custom'] {
+    --sugar-glass-bg: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--sugar-surface, #fffdf8) 76%, transparent),
+      color-mix(in srgb, var(--sugar-surface, #fffdf8) 60%, transparent) 55%,
+      color-mix(in srgb, var(--sugar-background, #faf8f4) 68%, transparent)
+    );
+    --sugar-glass-chrome-bg: linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--sugar-surface, #fffdf8) 70%, transparent),
+      color-mix(in srgb, var(--sugar-surface, #fffdf8) 54%, transparent) 60%,
+      color-mix(in srgb, var(--sugar-background, #faf8f4) 62%, transparent)
+    );
+    --sugar-glass-rim: color-mix(in srgb, #ffffff 80%, var(--sugar-surface, #fffdf8));
+    --sugar-glass-edge: color-mix(in srgb, var(--sugar-line, #d8cfc2) 55%, transparent);
+    --sugar-glass-reading-bg: color-mix(in srgb, var(--sugar-surface, #fffdf8) 92%, transparent);
+    --sugar-card-0-glass: color-mix(in srgb, var(--sugar-card-0-bg) 70%, transparent);
+    --sugar-card-1-glass: color-mix(in srgb, var(--sugar-card-1-bg) 70%, transparent);
+    --sugar-card-2-glass: color-mix(in srgb, var(--sugar-card-2-bg) 70%, transparent);
+    --sugar-card-3-glass: color-mix(in srgb, var(--sugar-card-3-bg) 70%, transparent);
+    --sugar-card-4-glass: color-mix(in srgb, var(--sugar-card-4-bg) 70%, transparent);
+  }
+
+  /* ------------------------------------------------------------
+     1. 外壳与全局控件：侧边栏、顶栏搜索、主题切换、快捷键、分段标签、移动端底栏
+     ------------------------------------------------------------ */
+  .app-fullscreen-surface .app-sidebar {
+    background: var(--sugar-glass-chrome-bg);
+    border-right: 1px solid var(--sugar-glass-rim);
+    box-shadow:
+      inset -1px 0 0 var(--sugar-glass-rim),
+      1px 0 0 var(--sugar-glass-edge),
+      12px 0 32px -24px rgb(58 45 36 / 18%);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  .app-fullscreen-surface .app-header-search,
+  .app-fullscreen-surface .sugar-theme-switcher,
+  .app-fullscreen-surface .sugar-command-trigger,
+  .app-fullscreen-surface .app-mobile-icon-btn {
+    background: var(--sugar-glass-chrome-bg);
+    border: 1px solid var(--sugar-glass-rim);
+    box-shadow:
+      inset 0 1px 0 var(--sugar-glass-rim),
+      0 0 0 1px var(--sugar-glass-edge),
+      0 10px 24px -16px rgb(58 45 36 / 18%);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  .app-fullscreen-surface .sugar-motion-tabs {
+    background: color-mix(in srgb, var(--sugar-surface-sunken, #f5f0e7) 64%, transparent);
+    border: 1px solid var(--sugar-glass-rim);
+    box-shadow: inset 0 1px 0 var(--sugar-glass-rim), 0 0 0 1px var(--sugar-glass-edge);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  .app-fullscreen-surface .sugar-tab-indicator {
+    background: rgb(255 253 249 / 88%);
+  }
+
+  .app-fullscreen-root .app-mobile-bottom-nav {
+    background: var(--sugar-glass-chrome-bg);
+    border: 1px solid var(--sugar-glass-rim);
+    box-shadow: var(--sugar-glass-shadow);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .app-fullscreen-surface .card-hover:hover {
+    box-shadow: var(--sugar-glass-shadow-hover);
+  }
+
+  /* ------------------------------------------------------------
+     2. 总览页（Dashboard）：KPI 卡片、日历、趋势图、分布卡、面试文件夹、余额条、行动队列
+     ------------------------------------------------------------ */
+  .app-fullscreen-surface .do-root .do-kpi,
+  .app-fullscreen-surface .do-root .do-card,
+  .app-fullscreen-surface .do-root .do-strip,
+  .app-fullscreen-surface .do-root .do-trend .overview-trend-card,
+  .app-fullscreen-surface .do-root .do-folder .recent-interview-folder {
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--do-surface, #fffdf8) 76%, transparent),
+      color-mix(in srgb, var(--do-surface, #fffdf8) 60%, transparent) 58%,
+      color-mix(in srgb, var(--do-tint, #f5f0e7) 44%, transparent)
+    );
+    border-color: var(--sugar-glass-rim);
+    box-shadow: var(--sugar-glass-shadow);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  .app-fullscreen-surface .do-root .do-kpi.is-alert {
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--sugar-status-danger-bg) 52%, color-mix(in srgb, var(--do-surface, #fffdf8) 72%, transparent)),
+      color-mix(in srgb, var(--sugar-status-danger-bg) 36%, color-mix(in srgb, var(--do-surface, #fffdf8) 58%, transparent))
+    );
+    border-color: color-mix(in srgb, var(--sugar-status-danger-bg) 75%, var(--sugar-glass-rim));
+  }
+
+  .app-fullscreen-surface .do-root .do-kpi:hover {
+    box-shadow: var(--sugar-glass-shadow-hover);
+  }
+
+  /* 行动队列：开启玻璃滤镜，并将两侧遮挡条切换为真正透明的 mask-image 渐隐 */
+  .app-fullscreen-surface .action-queue:not([data-theme='dark']) .action-queue-panel {
+    background: var(--sugar-glass-bg);
+    border-color: var(--sugar-glass-rim);
+    box-shadow: var(--sugar-glass-shadow);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  .app-fullscreen-surface .action-queue .action-queue-mask {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  }
+
+  .app-fullscreen-surface .action-queue .action-queue-mask::before,
+  .app-fullscreen-surface .action-queue .action-queue-mask::after {
+    display: none;
+  }
+
+  /* ------------------------------------------------------------
+     3. 投递概览（ApplicationsOverview）与热力图触发器
+     ------------------------------------------------------------ */
+  .app-fullscreen-surface .applications-overview .ao-card {
+    background: var(--sugar-glass-bg);
+    border: 1px solid var(--sugar-glass-rim);
+    box-shadow: var(--sugar-glass-shadow);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  .app-fullscreen-surface .applications-overview .ao-table th {
+    background: color-mix(in srgb, var(--sugar-surface-sunken, #f5f0e7) 68%, transparent);
+  }
+
+  .app-fullscreen-surface .applications-overview .ao-table tbody tr:hover {
+    background: rgb(255 253 248 / 52%);
+  }
+
+  /* ------------------------------------------------------------
+     4. 热门企业（HotCompanies）：与登录页/全站统一轻磨砂 blur(6px)
+     ------------------------------------------------------------ */
+  .app-fullscreen-surface .hot-companies-page .hc-status-overview {
+    padding: 14px 16px;
+    border: 1px solid var(--sugar-glass-rim);
+    border-radius: 20px;
+    background: var(--sugar-glass-bg);
+    box-shadow: var(--sugar-glass-shadow);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  .app-fullscreen-surface .hot-companies-page .hc-company-entry {
+    background: var(--sugar-glass-bg);
+    border-color: var(--sugar-glass-rim);
+    box-shadow: var(--sugar-glass-shadow);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  .app-fullscreen-surface .hot-companies-page .hc-company-entry:hover {
+    box-shadow: var(--sugar-glass-shadow-hover);
+  }
+
+  .app-fullscreen-surface .hot-companies-page .hc-discovery-panel {
+    background: linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--hc-surface, #fffdf8) 70%, transparent),
+      color-mix(in srgb, var(--hc-tint, #f5ebe4) 56%, transparent)
+    );
+    border-color: var(--sugar-glass-rim);
+    box-shadow: var(--sugar-glass-shadow);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  .app-fullscreen-surface .hot-companies-page .hc-search,
+  .app-fullscreen-surface .hot-companies-page .hc-filter-toggle,
+  .app-fullscreen-surface .hot-companies-page .hc-filter,
+  .app-fullscreen-surface .hot-companies-page .hc-panel-reopen,
+  .app-fullscreen-surface .hot-companies-page .hc-discovery-tabs {
+    background: var(--sugar-glass-chrome-bg);
+    border-color: var(--sugar-glass-rim);
+    box-shadow:
+      inset 0 1px 0 var(--sugar-glass-rim),
+      0 0 0 1px var(--sugar-glass-edge),
+      0 8px 20px -16px rgb(58 45 36 / 16%);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  .app-fullscreen-surface .hot-companies-page .hc-row-menu {
+    background: rgb(255 253 248 / 94%);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  /* ------------------------------------------------------------
+     5. 面试日程（InterviewWeekGrid）
+     ------------------------------------------------------------ */
+  .app-fullscreen-surface .interview-side-card,
+  .app-fullscreen-surface .interview-schedule {
+    background: var(--sugar-glass-bg);
+    border-color: var(--sugar-glass-rim);
+    box-shadow: var(--sugar-glass-shadow);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  .app-fullscreen-surface .interview-timezone,
+  .app-fullscreen-surface .interview-day-chip:not(.is-today) {
+    background: rgb(255 253 249 / 56%);
+    border-color: var(--sugar-glass-edge);
+  }
+
+  /* ------------------------------------------------------------
+     6. 智能填表助手（ResumeAssistant）
+     ------------------------------------------------------------ */
+  .app-fullscreen-surface .assistant-card,
+  .app-fullscreen-surface .assistant-form-card {
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--assistant-surface, #fffafb) 76%, transparent),
+      color-mix(in srgb, var(--assistant-surface, #fffafb) 60%, transparent) 58%,
+      color-mix(in srgb, var(--assistant-soft, #fcecef) 40%, transparent)
+    );
+    border-color: var(--sugar-glass-rim);
+    box-shadow: var(--sugar-glass-shadow);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  .app-fullscreen-surface .assistant-tab:not(.is-active) {
+    background: var(--sugar-glass-chrome-bg);
+    border-color: var(--sugar-glass-rim);
+    box-shadow: inset 0 1px 0 var(--sugar-glass-rim), 0 0 0 1px var(--sugar-glass-edge);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  /* ------------------------------------------------------------
+     7. 智能信息录入（SmartInformationEntry）与智能填表向导 Hero
+     ------------------------------------------------------------ */
+  .app-fullscreen-surface .smart-input-page .surface,
+  .app-fullscreen-surface .smart-input-page .hero {
+    background: var(--sugar-glass-bg);
+    border: 1px solid var(--sugar-glass-rim);
+    box-shadow: var(--sugar-glass-shadow);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  /* ------------------------------------------------------------
+     8. 校招 / 资本地图（CapitalMap）
+     ------------------------------------------------------------ */
+  .app-fullscreen-surface .capital-map-panel,
+  .app-fullscreen-surface .capital-map-switch,
+  .app-fullscreen-surface .capital-map-zoom {
+    background: var(--sugar-glass-bg);
+    border-color: var(--sugar-glass-rim);
+    box-shadow: var(--sugar-glass-shadow);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  .app-fullscreen-surface .capital-map-stage {
+    border-color: var(--sugar-glass-rim);
+    box-shadow: var(--sugar-glass-shadow);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  /* ------------------------------------------------------------
+     9. 邮箱页（Mailbox）：列表内嵌空态去除重复白框，正文区由 reading 变量保持高不透明护眼
+     ------------------------------------------------------------ */
+  .app-fullscreen-surface .sugar-mail-list .sugar-empty-state,
+  .app-fullscreen-surface #sugar-mail-detail .sugar-empty-state {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* ============================================================
+   无障碍降级：系统开启「降低透明度」或高对比度模式时恢复清晰实底
+   ============================================================ */
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :root,
+  html[data-sugar-theme='custom'] {
+    --sugar-glass-card-bg: var(--sugar-surface, #fffdf8);
+    --sugar-glass-card-border: 1px solid var(--sugar-line, #e4ddcf);
+    --sugar-glass-card-shadow: 0 6px 18px rgba(60, 50, 35, 0.05);
+    --sugar-glass-filter: none;
+    --sugar-glass-reading-bg: var(--sugar-surface, #fffdf8);
+    --sugar-glass-reading-filter: none;
+    --sugar-glass-tint-opacity: 100%;
+    --sugar-card-0-glass: var(--sugar-card-0-bg);
+    --sugar-card-1-glass: var(--sugar-card-1-bg);
+    --sugar-card-2-glass: var(--sugar-card-2-bg);
+    --sugar-card-3-glass: var(--sugar-card-3-bg);
+    --sugar-card-4-glass: var(--sugar-card-4-bg);
+  }
+
+  .app-fullscreen-surface .app-sidebar,
+  .app-fullscreen-surface .app-header-search,
+  .app-fullscreen-surface .sugar-theme-switcher,
+  .app-fullscreen-surface .sugar-command-trigger,
+  .app-fullscreen-surface .app-mobile-icon-btn,
+  .app-fullscreen-surface .sugar-motion-tabs,
+  .app-fullscreen-root .app-mobile-bottom-nav,
+  .app-fullscreen-surface .do-root .do-kpi,
+  .app-fullscreen-surface .do-root .do-card,
+  .app-fullscreen-surface .do-root .do-strip,
+  .app-fullscreen-surface .do-root .do-trend .overview-trend-card,
+  .app-fullscreen-surface .do-root .do-folder .recent-interview-folder,
+  .app-fullscreen-surface .action-queue:not([data-theme='dark']) .action-queue-panel,
+  .app-fullscreen-surface .applications-overview .ao-card,
+  .app-fullscreen-surface .hot-companies-page .hc-status-overview,
+  .app-fullscreen-surface .hot-companies-page .hc-company-entry,
+  .app-fullscreen-surface .hot-companies-page .hc-discovery-panel,
+  .app-fullscreen-surface .hot-companies-page .hc-search,
+  .app-fullscreen-surface .hot-companies-page .hc-filter-toggle,
+  .app-fullscreen-surface .hot-companies-page .hc-filter,
+  .app-fullscreen-surface .hot-companies-page .hc-panel-reopen,
+  .app-fullscreen-surface .hot-companies-page .hc-discovery-tabs,
+  .app-fullscreen-surface .interview-side-card,
+  .app-fullscreen-surface .interview-schedule,
+  .app-fullscreen-surface .assistant-card,
+  .app-fullscreen-surface .assistant-form-card,
+  .app-fullscreen-surface .assistant-tab:not(.is-active),
+  .app-fullscreen-surface .smart-input-page .surface,
+  .app-fullscreen-surface .smart-input-page .hero,
+  .app-fullscreen-surface .capital-map-panel,
+  .app-fullscreen-surface .capital-map-switch,
+  .app-fullscreen-surface .capital-map-zoom,
+  .app-fullscreen-surface .capital-map-stage,
+  .app-fullscreen-surface #sugar-mail-detail {
+    background: var(--sugar-surface, #fffdf8);
+    border-color: var(--sugar-line, #e4ddcf);
+    box-shadow: 0 6px 18px rgba(60, 50, 35, 0.05);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

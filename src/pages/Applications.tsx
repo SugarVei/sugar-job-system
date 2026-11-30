@@ -482,7 +482,7 @@ export default function Applications() {
                 ...CARD,
                 ...paletteCardStyle(application.id),
                 padding: '22px 24px',
-                border: overdue ? '1px solid #f3b3a1' : undefined,
+                border: overdue ? '1px solid #f3b3a1' : CARD.border,
                 boxShadow: overdue ? '0 6px 18px rgba(162,61,36,.08)' : CARD.boxShadow,
               }}
             >
@@ -866,7 +866,12 @@ function KanbanBoard({
                 if (app && app.status !== column.status) onStatusChange(app, column.status);
               }}
               style={{
-                background: isOver ? '#ebe4d6' : '#f5f0e7',
+                background: isOver
+                  ? 'color-mix(in srgb, #ebe4d6 74%, transparent)'
+                  : 'color-mix(in srgb, #f5f0e7 56%, transparent)',
+                border: 'var(--sugar-glass-card-border, 1px solid rgba(228, 221, 207, 0.7))',
+                backdropFilter: 'var(--sugar-glass-filter, none)',
+                WebkitBackdropFilter: 'var(--sugar-glass-filter, none)',
                 borderRadius: 18,
                 padding: 12,
                 height: 'min(58vh, 520px)',
@@ -918,7 +923,7 @@ function KanbanBoard({
                         className="btn-press"
                         style={{
                           ...CARD,
-                          border: overdue ? '1px solid #f3b3a1' : '1px solid #f0ebe0',
+                          border: overdue ? '1px solid #f3b3a1' : CARD.border,
                           borderRadius: 14,
                           padding: 14,
                           textAlign: 'left',

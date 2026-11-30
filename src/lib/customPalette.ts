@@ -33,11 +33,18 @@ export function paletteCardVariables(key: string | number): CSSProperties {
   } as CSSProperties;
 }
 /** Presets retain their original appearance. IDs retain color through filtering and sorting. */
-export function paletteCardStyle(key: string | number, background = '#fffdf8', foreground = '#1b1a17'): CSSProperties {
+export function paletteCardStyle(
+  key: string | number,
+  background = 'var(--sugar-glass-card-bg, #fffdf8)',
+  foreground = '#1b1a17',
+): CSSProperties {
   const slot = paletteSlot(key);
+  const resolvedBg = background.startsWith('var(') || background.includes('gradient(')
+    ? background
+    : `color-mix(in srgb, ${background} var(--sugar-glass-tint-opacity, 100%), transparent)`;
   return {
     ...paletteCardVariables(key),
-    background: `var(--sugar-card-${slot}-bg, ${background})`,
+    background: `var(--sugar-card-${slot}-glass, var(--sugar-card-${slot}-bg, ${resolvedBg}))`,
     color: `var(--sugar-card-${slot}-fg, ${foreground})`,
   };
 }

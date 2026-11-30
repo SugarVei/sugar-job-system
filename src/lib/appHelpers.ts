@@ -97,7 +97,10 @@ export function matchApp(application: Application, query: string): boolean {
 }
 
 export const CARD: React.CSSProperties = {
-  background: 'var(--sugar-surface, #fffdf8)',
+  background: 'var(--sugar-glass-card-bg, var(--sugar-surface, #fffdf8))',
+  border: 'var(--sugar-glass-card-border, 1px solid rgba(228, 221, 207, 0.72))',
   borderRadius: 22,
-  boxShadow: '0 6px 18px rgba(60,50,35,.05)',
+  boxShadow: 'var(--sugar-glass-card-shadow, 0 6px 18px rgba(60,50,35,.05))',
+  backdropFilter: 'var(--sugar-glass-filter, none)',
+  WebkitBackdropFilter: 'var(--sugar-glass-filter, none)',
 };

@@ -91,7 +91,7 @@ export default function AppLayout({ children, onShowUsageNotes }: { children: Re
         style={{
           flex: 1,
           minWidth: 0,
-          background: 'var(--sugar-shell, #f7f3ec)',
+          background: 'transparent',
           display: 'flex',
           overflow: 'hidden',
           height: '100%',
@@ -131,7 +131,7 @@ export default function AppLayout({ children, onShowUsageNotes }: { children: Re
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <ProfileAndThemeControls />
-              <button onClick={() => signOut()} aria-label="退出登录" className="btn-press" style={mobileIconBtn}>
+              <button onClick={() => signOut()} aria-label="退出登录" className="btn-press app-mobile-icon-btn" style={mobileIconBtn}>
                 <IconLogout size={17} />
               </button>
             </div>
@@ -180,16 +180,14 @@ export default function AppLayout({ children, onShowUsageNotes }: { children: Re
                 <ProfileAndThemeControls />
               </div>
               {headerChrome?.searchPlaceholder !== null && <div
-                className="flex-1 sm:flex-none"
+                className="app-header-search flex-1 sm:flex-none"
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: 9,
                   height: 46,
-                  background: 'var(--sugar-surface, #fffdf8)',
                   borderRadius: 14,
                   padding: '0 16px',
-                  boxShadow: '0 4px 14px rgba(60,50,35,.05)',
                 }}
               >
                 <span style={{ color: 'var(--sugar-ink-tertiary)', flex: 'none', display: 'flex' }}>
@@ -303,18 +301,14 @@ export default function AppLayout({ children, onShowUsageNotes }: { children: Re
 
       {/* ===== 移动端底部导航（主 5 项 + 更多） ===== */}
       <nav
-        className="flex lg:hidden"
+        className="app-mobile-bottom-nav flex lg:hidden"
         style={{
           position: 'fixed',
           left: 10,
           right: 10,
           bottom: 10,
           height: 64,
-          background: 'rgba(255,253,250,0.92)',
-          backdropFilter: 'blur(18px)',
-          WebkitBackdropFilter: 'blur(18px)',
           borderRadius: 20,
-          boxShadow: '0 12px 30px rgba(60,50,35,.18)',
           alignItems: 'center',
           justifyContent: 'space-around',
           padding: '0 4px',
@@ -411,8 +405,6 @@ const mobileIconBtn: React.CSSProperties = {
   width: 40,
   height: 40,
   borderRadius: 12,
-  border: '1px solid #e0d8c9',
-  background: 'var(--sugar-surface, #fffdf8)',
   color: '#4a463e',
   display: 'flex',
   alignItems: 'center',

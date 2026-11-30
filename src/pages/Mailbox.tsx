@@ -496,7 +496,7 @@ export default function Mailbox() {
         >
           <div
             className="flex items-center justify-between gap-2"
-            style={{ padding: '14px 14px 12px', borderBottom: '1px solid #efe8db', background: '#fffdf8' }}
+            style={{ padding: '14px 14px 12px', borderBottom: '1px solid rgba(239, 232, 219, 0.85)', background: 'transparent' }}
           >
             <div style={{ fontWeight: 800, fontSize: 15 }}>面试邮件</div>
             <div className="flex items-center gap-2" style={{ minWidth: 0 }}>
@@ -529,9 +529,9 @@ export default function Mailbox() {
                       width: '100%',
                       textAlign: 'left',
                       border: 'none',
-                      borderBottom: '1px solid #f0ebe0',
+                      borderBottom: '1px solid rgba(240, 235, 224, 0.8)',
                       borderLeft: active ? '3px solid #f0613f' : '3px solid transparent',
-                      background: active ? '#fff8e9' : '#fffdf8',
+                      background: active ? 'rgba(255, 248, 233, 0.78)' : 'transparent',
                       padding: '13px 14px 13px 12px',
                       cursor: 'pointer',
                     }}
@@ -589,13 +589,15 @@ export default function Mailbox() {
         <aside id="sugar-mail-detail"
           style={{
             ...CARD,
+            background: 'var(--sugar-glass-reading-bg, var(--sugar-surface, #fffdf8))',
+            backdropFilter: 'var(--sugar-glass-reading-filter, none)',
+            WebkitBackdropFilter: 'var(--sugar-glass-reading-filter, none)',
             padding: 0,
             borderRadius: 20,
             overflow: 'hidden',
             minHeight: 500,
             display: 'flex',
             flexDirection: 'column',
-            background: '#fffdf8',
           }}
         >
           {!selected ? (
