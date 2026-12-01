@@ -4,7 +4,7 @@ import { useAppShell } from '../contexts/AppShellContext';
 import { useRecruitmentFeed } from '../hooks/useRecruitmentFeed';
 import { archivedRecruitment } from '../lib/recruitmentArchive';
 import {
-  beijingDateTime, deadlineDisplay, facetValues, filters, inSection, queryRecords, safeSourceLink, sourceDateText,
+  deadlineDisplay, facetValues, filters, inSection, queryRecords, recordDateLabel, recordExportDate, recruitmentFailureLabel, recruitmentSourceSummary, safeSourceLink, sourceDateText,
   type Facet, type RecruitmentRecord, type RecruitmentSection, type Selection,
 } from '../lib/recruitmentBrowser';
 import './RecruitmentBrowser.css';
@@ -92,7 +92,7 @@ function SourceList({section,units,initialCompany,recordId,feed}: BrowserProps &
   const loading = feed.loading && !hasData;
   const rows = hasData ? feed.snapshot.rows : archivedRecruitment;
   const records = useMemo(() => rows.filter(row => inSection(row,section,units)),[rows,section,units]);
-  const archived = records.length ? records.every(row => row.id.startsWith('archive:')) : !hasData;
+  const archived = records.length ? records.every(row => row.id.startsWith('archive:') || row.fields.sourceExportDate) : !hasData;
   const directoryCount = useMemo(() => section === 'public-sector' ? rows.filter(r=>inSection(r,section,true)).length : 0,[section,rows]);
   const options = useMemo(() => {
     return (Object.keys(filters) as Facet[]).map(key => {
@@ -121,10 +121,12 @@ function SourceList({section,units,initialCompany,recordId,feed}: BrowserProps &
     if (openedHere.current) { openedHere.current=false; window.history.back(); }
     else window.location.replace(routeFor(section)+(units?'/units':''));
   },[section,units]);
-  const health = feed.health.filter(s => relevant(s.kind));
-  const failures = health.some(s => s.status === 'error');
-  const times = health.filter(s=>s.last_success_at).map(s=>Date.parse(s.last_success_at!)).filter(Number.isFinite);
-  const last = times.length ? beijingDateTime.format(new Date(Math.max(...times))) : '';
+  const directoryContributes = units || records.some(row => row.kind === 'directory');
+  const failureLabel = recruitmentFailureLabel(feed.health.filter(s => relevant(s.kind) && (s.kind !== 'directory' || directoryContributes)));
+  const displayedStatuses = feed.pending ? feed.snapshot.statuses : feed.health;
+  const sourceSummary = useMemo(() => recruitmentSourceSummary(displayedStatuses.filter(s =>
+    section === 'campus' ? s.kind === 'campus' : units ? s.kind === 'directory' : s.kind !== 'directory' || directoryContributes
+  ),records),[section,units,directoryContributes,displayedStatuses,records]);
   const title = sections.find(item=>item.key===section)!.label;
   const changePage = (next:number) => { setPage(next); scroll.current?.scrollTo({top:0}); };
   return <div className="jobs-scroll scrolly" ref={scroll}>
@@ -147,9 +149,9 @@ function SourceList({section,units,initialCompany,recordId,feed}: BrowserProps &
       {hasFilters && <div className="jobs-chips">{company && <button type="button" onClick={()=>{removeCompany();setPage(0);}}>{company}<X size={13}/></button>}{selected.map(([k,v])=><button key={k} type="button" aria-label={'移除'+filters[k as Facet]+'筛选 '+v} onClick={()=>{setSelection({...selection,[k]:''});setPage(0);}}>{v}<X size={13}/></button>)}<button type="button" onClick={reset}>清空条件</button></div>}
     </section>
     <div className="jobs-health" role="status">
-      {feed.error || failures ? <CircleAlert size={15}/> : <Clock3 size={15}/>}
-      <span>{loading ? '正在读取站内数据…' : archived ? (hasData && records.some(r=>r.id.startsWith('archive:20261104:')) ? '历史资料 · 飞书导出于 2026-11-04' : '历史资料 · 站内 2026 年 8 月存档') : last ? '最近同步 '+last+'（北京时间）' : '尚无同步记录'}
-      {(feed.error || failures) && !loading && ' · 更新暂不可用'}{archived && !loading && ' · 当前状态以原公告为准'}</span>
+      {feed.error || failureLabel ? <CircleAlert size={15}/> : <Clock3 size={15}/>}
+      <span>{loading ? '正在读取站内数据…' : sourceSummary}
+      {!loading && (feed.error || failureLabel) && ' · '+(feed.error ? '站内数据读取暂不可用' : failureLabel)}{archived && !loading && ' · 当前状态以原公告为准'}</span>
       {feed.pending ? <button type="button" onClick={()=>void feed.refresh()}>有新内容，更新结果</button> : feed.error && <button type="button" onClick={()=>void feed.refresh()}><RefreshCw size={13}/>重试</button>}
     </div>
     <div className="jobs-results-head"><div className="jobs-counts"><h3>{units ? '单位与平台' : showingCompanies ? '公司' : '招聘记录'} <span>{loading?'…':total.toLocaleString()}</span></h3>{!units && !loading && <button type="button" aria-pressed={showingCompanies} onClick={()=>{setGrouped(!grouped);setPage(0);}}>{showingCompanies ? '查看招聘记录' : '按公司浏览 · '+groups.length.toLocaleString()+' 家'}</button>}</div>
@@ -170,7 +172,7 @@ function SourceList({section,units,initialCompany,recordId,feed}: BrowserProps &
       <label><select aria-label="选择结果页" value={index} onChange={e=>changePage(Number(e.target.value))}>{Array.from({length:pages},(_,i)=><option key={i} value={i}>第 {i+1} / {pages} 页</option>)}</select></label>
       <button type="button" aria-label="下一页" disabled={index===pages-1} onClick={()=>changePage(index+1)}>下一页<ChevronRight size={17}/></button>
     </nav>}
-    {recordId && !loading && <RecordDialog row={active} now={now} onClose={close}/>}
+    {recordId && !loading && <RecordDialog row={active} exportDate={active && recordExportDate(active,displayedStatuses.find(s=>s.kind===active.kind))} now={now} onClose={close}/>}
   </div>;
 }
 
@@ -189,7 +191,6 @@ function cardExcerpt(text: string, limit: number) {
 function ResultRow({row,section,now,onOpen}: {row:RecruitmentRecord;section:Section;now:number;onOpen:()=>void}) {
   const f=row.fields, unit=row.kind==='directory' && f.recordType!=='announcement';
   const status=deadlineDisplay(row,now);
-  const updatedLabel=row.id.startsWith('archive:20261104:internship:')?'来源录入':'来源更新';
   const heading=f.company || f.title || '单位资料';
   const role=f.roles || (f.title !== heading ? f.title : '');
   const href=routeFor(section)+(section==='public-sector' && unit?'/units':'')+'/record/'+encodeURIComponent(row.id);
@@ -211,7 +212,7 @@ function ResultRow({row,section,now,onOpen}: {row:RecruitmentRecord;section:Sect
     </div>}
     {unit && role && <p className="jobs-unit-category">{role}</p>}
     <footer className="jobs-row-end">
-      {!unit && date && <small>{f.updatedDate?updatedLabel:'资料核查'} {date}</small>}
+      {!unit && date && <small>{f.updatedDate?recordDateLabel(row):'资料核查'} {date}</small>}
       <div className="jobs-card-actions">
         <ExternalLink value={external}>{unit?'单位链接':application?'投递入口':'公告入口'}</ExternalLink>
         <a href={href} onClick={onOpen} aria-label={'查看'+heading+'详情'}>详情<ChevronRight size={14} aria-hidden="true"/></a>
@@ -220,7 +221,7 @@ function ResultRow({row,section,now,onOpen}: {row:RecruitmentRecord;section:Sect
   </article>;
 }
 
-function RecordDialog({row,now,onClose}: {row?:RecruitmentRecord;now:number;onClose:()=>void}) {
+function RecordDialog({row,exportDate,now,onClose}: {row?:RecruitmentRecord;exportDate?:string;now:number;onClose:()=>void}) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(()=>{const el=dialog.current; el?.showModal(); return ()=>el?.close();},[]);
   const f=row?.fields || {};
@@ -228,7 +229,8 @@ function RecordDialog({row,now,onClose}: {row?:RecruitmentRecord;now:number;onCl
   const details = [
     ['企业性质',f.nature],['行业',f.industry],['工作地点',f.city],['学历',f.education],['届次',f.cohort],['批次',f.batch],
     ['截止信息',!unit && row ? deadlineDisplay(row,now).text : ''],['薪资',f.salary],['到岗时间',f.startDate],['每周天数',f.daysPerWeek],['转正机会',f.conversion],
-    [row?.id.startsWith('archive:20261104:internship:')?'来源录入':'来源更新',sourceDateText(f.updatedDate)],['资料核查',sourceDateText(f.checkedDate)],['资料来源',f.sourceLabel],
+    [row ? recordDateLabel(row) : '来源更新',sourceDateText(f.updatedDate)],['资料核查',sourceDateText(f.checkedDate)],['资料来源',f.sourceLabel],
+    ['工作簿导入',exportDate ? '手动导入 · 导出于 '+exportDate : ''],
   ].filter(([,value])=>value);
   return <dialog className="jobs-dialog" ref={dialog} aria-labelledby="jobs-detail-title" onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===e.currentTarget) onClose();}}>
     <div className="jobs-dialog-inner"><header><h2 id="jobs-detail-title">{f.company || f.title || '未找到这条记录'}</h2><button type="button" aria-label="关闭详情并返回列表" onClick={onClose} autoFocus><X size={19}/></button></header>

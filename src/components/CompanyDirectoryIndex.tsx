@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { useAppShell } from '../contexts/AppShellContext';
-import { beijingDateTime } from '../lib/recruitmentBrowser';
+import { readRecruitmentStatus } from '../hooks/useRecruitmentFeed';
+import { recruitmentFailureLabel, recruitmentSourceSummary } from '../lib/recruitmentBrowser';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 interface Group { company:string; announcement_count:number; campus_count:number; internship_count:number }
@@ -53,21 +54,21 @@ export default function CompanyDirectoryIndex() {
     let version:string|null=null;
     async function check(){
       if(document.visibilityState!=='visible') return;
-      const result=await supabase.from('feishu_recruitment_status').select('kind,revision,status,last_success_at').order('kind').abortSignal(controller.signal);
-      if(controller.signal.aborted || result.error) return;
-      const rows=(result.data || []).filter(r=>r.kind!=='directory' && Number(r.revision)>0);
-      const last=rows.map(r=>Date.parse(r.last_success_at)).filter(Number.isFinite);
-      const label=last.length ? '最近同步 '+beijingDateTime.format(new Date(Math.max(...last)))+'（北京时间）' : rows.length ? '历史资料 · 飞书导出于 2026-11-04' : '';
-      setHealth(label+(rows.some(r=>r.status==='error')?' · 更新暂不可用':''));
-      const next=JSON.stringify(rows.map(r=>[r.kind,r.revision]));
-      if(version!==null && version!==next)setNewResults(true);
-      version=next;
+      try {
+        const statuses=await readRecruitmentStatus(controller.signal);
+        if(controller.signal.aborted) return;
+        const sources=statuses.filter(r=>r.kind==='campus' || r.kind==='internship');
+        const next=JSON.stringify(sources.map(r=>[r.kind,r.revision,r.source_export_date || null]));
+        if(version!==null && version!==next) { setNewResults(true); return; }
+        setHealth([recruitmentSourceSummary(sources),recruitmentFailureLabel(sources)].filter(Boolean).join(' · '));
+        version=next;
+      } catch { if(!controller.signal.aborted) setHealth(current=>current || '来源信息暂不可用'); }
     }
     void check();
     const timer=window.setInterval(()=>void check(),60000);
     window.addEventListener('focus',check);
     return ()=>{controller.abort();clearInterval(timer);window.removeEventListener('focus',check);};
-  },[]);
+  },[load]);
   useLayoutEffect(()=>{
     if(!loading && records.length && restore.current>0 && scroll.current){
       scroll.current.scrollTop=restore.current;restore.current=0;

@@ -12,18 +12,18 @@ function recordsPage(section: Section, ready: string[], offset: number, signal: 
   else query = query.or('kind.eq.directory,fields->>nature.ilike.*国企*,fields->>nature.ilike.*央企*,fields->>nature.ilike.*国有*,fields->>nature.ilike.*中央企业*,fields->>nature.ilike.*事业单位*');
   return query.order('id').range(offset,offset+PAGE_SIZE-1).abortSignal(signal);
 }
-const STATUS_COLUMNS = 'kind,status,last_success_at,checked_at,revision';
 type Snapshot = { statuses: RecruitmentStatus[]; rows: RecruitmentRecord[]; revision: string };
 const empty: Snapshot = { statuses: [], rows: [], revision: '' };
 const knownKinds = new Set(['campus','internship','directory']);
-const fieldKeys: Array<keyof RecruitmentFields> = ['company','title','roles','city','education','cohort','industry','nature','batch','deadline','updatedDate','sourceUrl','applyUrl','officialUrl','sourceLabel','recordType','startDate','daysPerWeek','salary','conversion'];
+const fieldKeys: Array<keyof RecruitmentFields> = ['company','title','roles','city','education','cohort','industry','nature','batch','deadline','updatedDate','sourceUrl','applyUrl','officialUrl','sourceLabel','sourceExportDate','sourceDateLabel','recordType','startDate','daysPerWeek','salary','conversion','sourceNote','checkedDate','linkState'];
 
 function version(statuses: RecruitmentStatus[]) {
   // Failed checks and unchanged successful checks have their own timestamps.
-  return JSON.stringify(statuses.filter(s => Number(s.revision)>0).map(s => [s.kind,s.revision]));
+  return JSON.stringify(statuses.filter(s => Number(s.revision)>0).map(s => [s.kind,s.revision,s.source_export_date || null]));
 }
-async function readStatus(signal: AbortSignal) {
-  const { data, error } = await supabase.from('feishu_recruitment_status').select(STATUS_COLUMNS).order('kind').abortSignal(signal);
+export async function readRecruitmentStatus(signal: AbortSignal) {
+  // Older databases have the same status table without workbook provenance columns.
+  const { data, error } = await supabase.from('feishu_recruitment_status').select('*').order('kind').abortSignal(signal);
   if (error) throw error;
   return (data || []) as RecruitmentStatus[];
 }
@@ -54,7 +54,7 @@ async function fetchSnapshot(section: Section, statuses: RecruitmentStatus[], si
       }
     }
     if (rows.length !== expected) throw new Error('SOURCE_PAGINATION_INCOMPLETE');
-    const verified = await readStatus(signal);
+    const verified = await readRecruitmentStatus(signal);
     if (version(verified) !== version(statuses)) throw new Error('SOURCE_CHANGED_DURING_READ');
     statuses = verified;
   }
@@ -78,7 +78,7 @@ export function useRecruitmentFeed(section: Section) {
     active.current = controller;
     if (apply) setLoading(true);
     try {
-      const statuses = await readStatus(controller.signal);
+      const statuses = await readRecruitmentStatus(controller.signal);
       if (controller.signal.aborted) return;
       setHealth(statuses);
       const next = version(statuses);
@@ -88,10 +88,11 @@ export function useRecruitmentFeed(section: Section) {
           response = await fetchSnapshot(section,statuses,controller.signal);
         } catch (failure) {
           if (controller.signal.aborted || !(failure instanceof Error) || !['SOURCE_CHANGED_DURING_READ','SOURCE_PAGINATION_INCOMPLETE','SOURCE_SNAPSHOT_INVALID'].includes(failure.message)) throw failure;
-          response = await fetchSnapshot(section,await readStatus(controller.signal),controller.signal);
+          response = await fetchSnapshot(section,await readRecruitmentStatus(controller.signal),controller.signal);
         }
         if (controller.signal.aborted) return;
         setSnapshot(response);
+        setHealth(response.statuses);
         revision.current=response.revision;
         setPending(false);
       } else setPending(revision.current !== next);

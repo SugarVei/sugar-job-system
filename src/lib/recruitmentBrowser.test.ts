@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { deadlineDisplay, inSection, parsedDeadline, queryRecords, safeSourceLink, sourceDateText, type RecruitmentRecord } from './recruitmentBrowser';
+import { deadlineDisplay, inSection, parsedDeadline, queryRecords, recordDateLabel, recordExportDate, recruitmentFailureLabel, recruitmentSourceSummary, safeSourceLink, sourceDateText, type RecruitmentRecord, type RecruitmentStatus } from './recruitmentBrowser';
 
 const posting: RecruitmentRecord = {
   id: 'feishu:tbl-test:rec-a',
@@ -40,4 +40,27 @@ test('unknown deadlines sort after concrete dates and unsafe source links stay p
   assert.deepEqual(queryRecords([posting,dated],'',{},'deadline').map(r=>r.id),['dated',posting.id]);
   for(const candidate of ['javascript:alert(1)','https://user:pass@example.org/','https://example.org/?auth_token=private']) assert.equal(safeSourceLink(candidate),undefined);
   assert.equal(safeSourceLink('https://example.org/jobs'),'https://example.org/jobs');
+});
+
+const manual: RecruitmentStatus = {kind:'internship',status:'error',revision:3,last_success_at:'2026-10-01T00:00:00Z',checked_at:'2026-12-02T00:00:00Z',source_export_date:'2026-12-01'};
+const api: RecruitmentStatus = {...manual,kind:'campus',status:'success',source_export_date:null,last_success_at:'2026-12-02T01:00:00Z'};
+test('source summaries distinguish manual snapshots from official updates, including mixed and failed checks',() => {
+  const summary = recruitmentSourceSummary([manual,api]);
+  assert.match(summary,/实习：飞书工作簿 · 手动导入 · 导出于 2026-12-01/);
+  assert.match(summary,/校招：飞书 API · 最近同步 2026\/12\/02 09:00/);
+  assert.doesNotMatch(summary,/10.01/);
+  assert.equal(recruitmentFailureLabel([manual,api]),'实习更新暂不可用');
+  assert.equal(recruitmentSourceSummary([manual,{...manual,kind:'campus'}]),'飞书工作簿 · 手动导入 · 导出于 2026-12-01');
+  assert.match(recruitmentSourceSummary([{...manual,source_export_date:undefined,last_success_at:null}]),/导出日期未记录/);
+});
+test('reimported rows retain their original identity but use the new workbook date and column label',() => {
+  const legacy: RecruitmentRecord = {...posting,id:'archive:20261104:internship:7'};
+  const updated = {...legacy,fields:{...legacy.fields,sourceExportDate:'2026-12-01',sourceDateLabel:'更新时间'}};
+  assert.equal(recordExportDate(legacy),'2026-11-04');
+  assert.equal(recordDateLabel(legacy),'来源录入');
+  assert.equal(recordExportDate(updated),'2026-12-01');
+  assert.equal(recordDateLabel(updated),'来源更新');
+  assert.equal(recordDateLabel({...updated,fields:{...updated.fields,sourceDateLabel:'录入日期'}}),'来源录入');
+  assert.match(recruitmentSourceSummary([manual,api],[updated,{...posting,kind:'campus'}]),/实习：飞书工作簿.*2026-12-01.*校招：飞书 API/);
+  assert.match(recruitmentSourceSummary([],[{...legacy,id:'archive:internship-audit-202608:旧资料'}]),/站内 2026 年 8 月存档/);
 });
