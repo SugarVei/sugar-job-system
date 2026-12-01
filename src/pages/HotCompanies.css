@@ -31,7 +31,7 @@
 .hc-total-filter svg { flex: none; color: var(--hc-muted); }
 .hc-workspace { display: grid; grid-template-columns: minmax(0,1fr) 344px; gap: 32px; align-items: start; }
 .hc-workspace-collapsed { grid-template-columns: minmax(0,1fr); }
-.hc-company-browser { min-width: 0; padding-top: 5px; }
+.hc-company-browser { min-width:0; padding-top:5px; container-type:inline-size; }
 .hc-search-row { display: flex; gap: 16px; }
 .hc-search { display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 16px; flex: 1; min-width: 0; border: 1px solid var(--hc-control); border-radius: var(--sugar-radius-sm,10px); background: var(--hc-surface); color: var(--hc-muted); }
 .hc-search:focus-within { border-color: var(--hc-accent); box-shadow: 0 0 0 3px var(--hc-tint); }
@@ -50,18 +50,18 @@
 .hc-results-count h2 { margin: 0; font-size: 21px; letter-spacing: -.025em; font-weight: 650; }
 .hc-results-count strong { margin-left: 9px; font-size: 18px; color: var(--hc-muted); font-weight: 450; font-variant-numeric: tabular-nums; }
 .hc-text-button { padding: 5px 0; border: 0; background: transparent; color: var(--hc-accent); font-size: 12px; cursor: pointer; }
-.hc-company-results { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,240px),1fr)); gap: 12px; }
-.hc-company-entry { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 18px; border: 1px solid var(--hc-line); border-radius: var(--sugar-radius-lg, 16px); background: var(--hc-surface); color: var(--hc-ink); }
+.hc-company-results { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.hc-company-entry { position:relative; }
 .hc-company-entry:has(.hc-row-actions[open]) { z-index: 21; }
-.hc-company-top { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; margin-bottom: 10px; }
-.hc-company-top h2 { font-size: 18px; font-weight: 650; line-height: 1.45; margin: 0; color: var(--hc-ink); overflow-wrap: anywhere; }
+.hc-company-top { display:flex; flex-direction:column; align-items:flex-start; gap:6px; min-width:0; }
+.hc-company-top h2 { font-size: clamp(18px,1.55vw,22px); font-weight: 700; line-height: 1.32; margin: 0; color: var(--hc-ink); overflow-wrap: anywhere; }
 .hc-company-industry, .hc-company-cities { font-size: 14px; color: var(--hc-muted); line-height: 1.6; overflow-wrap: anywhere; }
-.hc-company-industry { margin-bottom: 6px; }
+.hc-company-industry { margin-bottom:0; }
 .hc-recruitment-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.5; color: var(--status-color,var(--hc-muted)); }
 .hc-recruitment-label > span:last-child { overflow: hidden; text-overflow: ellipsis; }
 .hc-recruitment-label .hc-status-dot { width: 9px; height: 9px; background: var(--status-dot, var(--status-color)); }
-.hc-check-label { margin-top: 10px; font-size: 13px; line-height: 1.6; color: var(--hc-muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.hc-company-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 6px; }
+.hc-check-label { margin-top:auto; font-size: 13px; line-height: 1.6; color: var(--hc-muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.hc-company-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .hc-company-website, .hc-link-unavailable { display: inline-flex; align-items: center; justify-content: flex-start; gap: 4px; flex: 1; min-height: 40px; color: var(--hc-accent); text-decoration: none; font-size: 14px; font-weight: 550; }
 .hc-company-website:hover { text-decoration: underline; }
 .hc-link-unavailable { color: var(--hc-muted); }
@@ -163,6 +163,9 @@
   .hc-discovery-panel { padding: 18px; border-radius: 20px; }
   .hc-panel-heading h2 { font-size: 24px; }
 }
+@container (max-width:700px) { .hc-company-results { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@container (max-width:430px) { .hc-company-results { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:640px) { .hc-company-results { grid-template-columns:minmax(0,1fr); } }
 @media (max-width: 359px) { .hc-pagination-count { display: none; } }
 @media (prefers-reduced-motion: reduce) { .hot-companies-page * { scroll-behavior: auto !important; } }
 

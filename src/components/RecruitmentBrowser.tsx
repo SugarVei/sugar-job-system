@@ -7,6 +7,7 @@ import {
   beijingDateTime, deadlineDisplay, facetValues, filters, inSection, queryRecords, safeSourceLink, sourceDateText,
   type Facet, type RecruitmentRecord, type RecruitmentSection, type Selection,
 } from '../lib/recruitmentBrowser';
+import CompanyMonogram from './CompanyMonogram';
 import './RecruitmentBrowser.css';
 
 const sections = [
@@ -137,8 +138,14 @@ function SourceList({section,initialCompany,recordId,feed}: BrowserProps & {feed
         {Object.entries(sortLabels).filter(([key])=>!units||key!=='deadline').map(([key,label])=><option key={key} value={key}>{label}</option>)}
       </select></label></div>
     {loading ? <div className="jobs-empty" aria-busy="true">正在载入招聘资料…</div> : !total ? <div className="jobs-empty"><Search size={24} aria-hidden="true"/><h3>{hasFilters?'没有找到匹配的结果':'暂无可核实的资料'}</h3>{hasFilters && <button type="button" onClick={reset}>清空搜索和筛选</button>}</div> :
-      showingCompanies ? <div className="jobs-results">{groups.slice(index*PAGE,(index+1)*PAGE).map(([name,count])=><button className="jobs-company-group" type="button" key={name} onClick={()=>{setCompany(name);setGrouped(false);setPage(0);}}><strong>{name}</strong><span>{count} 条招聘记录 <ChevronRight size={14}/></span></button>)}</div> :
-      <div className="jobs-results">{pageRows.map(row=><ResultRow key={row.id} row={row} section={section} now={now} onOpen={()=>{openedHere.current=true;}}/>)}</div>}
+      showingCompanies ? <div className="jobs-results jobs-cards">
+        {groups.slice(index*PAGE,(index+1)*PAGE).map(([name,count])=>
+          <button className="jobs-card jobs-company-group" type="button" key={name} onClick={()=>{setCompany(name);setGrouped(false);setPage(0);}}>
+            <span className="jobs-card-name"><CompanyMonogram name={name}/><strong>{name}</strong></span>
+            <span className="jobs-group-count">{count} 条招聘记录<ChevronRight size={15} aria-hidden="true"/></span>
+          </button>)}
+      </div> : <div className="jobs-results jobs-cards">{pageRows.map(row=>
+        <ResultRow key={row.id} row={row} section={section} now={now} onOpen={()=>{openedHere.current=true;}}/>)}</div>}
     {!loading && pages>1 && <nav className="jobs-pages" aria-label="招聘记录分页">
       <button type="button" aria-label="上一页" disabled={index===0} onClick={()=>changePage(index-1)}><ChevronLeft size={17}/>上一页</button>
       <label><select aria-label="选择结果页" value={index} onChange={e=>changePage(Number(e.target.value))}>{Array.from({length:pages},(_,i)=><option key={i} value={i}>第 {i+1} / {pages} 页</option>)}</select></label>
@@ -152,20 +159,45 @@ function ExternalLink({value,children}: {value?:string;children:string}) {
   const href=safeSourceLink(value);
   return href ? <a className="jobs-external" href={href} target="_blank" rel="noopener noreferrer">{children}<ArrowUpRight size={14} aria-hidden="true"/></a> : null;
 }
+// A notice can contain a full paragraph or dozens of roles. Keep a readable excerpt
+// on the card; the linked detail always carries the complete original field.
+function cardExcerpt(text: string, limit: number) {
+  const characters = Array.from(text);
+  if (characters.length <= limit) return text;
+  return characters.slice(0,limit).join('').trimEnd()+'…';
+}
+
 function ResultRow({row,section,now,onOpen}: {row:RecruitmentRecord;section:Section;now:number;onOpen:()=>void}) {
   const f=row.fields, unit=row.kind==='directory' && f.recordType!=='announcement';
   const status=deadlineDisplay(row,now);
   const updatedLabel=row.id.startsWith('archive:20261104:internship:')?'来源录入':'来源更新';
-  const heading=f.company || f.title;
+  const heading=f.company || f.title || '单位资料';
   const role=f.roles || (f.title !== heading ? f.title : '');
-  return <article className="jobs-row" data-record-id={row.id}>
-    <div className="jobs-main"><a className="jobs-detail-link" href={routeFor(section)+'/record/'+encodeURIComponent(row.id)} onClick={onOpen}><h4>{heading}</h4>{role && <p>{role}</p>}</a>
-      <div className="jobs-meta">{f.city && <span><MapPin size={13}/>{f.city}</span>}{[f.education,f.cohort,f.batch,f.nature].filter(Boolean).map((text,i)=><span key={i}>{text}</span>)}</div>
-    </div>
-    <div className="jobs-row-end"><span className={'jobs-deadline '+status.tone}>{status.text}</span>
-      {(f.updatedDate||f.checkedDate) && <small>{f.updatedDate?updatedLabel:'资料核查'} {sourceDateText(f.updatedDate||f.checkedDate)}</small>}
-      <div>{unit ? <ExternalLink value={f.officialUrl}>单位网站</ExternalLink> : <ExternalLink value={f.applyUrl}>投递入口</ExternalLink>}<a href={routeFor(section)+'/record/'+encodeURIComponent(row.id)} onClick={onOpen} aria-label={'查看'+heading+'详情'}>详情<ChevronRight size={14}/></a></div>
-    </div>
+  const href=routeFor(section)+'/record/'+encodeURIComponent(row.id);
+  const industry=[f.nature,f.industry].filter(Boolean).join(' · ');
+  const audience=[f.education,f.cohort,f.batch].filter(Boolean).join(' · ');
+  const date=sourceDateText(f.updatedDate || f.checkedDate);
+  const application=safeSourceLink(f.applyUrl);
+  const external=unit || !application ? f.officialUrl : application;
+  return <article className={'jobs-row jobs-card '+(unit?'jobs-unit':'jobs-announcement')} data-record-id={row.id}>
+    <header><a className="jobs-card-name jobs-detail-link" href={href} onClick={onOpen}>
+      <CompanyMonogram name={heading}/><h4>{heading}</h4>
+    </a></header>
+    {!unit && <div className="jobs-card-body">
+      {role && <p className="jobs-role" title={role}>{cardExcerpt(role,80)}</p>}
+      {industry && <p>{industry}</p>}
+      {f.city && <p className="jobs-card-city"><MapPin size={14} aria-hidden="true"/><span title={f.city}>{cardExcerpt(f.city,48)}</span></p>}
+      {audience && <p title={audience}>{cardExcerpt(audience,64)}</p>}
+      <p className={'jobs-deadline '+status.tone}>{status.text}</p>
+    </div>}
+    {unit && role && <p className="jobs-unit-category">{role}</p>}
+    <footer className="jobs-row-end">
+      {!unit && date && <small>{f.updatedDate?updatedLabel:'资料核查'} {date}</small>}
+      <div className="jobs-card-actions">
+        <ExternalLink value={external}>{unit?'单位链接':application?'投递入口':'公告入口'}</ExternalLink>
+        <a href={href} onClick={onOpen} aria-label={'查看'+heading+'详情'}>详情<ChevronRight size={14} aria-hidden="true"/></a>
+      </div>
+    </footer>
   </article>;
 }
 

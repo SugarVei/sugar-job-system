@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { useAppShell } from '../contexts/AppShellContext';
+import CompanyMonogram from './CompanyMonogram';
 import { beijingDateTime } from '../lib/recruitmentBrowser';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
@@ -95,9 +96,15 @@ function PublishedCompanyList({onLegacy}: {onLegacy:()=>void}) {
     {health && <div className="jobs-health" role="status">{health}</div>}
     <div className="jobs-results-head"><div className="jobs-counts"><h3>{query?'匹配公司':'招聘公司'} <span>{loading?'…':count.toLocaleString()}</span></h3><span className="jobs-count-note">校招与实习可重叠，记录总数按公告去重。</span></div></div>
     {loading ? <div className="jobs-empty" aria-busy="true">正在读取公司目录…</div> : (error && !records.length) || !isSupabaseConfigured ? <div className="jobs-empty"><h3>招聘公司目录暂不可用</h3><button onClick={()=>setLoad(load+1)}>重新读取</button><button onClick={onLegacy}>浏览原公司库</button></div> : !records.length ? <div className="jobs-empty"><h3>{query?'没有找到匹配公司':'暂无已同步的招聘公司'}</h3>{query && <button onClick={()=>setSearch('')}>清除搜索</button>}</div> :
-      <div className="jobs-results">{records.map(group=><article key={group.company} className="jobs-company-summary"><div><h4>{group.company}</h4><p>{group.announcement_count} 条招聘记录</p></div>
-        <div>{group.campus_count>0 && <a href={'#/hot-companies/campus/company/'+encodeURIComponent(group.company)}>校招公告 {group.campus_count}<ArrowRight size={14}/></a>}
-          {group.internship_count>0 && <a href={'#/hot-companies/internships/company/'+encodeURIComponent(group.company)}>实习记录 {group.internship_count}<ArrowRight size={14}/></a>}</div></article>)}</div>}
+      <div className="jobs-results jobs-cards">{records.map(group=>
+        <article key={group.company} className="jobs-company-summary jobs-card">
+          <header className="jobs-card-name"><CompanyMonogram name={group.company}/><h4>{group.company}</h4></header>
+          <p className="jobs-summary-count">{group.announcement_count} 条招聘记录</p>
+          <footer className="jobs-card-actions">
+            {group.campus_count>0 && <a href={'#/hot-companies/campus/company/'+encodeURIComponent(group.company)}>校招公告 {group.campus_count}<ArrowRight size={14} aria-hidden="true"/></a>}
+            {group.internship_count>0 && <a href={'#/hot-companies/internships/company/'+encodeURIComponent(group.company)}>实习记录 {group.internship_count}<ArrowRight size={14} aria-hidden="true"/></a>}
+          </footer>
+        </article>)}</div>}
     {!loading && pages>1 && <nav className="jobs-pages" aria-label="招聘公司分页"><button disabled={!page} onClick={()=>changePage(page-1)} aria-label="上一页"><ChevronLeft size={16}/>上一页</button>
       <select aria-label="选择公司页" value={page} onChange={e=>changePage(Number(e.target.value))}>{Array.from({length:pages},(_,i)=><option key={i} value={i}>第 {i+1} / {pages} 页</option>)}</select>
       <button disabled={page>=pages-1} aria-label="下一页" onClick={()=>changePage(page+1)}>下一页<ChevronRight size={16}/></button></nav>}

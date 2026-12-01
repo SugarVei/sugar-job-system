@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Filter, Info, MoreHorizontal, PanelRightOpen, Search, X } from 'lucide-react';
 import { CompanyDiscoveryPanel, type CompanyDiscoveryMode } from '../components/CompanyDiscovery';
 import './HotCompanies.css';
+import CompanyMonogram from '../components/CompanyMonogram';
 import CompanyDirectoryIndex from '../components/CompanyDirectoryIndex';
 import { RecruitmentBrowser, RecruitmentNav, useRecruitmentRoute } from '../components/RecruitmentBrowser';
 import { type HotCompany } from '../data/hotCompanies';
@@ -619,9 +620,9 @@ function CompanyEntry({ company, applied, recruitmentStatus, statusesLoading, re
     : statusLabel === '未开招'
       ? { '--status-color': 'var(--sugar-status-applied)', '--status-dot': 'var(--sugar-status-applied)' }
       : { '--status-color': recruitment.style.color, '--status-dot': recruitment.style.color };
-  return <article className={`hc-company-entry${applied ? ' hc-company-applied' : ''}`} data-company-name={company.name} aria-label={company.name}>
+  return <article className={`hc-company-entry jobs-card${applied ? ' hc-company-applied' : ''}`} data-company-name={company.name} aria-label={company.name}>
     <div className="hc-company-top">
-      <h2 title={company.name}>{company.name}</h2>
+      <h2 className="jobs-card-name" title={company.name}><CompanyMonogram name={company.name}/><span>{company.name}</span></h2>
       <span className="hc-recruitment-label" style={statusColors as CSSProperties} title={recruitment.title}><span className="hc-status-dot" /><span>{['已开招','未开招','即将开招'].includes(statusLabel) ? '核查时'+statusLabel : statusLabel}</span></span>
     </div>
     <div className="hc-company-industry">{[company.companyType, industries].filter(Boolean).join(' · ') || '公司信息待补充'}</div>
