@@ -40,6 +40,7 @@ export function useRecruitmentRoute() {
 }
 
 export function RecruitmentNav({ section }: {section: RecruitmentPage}) {
+  const shortcutActive = section === 'internships' || section === 'public-sector';
   return <nav className="jobs-nav" aria-label="热门公司栏目">
     <div className="jobs-nav-links">{sections.map(({key,label,icon:Icon}) =>
       <a href={routeFor(key)} key={key} aria-current={section === key ? 'page' : undefined}>
@@ -47,8 +48,9 @@ export function RecruitmentNav({ section }: {section: RecruitmentPage}) {
       </a>)}</div>
     <div className="jobs-nav-mobile">
       <label><span className="sr-only">招聘栏目</span>
-        <select aria-label="招聘栏目" value={section} onChange={event=>{window.location.hash=routeFor(event.target.value as RecruitmentPage);}}>
-          {sections.map(({key,label})=><option key={key} value={key}>{label}</option>)}
+        <select aria-label="招聘栏目" value={shortcutActive ? '' : section} onChange={event=>{window.location.hash=routeFor(event.target.value as RecruitmentPage);}}>
+          <option value="" disabled hidden>公司与校招</option>
+          {sections.filter(({key}) => key !== 'internships' && key !== 'public-sector').map(({key,label}) => <option key={key} value={key}>{label}</option>)}
         </select>
       </label>
       <a href={routeFor('internships')} aria-current={section==='internships'?'page':undefined}>实习生</a>
