@@ -58,13 +58,18 @@ export default function AppLayout({ children, onShowUsageNotes }: { children: Re
   const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
 
   const moreActive = MOBILE_MORE_NAV.some((item) => item.key === screen);
-  const pageTitle = NAV_ITEMS.find(item => item.key === screen)?.label ?? '总览';
+  const pageTitle = headerChrome?.title ?? NAV_ITEMS.find(item => item.key === screen)?.label ?? '总览';
 
   useEffect(() => {
     const openAvatarPicker = () => setAvatarPickerOpen(true);
     window.addEventListener(OPEN_AVATAR_PICKER_EVENT, openAvatarPicker);
     return () => window.removeEventListener(OPEN_AVATAR_PICKER_EVENT, openAvatarPicker);
   }, []);
+
+  useEffect(() => {
+    document.title = pageTitle + ' · Sugar 求职系统';
+    return () => { document.title = 'Sugar · 求职系统'; };
+  }, [pageTitle]);
 
   const go = (key: ScreenKey) => {
     setScreen(key);
@@ -137,22 +142,6 @@ export default function AppLayout({ children, onShowUsageNotes }: { children: Re
             </div>
           </div>
 
-          <p
-            className="app-project-notice px-4 pt-3 lg:pt-4"
-            style={{ fontSize: 11.5, color: 'var(--sugar-ink-tertiary)', margin: 0, lineHeight: 1.55, textAlign: 'center', flex: 'none' }}
-          >
-            如有兴趣改进，可以访问{' '}
-            <a
-              href="https://github.com/SugarVei/sugar-job-system"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ color: '#6f6659', fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 2 }}
-            >
-              GitHub 项目地址
-            </a>
-            ，记得给个 Star 哦 ⭐
-          </p>
-
           {/* 顶栏：功能名称 + 模块切换 + 搜索 + 新增 */}
           <div
             style={{
@@ -199,7 +188,7 @@ export default function AppLayout({ children, onShowUsageNotes }: { children: Re
                   placeholder={headerChrome?.searchPlaceholder ?? (screen === 'referralCodes' ? '搜索公司、推荐人、内推码…' : '搜索公司、岗位…')}
                   aria-label={headerChrome?.searchPlaceholder ?? '搜索'}
                   className="sm:w-[180px]"
-                  style={{ border: 'none', background: 'none', outline: 'none', fontSize: 14, width: '100%', color: '#1b1a17' }}
+                  style={{ border: 'none', background: 'none', outline: 'none', fontSize: 14, width: '100%', color: 'var(--sugar-ink)' }}
                 />
               </div>}
               <button type="button" className="sugar-command-trigger" onClick={openCommandPalette} aria-label="打开快捷操作" title="Ctrl / ⌘ K">⌘ K</button>
@@ -242,7 +231,7 @@ export default function AppLayout({ children, onShowUsageNotes }: { children: Re
               left: 10,
               right: 10,
               bottom: 84,
-              background: 'rgba(255,253,250,0.96)',
+              background: 'var(--sugar-surface)',
               borderRadius: 22,
               boxShadow: '0 18px 40px rgba(60,50,35,.2)',
               padding: '16px 14px 14px',
@@ -256,7 +245,7 @@ export default function AppLayout({ children, onShowUsageNotes }: { children: Re
                 type="button"
                 aria-label="关闭"
                 onClick={() => setMobileMoreOpen(false)}
-                style={{ width: 34, height: 34, borderRadius: 10, border: '1px solid #e4ddcf', background: 'var(--sugar-surface, #fffdf8)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                style={{ width: 44, height: 44, borderRadius: 10, border: '1px solid var(--sugar-line-control)', background: 'var(--sugar-surface, #fffdf8)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
               >
                 <IconClose size={16} />
               </button>
@@ -277,9 +266,9 @@ export default function AppLayout({ children, onShowUsageNotes }: { children: Re
                       gap: 8,
                       padding: '14px 8px',
                       borderRadius: 16,
-                      border: active ? '1.5px solid #1b1a17' : '1px solid #ece4d6',
-                      background: active ? '#1b1a17' : '#fffdf8',
-                      color: active ? '#f4f1ea' : '#5d584d',
+                      border: active ? '1.5px solid var(--sugar-accent)' : '1px solid var(--sugar-line)',
+                      background: active ? 'var(--sugar-accent-soft)' : 'var(--sugar-surface)',
+                      color: active ? 'var(--sugar-accent)' : 'var(--sugar-muted)',
                       cursor: 'pointer',
                     }}
                   >
@@ -320,6 +309,7 @@ export default function AppLayout({ children, onShowUsageNotes }: { children: Re
           return (
             <button
               key={key}
+              aria-current={active ? 'page' : undefined}
               onClick={() => go(key)}
               style={{
                 display: 'flex',
@@ -336,7 +326,7 @@ export default function AppLayout({ children, onShowUsageNotes }: { children: Re
               }}
             >
               <Icon size={20} />
-              <span style={{ fontSize: 10, fontWeight: 600 }}>{shortLabel || label}</span>
+              <span style={{ fontSize: 12, fontWeight: 600 }}>{shortLabel || label}</span>
             </button>
           );
         })}
@@ -360,7 +350,7 @@ export default function AppLayout({ children, onShowUsageNotes }: { children: Re
           }}
         >
           <IconMore size={20} />
-          <span style={{ fontSize: 10, fontWeight: 600 }}>更多</span>
+          <span style={{ fontSize: 12, fontWeight: 600 }}>更多</span>
         </button>
       </nav>
       <CommandPalette />

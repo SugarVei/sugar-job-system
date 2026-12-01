@@ -1,6 +1,6 @@
 /* 总览页：卡片颜色来自 dashboardPaletteStyle 写入的 --do-surface / --do-line / --do-accent / --do-tint，
    随主题切换。行动队列保持自身样式，不在这里覆盖。 */
-.do-root{--do-ink:#302820;--do-muted:#796d61;color:var(--do-ink);min-width:0}
+.do-root{--do-ink:var(--sugar-ink);--do-muted:var(--sugar-muted);color:var(--do-ink);min-width:0}
 html[data-sugar-theme=custom] .do-root{--do-ink:var(--sugar-ink);--do-muted:var(--sugar-muted)}
 .do-root h2,.do-root h3,.do-root p{margin:0}
 .do-link{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;color:var(--do-accent);font-size:12px;white-space:nowrap;text-decoration:none;cursor:pointer}
@@ -15,7 +15,7 @@ html[data-sugar-theme=custom] .do-root{--do-ink:var(--sugar-ink);--do-muted:var(
 .do-greeting b{color:var(--do-accent);font-family:Poppins,sans-serif;font-weight:600}
 
 /* 指标卡 */
-.do-kpi{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%;min-width:0;text-align:left;border:1px solid var(--do-line);background:var(--do-surface);border-radius:22px;padding:18px 20px;color:var(--do-ink);cursor:pointer;font:inherit}
+.do-kpi{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%;min-width:0;text-align:left;border:1px solid var(--do-line);background:var(--do-surface);border-radius:var(--sugar-radius-lg);padding:18px 20px;color:var(--do-ink);cursor:pointer;font:inherit}
 .do-kpi-label{font-size:12.5px;color:var(--do-muted)}
 .do-kpi-value{font-family:Poppins,sans-serif;font-size:32px;font-weight:600;letter-spacing:-.5px;line-height:1.25;margin-top:4px}
 .do-kpi-sub{font-size:11.5px;color:var(--do-muted);margin-top:2px;word-break:keep-all}
@@ -33,7 +33,7 @@ html[data-sugar-theme=custom] .do-root{--do-ink:var(--sugar-ink);--do-muted:var(
 .do-zone:after{content:"";flex:1;height:1px;background:var(--do-line)}
 
 /* 卡片 */
-.do-card{min-width:0;background:var(--do-surface);border:1px solid var(--do-line);border-radius:28px;padding:24px 26px;box-shadow:0 9px 25px #72553a06}
+.do-card{min-width:0;background:var(--do-surface);border:1px solid var(--do-line);border-radius:var(--sugar-radius-lg);padding:24px 26px;box-shadow:0 9px 25px #72553a06}
 .do-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .do-card-head h3{font-size:17px;font-weight:600;letter-spacing:-.2px}
 .do-card-head p{margin-top:5px;font-size:12px;color:var(--do-muted)}
@@ -57,7 +57,7 @@ html[data-sugar-theme=custom] .do-root{--do-ink:var(--sugar-ink);--do-muted:var(
 
 /* 投递趋势：沿用原组件，只换颜色和外框 */
 .do-trend{display:flex;min-width:0}
-.do-root .do-trend .overview-trend-card{flex:1;background:var(--do-surface);color:var(--do-ink);border:1px solid var(--do-line);border-radius:28px;padding:24px 26px;box-shadow:0 9px 25px #72553a06}
+.do-root .do-trend .overview-trend-card{flex:1;background:var(--do-surface);color:var(--do-ink);border:1px solid var(--do-line);border-radius:var(--sugar-radius-lg);padding:24px 26px;box-shadow:0 9px 25px #72553a06}
 .do-root .do-trend .overview-trend-head h2{font-weight:600}
 .do-root .do-trend .overview-trend-summary span,.do-root .do-trend .overview-trend-axis,.do-root .do-trend .overview-trend-caption,.do-root .do-trend .overview-trend-range label{color:var(--do-muted)}
 .do-root .do-trend .overview-trend-period,.do-root .do-trend .overview-trend-range input{background:var(--do-surface);border-color:var(--do-line);color:var(--do-muted)}
@@ -112,7 +112,7 @@ html[data-sugar-theme=custom] .do-root{--do-ink:var(--sugar-ink);--do-muted:var(
 
 /* 近期面试：沿用原文件夹组件，只换颜色和外框 */
 .do-folder{display:flex;min-width:0}
-.do-root .do-folder .recent-interview-folder{flex:1;background:var(--do-surface);color:var(--do-ink);border:1px solid var(--do-line);border-radius:28px;padding:24px 26px;box-shadow:0 9px 25px #72553a06}
+.do-root .do-folder .recent-interview-folder{flex:1;background:var(--do-surface);color:var(--do-ink);border:1px solid var(--do-line);border-radius:var(--sugar-radius-lg);padding:24px 26px;box-shadow:0 9px 25px #72553a06}
 .do-root .do-folder .recent-interview-folder .rif-header h2{color:var(--do-ink)}
 .do-root .do-folder .recent-interview-folder .rif-link{color:var(--do-accent)}
 .do-root .do-folder .recent-interview-folder button:focus-visible{outline-color:var(--do-accent)}
@@ -147,7 +147,7 @@ html[data-sugar-theme=custom] .do-root{--do-ink:var(--sugar-ink);--do-muted:var(
 .do-empty-icon{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--do-tint);color:var(--do-accent)}
 .do-empty p{max-width:420px;font-size:14px;line-height:1.7}
 .do-primary{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border:0;border-radius:13px;background:var(--do-ink);color:#fff;font-size:13px;font-weight:600;cursor:pointer}
-html[data-sugar-theme=custom] .do-primary{background:var(--sugar-accent);color:var(--sugar-on-accent)}
+.do-root .do-primary{background:var(--sugar-accent);color:var(--sugar-on-accent)}
 .do-skeleton{min-height:300px;background:linear-gradient(90deg,var(--do-surface),color-mix(in srgb,var(--do-tint) 50%,var(--do-surface)),var(--do-surface));background-size:200% 100%;animation:do-shimmer 1.4s ease-in-out infinite}
 @keyframes do-shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
 @media(prefers-reduced-motion:reduce){.do-skeleton{animation:none}}

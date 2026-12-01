@@ -1,17 +1,7 @@
-/* ============================================================
-   应用主站背景：纯净浅暖底色 + 多层主题柔光晕（无点阵）
-   纯 CSS 静态渐变，零 JS/GPU 持续开销；
-   切换 6 套预设主题或自定义配色时，柔光晕与磨砂玻璃卡片同步联动。
-   ============================================================ */
 .sugar-app-backdrop {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-color: var(--sugar-background, #f5f1ea);
-  background-image:
-    radial-gradient(64% 56% at 80% 10%, color-mix(in srgb, var(--sugar-accent-soft, #f5e4e1) 96%, transparent) 0%, transparent 72%),
-    radial-gradient(54% 50% at 12% 84%, color-mix(in srgb, var(--sugar-accent-soft, #f5e4e1) 82%, transparent) 0%, transparent 74%),
-    radial-gradient(46% 42% at 54% 48%, color-mix(in srgb, var(--sugar-accent, #9a5b62) 13%, transparent) 0%, transparent 72%),
-    radial-gradient(42% 38% at 18% 18%, rgb(255 253 249 / 86%) 0%, transparent 70%);
+  background: var(--sugar-background);
 }

@@ -1,8 +1,8 @@
 .assistant-page {
-  --assistant-accent: #e96883;
-  --assistant-soft: #fcecef;
-  --assistant-border: #f2ccd5;
-  --assistant-surface: #fffafb;
+  --assistant-accent: var(--sugar-accent);
+  --assistant-soft: var(--sugar-accent-soft);
+  --assistant-border: var(--sugar-line);
+  --assistant-surface: var(--sugar-surface);
   display: grid;
   gap: 16px;
   padding-bottom: 26px;

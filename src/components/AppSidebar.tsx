@@ -45,7 +45,7 @@ function SidebarButton({ label, onActivate, showTooltip, leaveTooltip, blurToolt
 
 export default function AppSidebar({ screen, onNavigate, name, avatar, onUpdateName, onAvatar, onFeedback, onShowUsageNotes, onLogout }: Props) {
   const [expanded, setExpanded] = useState(() => {
-    try { return localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'expanded'; }
+    try { return localStorage.getItem(SIDEBAR_STORAGE_KEY) !== 'collapsed'; }
     catch { return false; }
   });
   const [accountOpen, setAccountOpen] = useState(false);

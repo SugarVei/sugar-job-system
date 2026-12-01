@@ -4,6 +4,7 @@ import type { ThemeKey } from '../../styles/theme';
 // 总览页卡片配色：每个预设主题一套暖色卡片色，自定义配色时跟随配色工作室生成的变量。
 // 写成 --do-* 变量挂在总览根节点上，子卡片统一引用。
 const palettes = {
+  neutral: { surface: 'var(--sugar-surface)', line: 'var(--sugar-line)', accent: 'var(--sugar-accent)', tint: 'var(--sugar-accent-soft)' },
   peach: { surface: '#fff8f0', line: '#eaded2', accent: '#a46545', tint: '#f0dccd' },
   cream: { surface: '#fffaf4', line: '#e6ded2', accent: '#956f4e', tint: '#efe4d5' },
   pink: { surface: '#fff9f7', line: '#eadcda', accent: '#9a5b62', tint: '#f0ddde' },

@@ -5,7 +5,7 @@
 // dot 是切换按钮外的主题代表色，vig 供头像选择器的遮罩着色。
 // ============================================================
 
-export type PresetThemeKey = 'pink' | 'blue' | 'green' | 'gray' | 'cream' | 'peach';
+export type PresetThemeKey = 'neutral' | 'pink' | 'blue' | 'green' | 'gray' | 'cream' | 'peach';
 export type ThemeKey = PresetThemeKey | 'custom';
 
 export interface ThemeDef {
@@ -22,6 +22,7 @@ export interface ThemeDef {
 }
 
 export const THEMES: Record<PresetThemeKey, ThemeDef> = {
+  neutral: { name: '标准蓝', vig: 'rgba(0,102,204,.06)', dot: '#0066cc', accent: '#0066cc', accentSoft: '#eaf2fc' },
   peach: { name: '蜜桃', vig: 'rgba(130,80,40,.06)', dot: '#e7bfa7', accent: '#a26346', accentSoft: '#f4e4d9' },
   pink: { name: '粉色', vig: 'rgba(120,70,60,0.07)', dot: '#ddb4b0', accent: '#9a5b62', accentSoft: '#f5e4e1' },
   blue: { name: '蓝色', vig: 'rgba(30,70,120,0.16)', dot: '#a9cdee', accent: '#345b9a', accentSoft: '#dce8fb' },
@@ -31,7 +32,7 @@ export const THEMES: Record<PresetThemeKey, ThemeDef> = {
   cream: { name: '米白', vig: 'rgba(120,90,55,0.06)', dot: '#ece0cd', accent: '#8a6a2f', accentSoft: '#f1e7d6' },
 };
 
-export const THEME_ORDER: PresetThemeKey[] = ['pink', 'cream', 'peach', 'green', 'blue', 'gray'];
+export const THEME_ORDER: PresetThemeKey[] = ['neutral', 'pink', 'cream', 'peach', 'green', 'blue', 'gray'];
 
 // ---- 固定品牌色（不随主题变化的中性骨架色） ----
 export const INK = '#1b1a17';

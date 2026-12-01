@@ -8,11 +8,7 @@
 .sugar-motion-tabs button[aria-pressed=true]{color:#1b1a17}
 .sugar-tab-indicator{position:absolute;top:3px;height:36px;border-radius:9px;background:#fffdf8;box-shadow:0 2px 7px rgba(60,50,35,.08);z-index:0;pointer-events:none}
 .sugar-status-success{background:#e5efdf!important;color:#457b56!important;border-color:#cdddca!important}
-.sugar-theme-switcher{display:flex;gap:0;align-items:center;padding:3px 6px;border-radius:14px;background:rgba(255,253,250,.75)}
-.sugar-theme-switcher button{display:grid;place-items:center;width:31px;height:40px;border:0;background:transparent;border-radius:8px;cursor:pointer;padding:0}
-.sugar-theme-switcher span{width:21px;height:21px;border-radius:50%;border:2px solid rgba(0,0,0,.12)}
-.sugar-theme-switcher button[aria-pressed=true] span{border-color:#1b1a17;box-shadow:0 0 0 2px #fffdf8 inset}
-.sugar-theme-switcher button:focus-visible,.sugar-motion-tabs button:focus-visible,.sugar-command-trigger:focus-visible{outline:2px solid var(--sugar-accent,#b1844b);outline-offset:2px}
+.sugar-motion-tabs button:focus-visible,.sugar-command-trigger:focus-visible{outline:2px solid var(--sugar-accent,#b1844b);outline-offset:2px}
 .sugar-command-trigger{border:1px solid #e4ddcf;border-radius:9px;background:#fffdf8;color:#82786b;min-height:36px;padding:0 9px;font-size:11px;cursor:pointer}
 .sugar-command-overlay{position:fixed;inset:0;background:rgba(40,30,25,.32);backdrop-filter:blur(4px);z-index:600;padding:14vh 16px 60px;display:flex;justify-content:center;align-items:flex-start}
 .sugar-command{background:#fffdf8;border:1px solid #e4ddcf;border-radius:22px;width:100%;max-width:580px;overflow:hidden;box-shadow:0 25px 80px #30231520}

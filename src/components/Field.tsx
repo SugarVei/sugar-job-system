@@ -16,9 +16,9 @@ const labelStyle: React.CSSProperties = {
 const controlStyle: React.CSSProperties = {
   width: '100%',
   minHeight: 44,
-  border: '1px solid var(--sugar-line, #ece4d6)',
+  border: '1px solid var(--sugar-line-control)',
   background: 'var(--sugar-surface, #faf7f0)',
-  borderRadius: 12,
+  borderRadius: 'var(--sugar-radius-sm)',
   padding: '0 14px',
   fontSize: 14,
   color: 'var(--sugar-ink, #1b1a17)',
@@ -29,14 +29,14 @@ const controlStyle: React.CSSProperties = {
 export function FormError({ message }: { message?: string }) {
   if (!message) return null;
   return (
-    <div
+    <div role="alert"
       style={{
-        background: '#fbe0d8',
-        color: '#a23d24',
+        background: 'var(--sugar-status-danger-bg)',
+        color: 'var(--sugar-status-danger)',
         fontSize: 13,
         fontWeight: 600,
         padding: '10px 14px',
-        borderRadius: 12,
+        borderRadius: 'var(--sugar-radius-sm)',
         marginBottom: 14,
       }}
     >
@@ -105,7 +105,7 @@ export function PrimaryButton({
         padding: '0 22px',
         minWidth: 96,
         border: 'none',
-        borderRadius: 12,
+        borderRadius: 'var(--sugar-radius-sm)',
         background: accent ?? 'var(--sugar-primary, #1b1a17)',
         color: 'var(--sugar-on-accent, #f4f1ea)',
         fontSize: 14.5,
@@ -134,9 +134,9 @@ export function GhostButton({
         height: 44,
         padding: '0 18px',
         minWidth: 84,
-        border: '1px solid var(--sugar-line, #e4ddcf)',
+        border: '1px solid var(--sugar-line-control)',
         background: 'var(--sugar-surface, #faf7f0)',
-        borderRadius: 12,
+        borderRadius: 'var(--sugar-radius-sm)',
         fontSize: 14,
         fontWeight: 600,
         color: 'var(--sugar-muted, #4a463e)',

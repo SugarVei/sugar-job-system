@@ -9,7 +9,7 @@ export const NAV_ITEMS: { key: ScreenKey; label: string; shortLabel?: string; gr
   { key: 'referralCodes', label: '内推码管理', shortLabel: '内推码', group: 'talent', Icon: IconKey },
   { key: 'hotCompanies', label: '热门公司', shortLabel: '热门', group: 'talent', mobilePrimary: true, Icon: IconTrophy },
   { key: 'resumes', label: '简历库', shortLabel: '简历', group: 'talent', mobilePrimary: true, Icon: IconResumes },
-  { key: 'interviews', label: '面试日历', shortLabel: '面试', group: 'career', mobilePrimary: true, Icon: IconInterviews },
+  { key: 'interviews', label: '面试日历与面经', shortLabel: '面试', group: 'career', mobilePrimary: true, Icon: IconInterviews },
   { key: 'offers', label: 'Offer 管理', shortLabel: 'Offer', group: 'career', Icon: IconOffer },
   { key: 'smartInput', label: '智能信息录入', shortLabel: '智能录入', group: 'career', Icon: IconSmartInput },
   { key: 'resumeAssistant', label: '智能填表助手', shortLabel: '填表', group: 'career', Icon: IconPlugin },

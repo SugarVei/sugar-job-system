@@ -15,14 +15,14 @@ function storedTheme(palette: CustomPalette | null): ThemeKey {
     if (saved === 'custom' && palette) return 'custom';
     if (saved && Object.prototype.hasOwnProperty.call(THEMES, saved)) return saved as PresetThemeKey;
   } catch { /* unavailable storage */ }
-  return 'pink';
+  return 'neutral';
 }
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [customPalette, setCustomPalette] = useState(readCustomPalette);
   const [themeKey, setThemeKeyState] = useState<ThemeKey>(() => storedTheme(readCustomPalette()));
   const [autoCycle, setAutoCycle] = useState(false);
   const custom = useMemo(() => customPalette ? buildPaletteTheme(customPalette.colors) : null, [customPalette]);
-  const theme = themeKey === 'custom' ? custom?.theme ?? THEMES.pink : THEMES[themeKey];
+  const theme = themeKey === 'custom' ? custom?.theme ?? THEMES.neutral : THEMES[themeKey];
   const setThemeKey = useCallback((key: ThemeKey) => {
     if (key === 'custom' && !customPalette) return;
     setThemeKeyState(key);
@@ -48,7 +48,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     root.style.setProperty('--sugar-accent', theme.accent);
     root.style.setProperty('--sugar-accent-soft', theme.accentSoft);
     // 地址栏颜色与页面底色一致，不随预设强调色变化
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tokens['--sugar-background'] ?? '#efe9e1');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tokens['--sugar-background'] ?? '#f5f5f7');
     return () => { Object.keys(tokens).forEach(key => root.style.removeProperty(key)); delete root.dataset.sugarTheme; };
   }, [themeKey, theme, custom]);
   return <ThemeContext.Provider value={{ autoCycle, setAutoCycle, themeKey, theme, setThemeKey, customPalette, applyCustomPalette }}>{children}</ThemeContext.Provider>;

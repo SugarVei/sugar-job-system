@@ -16,9 +16,9 @@ body {
   height: 100%;
 }
 body {
-  font-family: 'DM Sans', system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-family: var(--sugar-font-sans);
   -webkit-font-smoothing: antialiased;
-  color: #1b1a17;
+  color: var(--sugar-ink);
   /* 防止移动端横向滚动 */
   overflow-x: hidden;
 }
@@ -28,7 +28,7 @@ body {
   min-height: 100%;
 }
 ::selection {
-  background: rgba(244, 200, 74, 0.4);
+  background: var(--sugar-accent-soft);
 }
 input,
 button,
@@ -91,7 +91,7 @@ select {
    ============================================================ */
 .scrolly {
   scrollbar-width: thin;
-  scrollbar-color: #cfc6b4 transparent;
+  scrollbar-color: var(--sugar-line-control) transparent;
 }
 .scrolly::-webkit-scrollbar {
   width: 12px;
@@ -101,13 +101,13 @@ select {
   margin: 8px 0;
 }
 .scrolly::-webkit-scrollbar-thumb {
-  background: #d2c9b7;
+  background: var(--sugar-line-control);
   border-radius: 999px;
-  border: 3px solid #f3efe7;
+  border: 3px solid var(--sugar-background);
   min-height: 48px;
 }
 .scrolly::-webkit-scrollbar-thumb:hover {
-  background: #bcb09a;
+  background: var(--sugar-muted);
 }
 
 .bottom-nav-scroll {
@@ -171,8 +171,8 @@ select {
   transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
 }
 .field-input:focus {
-  border-color: #f4c84a !important;
-  box-shadow: 0 0 0 3px rgba(244, 200, 74, 0.18);
+  border-color: var(--sugar-accent) !important;
+  box-shadow: 0 0 0 3px var(--sugar-accent-soft);
 }
 
 .nav-item {
@@ -350,7 +350,7 @@ select {
   font-weight: 800;
 }
 .ai-record-importer__title {
-  color: #1b1a17;
+  color: var(--sugar-ink);
   font-size: 14px;
   font-weight: 700;
 }
