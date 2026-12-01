@@ -87,6 +87,7 @@ export default function ExperienceReader() {
   const reset = () => { setSearch(''); setSelectedGroup(''); };
   const changeCategory = (next: ExperienceCategory) => { setCategory(next); reset(); setSelectedId(''); };
   const isEditorial = !!selected && EDITORIAL_GUIDES.some(row => row.id === selected.id);
+  const articleType = isEditorial ? '站内整理 · 参考建议' : category === 'common' ? '通用问题 · 参考建议' : categories.company;
   const hasCurrentSource = currentSource.length > 0 && !isEditorial;
   const resourceUrl = isEditorial
     ? (selected.source.includes('《面经分享》') ? companies.view?.source_url : common.view?.source_url)
@@ -141,8 +142,9 @@ export default function ExperienceReader() {
       {selected ? <article ref={paperRef} className="experience-article" aria-labelledby="experience-reading-title">
         <div className="experience-paper">
           <header>
-            <div className="experience-section-identity"><span className="experience-group">{selected.group}</span>
-              <p className="experience-kicker">{isEditorial ? '站内整理 · 参考建议' : category === 'common' ? '通用问题 · 参考建议' : '公司岗位面经'}{version(selected)}</p>
+            <div className="experience-section-identity">
+              {selected.group && selected.group !== articleType && <span className="experience-group">{selected.group}</span>}
+              <p className={selected.group === articleType ? 'experience-group' : 'experience-kicker'}>{articleType}{version(selected)}</p>
             </div>
             <h2 id="experience-reading-title" tabIndex={-1} ref={titleRef}>{selected.title}</h2>
             <div className="experience-byline">{[selected.company, selected.role && selected.role !== selected.company ? selected.role : '', selected.stage].filter(Boolean).map((value, idx) => <span key={idx}>{value}</span>)}{selected.author && <span>作者 {selected.author}</span>}</div>
