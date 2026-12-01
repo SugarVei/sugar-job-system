@@ -44,7 +44,7 @@ jobs:
           cd tools/feishu-sync
           npx playwright install --with-deps chromium
       - name: Restore encrypted renewed login session
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
           path: ${{ env.FEISHU_SESSION_CACHE_DIR }}
           key: ${{ runner.os }}-feishu-session-v2-${{ vars.FEISHU_SESSION_GENERATION }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -75,6 +75,12 @@ jobs:
         env:
           FEISHU_SESSION_CIPHER_KEY: ${{ secrets.FEISHU_SESSION_CIPHER_KEY }}
         run: node tools/feishu-sync/session-cache.mjs save
+      - name: Cache a newly renewed export session
+        if: inputs.resource == 'company-catalog'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ env.FEISHU_SESSION_CACHE_DIR }}
+          key: ${{ runner.os }}-feishu-session-v2-${{ vars.FEISHU_SESSION_GENERATION }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Apply company changes
         if: inputs.resource == 'company-catalog'
         env:
