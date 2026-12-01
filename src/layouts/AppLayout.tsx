@@ -191,7 +191,7 @@ export default function AppLayout({ children, onShowUsageNotes }: { children: Re
                   style={{ border: 'none', background: 'none', outline: 'none', fontSize: 14, width: '100%', color: 'var(--sugar-ink)' }}
                 />
               </div>}
-              <button type="button" className="sugar-command-trigger" onClick={openCommandPalette} aria-label="打开快捷操作" title="Ctrl / ⌘ K">⌘ K</button>
+              <button type="button" className="sugar-command-trigger" onClick={openCommandPalette} aria-label="打开快捷操作（⌘ K 或 Ctrl K）" title="Ctrl / ⌘ K">⌘ K</button>
               {headerChrome?.actions}
               {(headerChrome?.primaryAction || headerChrome?.showAdd !== false) && <button aria-label={headerChrome?.primaryAction?.label ?? '新增'} onClick={headerChrome?.primaryAction?.onClick ?? triggerAdd} disabled={headerChrome?.primaryAction?.loading} className="btn-press" style={addBtn}>
                 {headerChrome?.primaryAction?.icon ?? <IconPlus size={17} />}
