@@ -124,7 +124,7 @@ export default function AppSidebar({ screen, onNavigate, name, avatar, onUpdateN
             <MessageSquare size={18}/><span>给作者反馈</span>
           </SidebarButton>
           <div style={{ display: 'none' }}><ApiKeySettings /></div>
-          <SidebarButton className="app-sidebar-account-button" aria-expanded={accountOpen} aria-haspopup="dialog" label="个人账号" onActivate={() => setAccountOpen(value => !value)} {...tooltipEvents}>
+          <SidebarButton className="app-sidebar-account-button" aria-expanded={accountOpen} aria-haspopup="dialog" label={expanded && name ? `${name}，个人账号` : '个人账号'} onActivate={() => setAccountOpen(value => !value)} {...tooltipEvents}>
             <span className="app-sidebar-avatar">{avatar ? <img src={avatar} alt="用户头像" /> : <IconUser size={19} />}</span>
             <span className="app-sidebar-account-name"><strong>{name}</strong></span>
             <ChevronUp className="app-sidebar-account-chevron" size={15} />
