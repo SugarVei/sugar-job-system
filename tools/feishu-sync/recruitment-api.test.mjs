@@ -29,6 +29,9 @@ test('announcement identity is the table and source record; a directory row can 
   const dirs=mapRecords('directory',[{record_id:'recTEST',fields:{'公司':'单位甲','链接':'https://example.com/a','公司2':'单位乙','链接2':'https://example.com/b'}}],ds);
   assert.equal(dirs.length,2); assert.notEqual(dirs[0].id,dirs[1].id);
   assert.ok(dirs.every(row=>row.kind==='directory'&&!row.fields.roles&&!row.fields.deadline&&!row.fields.nature));
+  const noUrl=mapRecords('directory',[{record_id:'recBare',fields:{'公司':'隔离测试有限公司','链接':'隔离测试有限公司','链接2':'隔离招聘平台'}}],ds);
+  assert.deepEqual(noUrl.map(r=>r.fields.company),['隔离测试有限公司','隔离招聘平台']);
+  assert.ok(noUrl.every(r=>!r.fields.officialUrl));
 });
 
 test('isolated PostgreSQL snapshots remain consistent across create, edit, overlap, duplicate, failure and verified deletion',async t=>{

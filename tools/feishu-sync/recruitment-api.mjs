@@ -88,20 +88,25 @@ function dateValue(value, schema) {
 }
 const sections = new Set(['国家公开招聘平台','央企名录','地方社保局（事业编公告）','行业招聘平台']);
 const province=/^(?:北京|天津|河北|山西|内蒙古|辽宁|吉林|黑龙江|上海|江苏|浙江|安徽|福建|江西|山东|河南|湖北|湖南|广东|广西|海南|重庆|四川|贵州|云南|西藏|陕西|甘肃|青海|宁夏|新疆)(?:市|省|自治区)?$/u;
+function directoryName(value) {
+  return [...new Set(safeText(value).split(/\n+/u).map(line=>line.trim()).filter(Boolean))].join(' / ');
+}
+const platformName=/招聘(?:服务)?(?:平台|网)|人才服务网|人力资源|社会保障/u;
 function directoryFields(f) {
   const cols=[['公司','链接'],['公司2','链接2'],...Array.from({length:8},(_,i)=>['字段 '+(2*i+1),'字段 '+(2*i+2)])];
   const result=[];
   for (const [field,linkField] of cols) {
-    const company=safeText(f[field]); const officialUrl=urlValue(f[linkField]);
+    const company=directoryName(f[field]); const officialUrl=urlValue(f[linkField]);
     if (!company || sections.has(company) || /^[\s—–/-]+$/u.test(company) || urlValue(company)) continue;
-    if (!officialUrl && !province.test(company) && !/公开招聘服务平台|人力资源|社会保障/u.test(company)) continue;
+    const inCompanyColumn = field==='公司' || field==='公司2';
+    if (!officialUrl && !province.test(company) && !platformName.test(company) && !(inCompanyColumn && /公司$/u.test(company))) continue;
     result.push({slot:field,company,officialUrl});
   }
   // The industry-platform section has three non-adjacent name/link pairs. Recognize URLs on their own, never infer a unit from a URL.
   const other=[['链接2','字段 1'],['字段 4','字段 5']];
   for (const [field,link] of other) {
-    const company=safeText(f[field]), officialUrl=urlValue(f[link]);
-    if (company && !urlValue(company) && officialUrl && !result.some(r=>r.company===company)) result.push({slot:field,company,officialUrl});
+    const company=directoryName(f[field]), officialUrl=urlValue(f[link]);
+    if (company && !urlValue(company) && (officialUrl || platformName.test(company)) && !result.some(r=>r.company===company)) result.push({slot:field,company,officialUrl});
   }
   return result;
 }
