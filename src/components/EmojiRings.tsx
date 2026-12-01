@@ -1,38 +1,20 @@
-// ============================================================
-// 登录页左侧：双圈旋转表情环（移植自原设计的 makeRing / faces）
-// ============================================================
-const D = '#2a2018';
+import { orbitFaces } from './orbitFaces';
 
-// 8 种糖豆表情的脸部 SVG 片段
-const FACES: string[] = [
-  `<circle cx="25" cy="30" r="3" fill="${D}"/><circle cx="39" cy="30" r="3" fill="${D}"/><ellipse cx="32" cy="41" rx="3.4" ry="4.4" fill="#E0531A"/>`,
-  `<path d="M21 30q4 3.5 8 0" stroke="${D}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M35 30q4 3.5 8 0" stroke="${D}" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="42" rx="2.8" ry="3.4" fill="#E0531A"/><text x="43" y="19" font-family="Poppins,sans-serif" font-size="10" font-weight="700" fill="#7C5CFF">z</text><text x="50" y="12" font-family="Poppins,sans-serif" font-size="7" font-weight="700" fill="#7C5CFF">z</text>`,
-  `<path d="M25 30a4 4 0 1 0 4 4 2.6 2.6 0 1 0-2.6-2.6 1.3 1.3 0 1 0 1.3 1.3" fill="none" stroke="${D}" stroke-width="1.5"/><path d="M39 30a4 4 0 1 0 4 4 2.6 2.6 0 1 0-2.6-2.6 1.3 1.3 0 1 0 1.3 1.3" fill="none" stroke="${D}" stroke-width="1.5"/><ellipse cx="32" cy="44" rx="3.8" ry="4.4" fill="#E0531A"/>`,
-  `<path d="M21 27l6 3-6 3" fill="none" stroke="${D}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M43 27l-6 3 6 3" fill="none" stroke="${D}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 40q7 9 14 0Z" fill="#E0531A"/><path d="M19 33q-1.5 5 .5 8" stroke="#7fd0f5" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M45 33q1.5 5-.5 8" stroke="#7fd0f5" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
-  `<path d="M21 26l7 2.5" stroke="${D}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M43 26l-7 2.5" stroke="${D}" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="25" cy="32" r="2.6" fill="${D}"/><circle cx="39" cy="32" r="2.6" fill="${D}"/><path d="M27 45q5-4 10 0" stroke="${D}" stroke-width="2" fill="none" stroke-linecap="round"/>`,
-  `<circle cx="25" cy="29" r="3" fill="${D}"/><circle cx="39" cy="29" r="3" fill="${D}"/><rect x="22" y="37" width="20" height="9" rx="3" fill="#fff" stroke="${D}" stroke-width="1.6"/><path d="M22 41.5h20M27 37v9M32 37v9M37 37v9" stroke="${D}" stroke-width="1.1"/>`,
-  `<g fill="#fff"><circle cx="25" cy="27" r="2.3"/><circle cx="25" cy="33" r="2.3"/><circle cx="22" cy="30" r="2.3"/><circle cx="28" cy="30" r="2.3"/></g><circle cx="25" cy="30" r="1.7" fill="${D}"/><g fill="#fff"><circle cx="39" cy="27" r="2.3"/><circle cx="39" cy="33" r="2.3"/><circle cx="36" cy="30" r="2.3"/><circle cx="42" cy="30" r="2.3"/></g><circle cx="39" cy="30" r="1.7" fill="${D}"/><path d="M27 43h10" stroke="${D}" stroke-width="2" stroke-linecap="round"/>`,
-  `<path d="M16 31a16 16 0 0 1 32 0" stroke="#8a93a3" stroke-width="3" fill="none"/><rect x="12" y="30" width="7" height="12" rx="3" fill="#8a93a3"/><rect x="45" y="30" width="7" height="12" rx="3" fill="#8a93a3"/><path d="M22 32q3-3.5 6 0" stroke="${D}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M36 32q3-3.5 6 0" stroke="${D}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M27 40q2.5 3 5 0q2.5 3 5 0" stroke="${D}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M51 13v9" stroke="#54c4f0" stroke-width="2" stroke-linecap="round"/><circle cx="49" cy="22" r="2.1" fill="#54c4f0"/>`,
-];
-
-const BLOB =
-  '<path d="M32 5C16 5 7 17 7 33c0 17 12 26 25 26s25-9 25-26C57 17 48 5 32 5Z" fill="#F4B72A"/>';
-
-function makeRing(count: number) {
-  return Array.from({ length: count }, (_, index) => {
-    const angle = (2 * Math.PI * index) / count;
+const rings = Object.entries(orbitFaces).map(([name, faces]) => {
+  const entries = Object.entries(faces);
+  const beans = entries.map(([id, features], index) => {
+    const angle = index * 2 * Math.PI / entries.length;
     return {
-      left: `${50 + 50 * Math.cos(angle)}%`,
-      top: `${50 + 50 * Math.sin(angle)}%`,
-      face: BLOB + FACES[index % FACES.length],
+      id,
+      features,
+      position: {
+        left: `${50 + 50 * Math.cos(angle)}%`,
+        top: `${50 + 50 * Math.sin(angle)}%`,
+      },
     };
   });
-}
-
-const rings = [
-  { name: 'outer', beans: makeRing(16) },
-  { name: 'inner', beans: makeRing(10) },
-];
+  return { name, beans };
+});
 
 export default function EmojiRings() {
   return <>
@@ -40,9 +22,14 @@ export default function EmojiRings() {
       <div className="auth-orbits">
         {rings.map(({ name, beans }) => (
           <div className={`auth-orbit auth-orbit--${name}`} key={name}>
-            {beans.map(({ left, top, face }, index) => (
-              <div className="auth-bean" key={index} style={{ left, top }}>
-                <svg viewBox="0 0 64 64" aria-hidden="true" dangerouslySetInnerHTML={{ __html: face }} />
+            {beans.map(({ id, features, position }) => (
+              <div className="auth-bean" key={id} style={position}>
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                  <circle cx="32" cy="32" r="26" fill="#F4B72A" />
+                  <g color="#2a2018" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                    {features}
+                  </g>
+                </svg>
               </div>
             ))}
           </div>

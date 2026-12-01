@@ -66,6 +66,8 @@ main.sugar-auth {
     grid-template-rows: minmax(0, 1fr);
   }
   .sugar-auth .auth-particle-shell .auth-art-caption { display: none; }
+  .sugar-auth .auth-particle-shell .auth-orbit--outer { --bean-size: 15%; }
+  .sugar-auth .auth-particle-shell .auth-orbit--inner { --bean-size: 29%; }
   .sugar-auth .auth-particle-shell .auth-panel { min-height: 0; }
 }
 @media (prefers-color-scheme: dark) {
