@@ -15,10 +15,10 @@
   --fb-ink: var(--sugar-ink, #211f1b);
   --fb-muted: var(--sugar-ink-tertiary, #716a60);
   --fb-field: color-mix(in srgb, var(--fb-ink) 4%, var(--fb-page));
-  --fb-line: color-mix(in srgb, var(--fb-ink) 18%, var(--fb-page));
+  --fb-line: var(--sugar-line-control);
   --fb-accent: var(--sugar-accent, #9a5b62);
-  --fb-ok: #327451;
-  --fb-danger: #a33641;
+  --fb-ok: var(--sugar-status-success);
+  --fb-danger: var(--sugar-status-danger);
   position: fixed; inset: 0; width: min(420px, calc(100vw - 28px)); max-width: none; max-height: none;
   margin: auto; padding: 0; overflow: visible; border: 0;
   background: transparent; color: var(--fb-ink); font-family: inherit;
@@ -45,7 +45,7 @@
 .feedback-dialog button { cursor: pointer; }
 .feedback-dialog button:disabled { cursor: default; }
 .feedback-dialog :where(button, input, textarea):focus-visible, .guest-feedback-trigger:focus-visible {
-  outline: 2px solid var(--sugar-accent, #9a5b62); outline-offset: 2px;
+  outline: 2px solid var(--sugar-focus); outline-offset: 2px;
 }
 .feedback-card fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 13px; min-width: 0; }
 .feedback-card label, .feedback-field-title { display: flex; flex-direction: column; gap: 6px; min-width: 0; color: var(--fb-ink); font-size: 14px; font-weight: 650; }
@@ -91,9 +91,6 @@
 @keyframes feedback-bob { to { transform: translateY(-4px); } }
 @keyframes feedback-drop-in { 0% { opacity: 0; transform: translateY(-25px) rotate(-9deg); } 45% { opacity: 1; transform: translateY(3px) scale(1.04,.94); } 65% { transform: translateY(-2px); } }
 @keyframes feedback-fly { 18% { opacity: 1; transform: translateY(6px) scale(.97); } 100% { opacity: 0; transform: translate(150px,-190px) rotate(-18deg) scale(.55); } }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-sugar-theme="custom"]) .feedback-dialog { --fb-page: #232320; --fb-ink: #f6f2e9; --fb-muted: #bbb6a9; --fb-accent: #e1a7a9; --fb-ok: #80c99e; --fb-danger: #ff9da6; color-scheme: dark; }
-}
 @media (max-width: 480px) {
   .feedback-card form { padding: 17px; }
   .feedback-card :is(input,textarea):not([type=file]) { font-size: 16px; }

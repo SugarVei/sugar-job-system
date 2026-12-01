@@ -1,5 +1,5 @@
 // ============================================================
-// 主题定义 —— 6 个预设（粉 / 米白 / 蜜桃 / 绿 / 蓝 / 灰）
+// 主题定义 —— 7 个预设（暖玫瑰 / 标准蓝 / 米白 / 蜜桃 / 绿 / 蓝 / 灰）
 // 预设之间只换强调色：accent 与 accentSoft 由 ThemeContext 写入
 // --sugar-accent / --sugar-accent-soft；页面底色、卡片、文字不随预设变化。
 // dot 是切换按钮外的主题代表色，vig 供头像选择器的遮罩着色。
@@ -24,7 +24,7 @@ export interface ThemeDef {
 export const THEMES: Record<PresetThemeKey, ThemeDef> = {
   neutral: { name: '标准蓝', vig: 'rgba(0,102,204,.06)', dot: '#0066cc', accent: '#0066cc', accentSoft: '#eaf2fc' },
   peach: { name: '蜜桃', vig: 'rgba(130,80,40,.06)', dot: '#e7bfa7', accent: '#a26346', accentSoft: '#f4e4d9' },
-  pink: { name: '粉色', vig: 'rgba(120,70,60,0.07)', dot: '#ddb4b0', accent: '#9a5b62', accentSoft: '#f5e4e1' },
+  pink: { name: '暖玫瑰', vig: 'rgba(141,76,88,0.07)', dot: '#bf8992', accent: '#8D4C58', accentSoft: '#F3E4E6' },
   blue: { name: '蓝色', vig: 'rgba(30,70,120,0.16)', dot: '#a9cdee', accent: '#345b9a', accentSoft: '#dce8fb' },
   green: { name: '绿色', vig: 'rgba(70,90,55,0.07)', dot: '#b6d8a8', accent: '#2f7a45', accentSoft: '#dcebd5' },
   gray: { name: '灰色', vig: 'rgba(60,60,72,0.16)', dot: '#c6c6cf', accent: '#5a5a68', accentSoft: '#e6e6ea' },
@@ -32,7 +32,7 @@ export const THEMES: Record<PresetThemeKey, ThemeDef> = {
   cream: { name: '米白', vig: 'rgba(120,90,55,0.06)', dot: '#ece0cd', accent: '#8a6a2f', accentSoft: '#f1e7d6' },
 };
 
-export const THEME_ORDER: PresetThemeKey[] = ['neutral', 'pink', 'cream', 'peach', 'green', 'blue', 'gray'];
+export const THEME_ORDER: PresetThemeKey[] = ['pink', 'neutral', 'cream', 'peach', 'green', 'blue', 'gray'];
 
 // ---- 固定品牌色（不随主题变化的中性骨架色） ----
 export const INK = '#1b1a17';

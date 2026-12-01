@@ -1,20 +1,20 @@
 /* Shared UI primitives. ThemeContext supplies the selected accent and custom palettes. */
 :root {
-  --sugar-background: #f5f5f7;
-  --sugar-surface: #fff;
+  --sugar-background: #F6F2EA;
+  --sugar-surface: #FFFDF8;
   --sugar-shell: var(--sugar-background);
-  --sugar-ink: #1d1d1f;
-  --sugar-muted: #64646b;
-  --sugar-line: #e2e2e7;
-  --sugar-accent: #0066cc;
-  --sugar-accent-soft: #eaf2fc;
+  --sugar-ink: #28251F;
+  --sugar-muted: #686258;
+  --sugar-line: #DBD2C5;
+  --sugar-accent: #8D4C58;
+  --sugar-accent-soft: #F3E4E6;
   --sugar-primary: var(--sugar-accent);
-  --sugar-on-accent: #fff;
-  --sugar-chart-0: #0066cc;
-  --sugar-chart-1: #5482aa;
-  --sugar-chart-2: #267445;
-  --sugar-chart-3: #465875;
-  --sugar-chart-4: #8a5a00;
+  --sugar-on-accent: #FFFDF8;
+  --sugar-chart-0: var(--sugar-accent);
+  --sugar-chart-1: var(--sugar-auxiliary);
+  --sugar-chart-2: var(--sugar-status-success);
+  --sugar-chart-3: var(--sugar-status-interview);
+  --sugar-chart-4: var(--sugar-status-offer);
   --sugar-card-0-bg: var(--sugar-surface);
   --sugar-card-0-fg: var(--sugar-ink);
   --sugar-card-0-border: var(--sugar-line);
@@ -32,34 +32,43 @@
   --sugar-card-4-border: var(--sugar-line);
   /* ---- 底色层级 ---- */
   --sugar-canvas: var(--sugar-background);
-  --sugar-surface-muted: #f7f7f9;
-  --sugar-surface-sunken: #eeeef1;
-  --sugar-line-control: #86868c;
+  --sugar-surface-muted: #EEE8DE;
+  --sugar-surface-sunken: var(--sugar-surface-muted);
+  --sugar-line-control: #82796C;
 
   /* ---- 文字 ---- */
-  --sugar-ink-secondary: #424248;
+  --sugar-ink-secondary: #534F47;
   --sugar-ink-tertiary: var(--sugar-muted);
-  --sugar-ink-disabled: #74747b;
-  --sugar-on-ink: #ffffff;
+  --sugar-ink-disabled: #797367;
+  --sugar-on-ink: #FFFDF8;
 
   /* ---- 品牌色 ---- */
   --sugar-yellow: #f4c84a;
   --sugar-coral: #f0613f;
 
   /* ---- 状态色（底 / 字成对使用） ---- */
-  --sugar-status-neutral-bg: #efeff2;
-  --sugar-status-neutral: #515158;
-  --sugar-status-applied-bg: #fff3d8;
-  --sugar-status-applied: #8a5a00;
-  --sugar-status-interview-bg: #eaf2fc;
-  --sugar-status-interview: #075da9;
-  --sugar-status-success-bg: #eaf5ed;
-  --sugar-status-success: #267445;
-  --sugar-status-danger-bg: #fceeea;
-  --sugar-status-danger: #b42318;
-  --sugar-status-follow-bg: #eeeeF6;
-  --sugar-status-follow: #55517a;
+  --sugar-status-neutral-bg: #ECECE9;
+  --sugar-status-neutral: #53565A;
+  --sugar-status-applied-bg: #E5EDF7;
+  --sugar-status-applied: #315C83;
+  --sugar-status-interview-bg: #EFE8F6;
+  --sugar-status-interview: #634A80;
+  --sugar-status-success-bg: #E4F0E8;
+  --sugar-status-success: #275C46;
+  --sugar-status-danger-bg: #F7E5E1;
+  --sugar-status-danger: #903D39;
+  --sugar-status-follow-bg: var(--sugar-status-warning-bg);
+  --sugar-status-follow: var(--sugar-status-warning);
 
+  --sugar-auxiliary: #315F73;
+  --sugar-auxiliary-soft: #E4F0F3;
+  --sugar-focus: #23596E;
+  --sugar-status-offer: #735716;
+  --sugar-status-offer-bg: #F5EDCF;
+  --sugar-status-warning: #86490D;
+  --sugar-status-warning-bg: #FBEAD1;
+  --sugar-status-info: var(--sugar-status-applied);
+  --sugar-status-info-bg: var(--sugar-status-applied-bg);
   --sugar-scrim: rgba(27, 26, 23, 0.32);
 
   /* ---- 间距（4px 基准） ---- */
@@ -82,14 +91,15 @@
   --sugar-radius-full: 9999px;
 
   /* ---- 阴影 ---- */
-  --sugar-shadow-card: 0 1px 2px rgba(29, 29, 31, 0.04), 0 4px 14px rgba(29, 29, 31, 0.05);
-  --sugar-shadow-raised: 0 2px 4px rgba(29, 29, 31, 0.06), 0 14px 32px rgba(29, 29, 31, 0.12);
-  --sugar-shadow-overlay: 0 24px 64px rgba(29, 29, 31, 0.16);
-  --sugar-shadow-shell: 0 30px 80px rgba(29, 29, 31, 0.12);
-  --sugar-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px var(--sugar-accent, #9a5b62);
+  --sugar-shadow-card: 0 1px 2px rgba(60, 50, 35, 0.04), 0 4px 14px rgba(60, 50, 35, 0.05);
+  --sugar-shadow-raised: 0 2px 4px rgba(60, 50, 35, 0.06), 0 14px 32px rgba(60, 50, 35, 0.12);
+  --sugar-shadow-overlay: 0 24px 64px rgba(60, 50, 35, 0.16);
+  --sugar-shadow-shell: 0 30px 80px rgba(60, 50, 35, 0.12);
+  --sugar-focus-ring: 0 0 0 2px var(--sugar-surface), 0 0 0 4px var(--sugar-focus);
 
-  /* Content panels are opaque. Only navigation may use a translucent surface. */
-  --sugar-glass-bg: var(--sugar-surface);
+  /* Recruitment cards retain an opaque reading surface beneath a translucent rim. */
+  --sugar-glass-bg: linear-gradient(145deg, rgb(255 255 255 / 45%), transparent 48%), var(--sugar-surface);
+  --sugar-glass-card-rim: inset 0 1px 0 rgb(255 255 255 / 92%);
   --sugar-glass-chrome-bg: color-mix(in srgb, var(--sugar-surface) 94%, transparent);
   --sugar-glass-rim: var(--sugar-line);
   --sugar-glass-edge: var(--sugar-line);
@@ -120,4 +130,47 @@
 html[data-sugar-theme='custom'] {
   --sugar-ink-tertiary: var(--sugar-muted);
   --sugar-canvas: var(--sugar-background);
+}
+
+/* Only these pre-existing surfaces follow the system dark preference. */
+@media (prefers-color-scheme: dark) {
+  .sugar-auth,
+  :root:not([data-sugar-theme='custom']) .feedback-dialog {
+    color-scheme: dark;
+    --sugar-background: #1F1D1A;
+    --sugar-surface: #292622;
+    --sugar-surface-muted: #332F29;
+    --sugar-ink: #F2EEE7;
+    --sugar-ink-secondary: #C9C1B8;
+    --sugar-muted: #B0A89D;
+    --sugar-line: #484139;
+    --sugar-line-control: #91877B;
+    --sugar-accent: #E8ABBA;
+    --sugar-accent-soft: #452D33;
+    --sugar-on-accent: #2C1A20;
+    --sugar-auxiliary: #A1D0E2;
+    --sugar-auxiliary-soft: #293A3F;
+    --sugar-focus: #A1D0E2;
+    --sugar-status-success: #A7DDBF;
+    --sugar-status-success-bg: #203A2B;
+    --sugar-status-neutral: #CCCECF;
+    --sugar-status-neutral-bg: #303236;
+    --sugar-status-applied: #B9D7F6;
+    --sugar-status-applied-bg: #233449;
+    --sugar-status-interview: #DBCAED;
+    --sugar-status-interview-bg: #392D43;
+    --sugar-status-offer: #EAD795;
+    --sugar-status-offer-bg: #3A321D;
+    --sugar-status-warning: #F5C68E;
+    --sugar-status-warning-bg: #402E1F;
+    --sugar-status-danger: #F4BAB2;
+    --sugar-status-danger-bg: #432B2B;
+    --sugar-canvas: var(--sugar-background);
+    --sugar-ink-tertiary: var(--sugar-muted);
+    --sugar-surface-sunken: var(--sugar-surface-muted);
+    --sugar-status-info: var(--sugar-status-applied);
+    --sugar-status-info-bg: var(--sugar-status-applied-bg);
+    --sugar-status-follow: var(--sugar-status-warning);
+    --sugar-status-follow-bg: var(--sugar-status-warning-bg);
+  }
 }

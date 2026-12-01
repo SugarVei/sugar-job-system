@@ -98,10 +98,9 @@
   .sugar-auth .auth-back {left:clamp(21px,6vw,36px);top:14px}
 }
 @media (prefers-color-scheme:dark) {
-  .sugar-auth {color-scheme:dark;--auth-ink:#f5f5f7;--auth-muted:#bdbdc5;--auth-surface:#28282c;--auth-panel:#202023;--auth-soft:#323237;--auth-line:#898992;--auth-accent:#86bdff;--sugar-on-accent:#151517;background:#171719}
+  .sugar-auth {background:var(--sugar-canvas)}
   .sugar-auth .auth-art {filter:brightness(.86)}
   .sugar-auth header img {filter:invert(1)}
-  .sugar-auth .auth-message {color:#ffb29d}
 }
 @media (prefers-reduced-motion:reduce) {
   .sugar-auth *, .sugar-auth *::before, .sugar-auth *::after {animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.001ms!important;transition-delay:0s!important}

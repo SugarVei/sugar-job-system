@@ -10,7 +10,6 @@
 :is(html[data-sugar-theme=custom],html[data-sugar-theme=neutral]) .rif-intro,:is(html[data-sugar-theme=custom],html[data-sugar-theme=neutral]) .rif-summary-rule{color:var(--sugar-muted)}
 :is(html[data-sugar-theme=custom],html[data-sugar-theme=neutral]) .overview-trend-card{background:var(--sugar-card-3-bg);border-color:var(--sugar-line)}
 :is(html[data-sugar-theme=custom],html[data-sugar-theme=neutral]) .interview-week{background:var(--sugar-surface)}
-:is(html[data-sugar-theme=custom],html[data-sugar-theme=neutral]) .interview-event-card{background:var(--sugar-card-bg);color:var(--sugar-card-fg);border-color:var(--sugar-card-border)}
 :is(html[data-sugar-theme=custom],html[data-sugar-theme=neutral]) .sugar-theme-switcher{background:var(--sugar-surface)}
 .sugar-profile-and-theme,
 .sugar-profile-links {

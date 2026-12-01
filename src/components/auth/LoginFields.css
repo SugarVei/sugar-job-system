@@ -3,7 +3,7 @@
   --field-surface: var(--sugar-surface, #fffdf8);
   --field-ink: var(--sugar-ink, #1b1a17);
   --field-secondary: var(--sugar-ink-secondary, #4a463e);
-  --field-line: var(--sugar-line, #d8cfc2);
+  --field-line: var(--sugar-line-control);
   --field-accent: var(--sugar-accent, #a13c5b);
   --field-halo: color-mix(in srgb, var(--field-accent) 16%, transparent);
   --field-ok: var(--sugar-status-success, #2f5d36);
@@ -154,16 +154,7 @@
 @keyframes u406-wave { 40% { transform: translateY(-4px); } }
 
 @media (prefers-color-scheme: dark) {
-  .u434, .u406 {
-    --field-surface: #302c30;
-    --field-ink: #faf3ee;
-    --field-secondary: #c5babb;
-    --field-line: #716468;
-    --field-accent: color-mix(in srgb, var(--sugar-accent, #ce7894) 58%, white);
-    --field-ok: #95d5ac;
-    --field-error: #ffaea5;
-    --field-on-status: #181918;
-  }
+  .u434, .u406 { --field-on-status: var(--sugar-canvas); }
 }
 @media (prefers-reduced-motion: reduce) {
   .u406 *, .u434 *, .u434 *::after {

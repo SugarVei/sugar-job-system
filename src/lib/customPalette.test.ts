@@ -27,7 +27,9 @@ test('normalizes extreme, grayscale and mixed palettes to readable coordinated s
   }
   for (const colors of palettes) {
     const { tokens } = buildPaletteTheme(colors);
-    assert.ok(contrastRatio(tokens['--sugar-accent'], '#FFFFFF') >= 4.5);
+    for (const surface of ['--sugar-background', '--sugar-surface', '--sugar-accent-soft', '--sugar-on-accent']) {
+      assert.ok(contrastRatio(tokens['--sugar-accent'], tokens[surface]) >= 4.5, `accent on ${surface} must remain readable`);
+    }
     assert.ok(contrastRatio(tokens['--sugar-muted'], tokens['--sugar-surface']) >= 4.5);
     for (let slot = 0; slot < 5; slot++) {
       const bg = tokens[`--sugar-card-${slot}-bg`], fg = tokens[`--sugar-card-${slot}-fg`];

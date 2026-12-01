@@ -60,16 +60,17 @@ export function buildPaletteTheme(colors: PaletteColors): PaletteTheme {
   const neutral = (L: number, C: number) => lchToHex([L, Math.min(C, dominantC), dominantH]);
   const background = neutral(.977, .009), surface = neutral(.991, .004);
   const ink = neutral(.27, .018), muted = neutral(.44, .023);
+  const soft = neutral(.938, .037);
   let accentL = .5;
   let accent = lchToHex([accentL, Math.min(.16, dominantC), dominantH]);
-  while (contrastRatio(accent, '#FFFFFF') < 4.6 && accentL > .3) {
+  while ([background, surface, soft, '#FFFFFF'].some(fill => contrastRatio(accent, fill) < 4.6) && accentL > .3) {
     accentL -= .01;
     accent = lchToHex([accentL, Math.min(.16, dominantC), dominantH]);
   }
-  const soft = neutral(.938, .037);
   const tokens: Record<string, string> = {
     '--sugar-background': background, '--sugar-surface': surface, '--sugar-shell': background,
-    '--sugar-ink': ink, '--sugar-muted': muted, '--sugar-line': neutral(.871, .018),
+    '--sugar-ink': ink, '--sugar-ink-secondary': neutral(.37, .02), '--sugar-muted': muted,
+    '--sugar-surface-muted': neutral(.936, .015), '--sugar-line': neutral(.871, .018), '--sugar-line-control': neutral(.53, .018),
     '--sugar-primary': accent, '--sugar-accent': accent, '--sugar-accent-soft': soft, '--sugar-on-accent': '#FFFFFF',
   };
   lch.forEach(([, C, H], slot) => {

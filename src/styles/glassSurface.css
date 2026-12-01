@@ -7,7 +7,7 @@
 @supports (backdrop-filter: blur(8px)) {
   .app-mobile-bottom-nav { backdrop-filter: blur(8px); }
 }
-@media (prefers-reduced-transparency: reduce) {
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
   .app-sidebar, .app-mobile-bottom-nav { background: var(--sugar-surface); backdrop-filter: none; }
 }
 .app-header-search, .app-mobile-icon-btn, .sugar-command-trigger {
@@ -15,7 +15,7 @@
   border: 1px solid var(--sugar-line-control);
   color: var(--sugar-muted);
 }
-.app-header-search:focus-within { outline: 2px solid var(--sugar-accent); outline-offset: 2px; }
+.app-header-search:focus-within { outline: 2px solid var(--sugar-focus); outline-offset: 2px; }
 .sugar-motion-tabs { background: var(--sugar-surface-sunken); border-color: var(--sugar-line); }
 .sugar-motion-tabs button[aria-pressed=true] { color: var(--sugar-ink); }
 .app-sidebar-nav-button.active { background: var(--sugar-accent-soft); color: var(--sugar-accent); }
@@ -42,7 +42,7 @@
 .appearance-menu label, .appearance-menu .appearance-link, .appearance-menu a { min-height: 40px; display: flex; align-items: center; gap: 8px; font-size: 14px; }
 .appearance-menu label { margin-top: 10px; }
 .appearance-menu .appearance-link, .appearance-menu a { color: var(--sugar-accent); text-decoration: underline; }
-.app-fullscreen-root :focus-visible { outline: 2px solid var(--sugar-accent); outline-offset: 2px; }
+.app-fullscreen-root :focus-visible { outline: 2px solid var(--sugar-focus); outline-offset: 2px; }
 @media (max-width: 1023px) {
   .sugar-mobile-header { background: var(--sugar-surface); }
   .sugar-profile-link { width: 34px; height: 34px; }
