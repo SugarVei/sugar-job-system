@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Filter, Info, MoreHorizontal, PanelRightOpen, Search, X } from 'lucide-react';
 import { CompanyDiscoveryPanel, type CompanyDiscoveryMode } from '../components/CompanyDiscovery';
 import './HotCompanies.css';
+import CompanyDirectoryIndex from '../components/CompanyDirectoryIndex';
+import { RecruitmentBrowser, RecruitmentNav, useRecruitmentRoute } from '../components/RecruitmentBrowser';
 import { type HotCompany } from '../data/hotCompanies';
 import StandardCatalogImporter from '../components/StandardCatalogImporter';
 import {
@@ -70,7 +72,7 @@ function formatCalendarDate(date: string) {
 }
 
 function formatUpdateDateLabel(date: string) {
-  return `${formatCalendarDate(date)}开招`;
+  return `${formatCalendarDate(date)}更新`;
 }
 
 function updateDateForCompany(company: HotCompany) {
@@ -78,6 +80,14 @@ function updateDateForCompany(company: HotCompany) {
 }
 
 export default function HotCompanies() {
+  const route = useRecruitmentRoute();
+  return <section className="hc-module-shell">
+    <RecruitmentNav section={route.section} />
+    {route.section === 'directory' ? <CompanyDirectoryIndex><CompanyDirectory /></CompanyDirectoryIndex> : <RecruitmentBrowser key={route.section} section={route.section} recordId={route.recordId} initialCompany={route.company} />}
+  </section>;
+}
+
+function CompanyDirectory() {
   const { resource: syncResource, error: syncError } = useFeishuResource('company-catalog');
   const { setScreen, setQuery, setHeaderChrome } = useAppShell();
   const { user } = useAuth();
@@ -104,7 +114,7 @@ export default function HotCompanies() {
   const toast = useToast();
   const [activeCompanyType, setActiveCompanyType] = useState(ALL);
   const [activeIndustry, setActiveIndustry] = useState(ALL);
-  const [activeUpdateDate, setActiveUpdateDate] = useState<string | null>(null);
+  const [activeUpdateDate, setActiveUpdateDate] = useState<string | null>(ALL);
   const [activeRecruitmentStatus, setActiveRecruitmentStatus] = useState<RecruitmentStatusKey | typeof ALL_RECRUITMENT_STATUSES>(ALL_RECRUITMENT_STATUSES);
   const [pageSearch, setPageSearch] = useState('');
   const [pageIndex, setPageIndex] = useState(0);
@@ -118,7 +128,8 @@ export default function HotCompanies() {
   const [deletingName, setDeletingName] = useState('');
   const [discoveryMode, setDiscoveryMode] = useState<CompanyDiscoveryMode>('resume');
   const [discoveryOpen, setDiscoveryOpen] = useState(() => window.matchMedia('(min-width: 1100px)').matches);
-  const [filtersOpen, setFiltersOpen] = useState(true);
+  const [overviewOpen,setOverviewOpen] = useState(() => window.matchMedia('(min-width: 640px)').matches);
+  const [filtersOpen, setFiltersOpen] = useState(() => window.matchMedia('(min-width: 640px)').matches);
   const [visitedTools, setVisitedTools] = useState<CompanyDiscoveryMode[]>(['resume']);
   const canManage = canManageStandardCatalog(user?.email);
   const openDiscovery = useCallback((mode: CompanyDiscoveryMode) => {
@@ -129,7 +140,7 @@ export default function HotCompanies() {
   const closeDiscovery = useCallback(() => setDiscoveryOpen(false), []);
 
   useEffect(() => {
-    setHeaderChrome({ searchPlaceholder: null, showAdd: true, contentScroll: false, inlineContent: <span className="hc-header-subtitle">2027 届校招</span>, actions: !discoveryOpen ? <button type="button" className="hc-panel-reopen" onClick={() => setDiscoveryOpen(true)}><PanelRightOpen size={16} />发现公司</button> : undefined });
+    setHeaderChrome({ searchPlaceholder: null, showAdd: true, contentScroll: false, actions: !discoveryOpen ? <button type="button" className="hc-panel-reopen" onClick={() => setDiscoveryOpen(true)}><PanelRightOpen size={16} />发现公司</button> : undefined });
     return () => setHeaderChrome(null);
   }, [discoveryOpen, setHeaderChrome]);
 
@@ -268,7 +279,7 @@ export default function HotCompanies() {
       .map((value) => Date.parse(value))
       .filter(Number.isFinite);
     if (dates.length === 0) return '等待首次核查';
-    return `最新核查 ${new Date(Math.max(...dates)).toLocaleDateString('zh-CN')}`;
+    return `最新核查 ${new Date(Math.max(...dates)).toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai'})}`;
   }, [recruitmentOverviewCompanies, recruitmentStatusByCompany]);
 
   const standardCompanyCount = standardCompanies.length;
@@ -411,13 +422,15 @@ export default function HotCompanies() {
   return (
     <div className="hot-companies-page">
       <div className="hc-page-scroll scrolly">
-      <section className="hc-status-overview" aria-label="2027 届校招核查总览">
+      <div className="hc-archive-heading"><div><h2>原公司库</h2><p>历史校招核查与自己添加的公司。状态为核查时记录。</p></div><a href="#/hot-companies/campus">查看招聘公告 <ChevronRight size={15}/></a></div>
+      <button className="hc-overview-toggle" type="button" aria-expanded={overviewOpen} onClick={()=>setOverviewOpen(!overviewOpen)}>历史核查统计 · {recruitmentOverviewCompanyCount.toLocaleString()} 家<ChevronDown size={15}/></button>
+      <section hidden={!overviewOpen} className="hc-status-overview" aria-label="历史校招核查总览">
         {recruitmentStatusFilters.map(status => <button key={status.key} type="button" aria-pressed={activeRecruitmentStatus === status.key} className="hc-status-filter"
           style={{ '--status-color': ({ started: '#67a67c', warmup: '#f0bc3e', not_started: '#a4a6a8', internship_only: '#7e9ec5', unknown: '#cf9aa8' })[status.key] } as CSSProperties}
           onClick={() => { const active = activeRecruitmentStatus === status.key; setActiveRecruitmentStatus(active ? ALL_RECRUITMENT_STATUSES : status.key); setPageIndex(0); if (!active) { setActiveCompanyType(ALL); setActiveIndustry(ALL); } }}>
           <span className="hc-status-filter-label"><span className="hc-status-dot" />{status.label}</span><strong>{status.count.toLocaleString()}</strong>
         </button>)}
-        <button type="button" className="hc-total-filter" aria-pressed={activeRecruitmentStatus === ALL_RECRUITMENT_STATUSES} title={`标准公司 ${standardCompanyCount} 家 · 我添加 ${accountOnlyCompanyCount} 家 · ${latestCheckLabel}`} onClick={() => { setActiveRecruitmentStatus(ALL_RECRUITMENT_STATUSES); setPageIndex(0); }}><Info size={20} /><span>每日自动核查<br />共 {recruitmentOverviewCompanyCount.toLocaleString()} 家公司</span></button>
+        <button type="button" className="hc-total-filter" aria-pressed={activeRecruitmentStatus === ALL_RECRUITMENT_STATUSES} title={`标准公司 ${standardCompanyCount} 家 · 我添加 ${accountOnlyCompanyCount} 家 · ${latestCheckLabel}`} onClick={() => { setActiveRecruitmentStatus(ALL_RECRUITMENT_STATUSES); setPageIndex(0); }}><Info size={20} /><span>此公司库<br />共 {recruitmentOverviewCompanyCount.toLocaleString()} 家公司</span></button>
       </section>
       <FeishuSyncStatus resource={syncResource} error={syncError} />
       <div className={`hc-workspace${discoveryOpen ? '' : ' hc-workspace-collapsed'}`}>
@@ -430,12 +443,12 @@ export default function HotCompanies() {
           <div id="hc-company-filter-controls" className="hc-filter-controls" hidden={!filtersOpen}>
             <CompanyFilter label="企业性质" options={companyTypeOptions} value={activeCompanyType} onChange={value => { setActiveCompanyType(value); setPageIndex(0); }} />
             <CompanyFilter label="行业分类" options={industryOptions} value={activeIndustry} onChange={value => { setActiveIndustry(value); setPageIndex(0); }} />
-            <CompanyFilter label="添加时间" options={updateDateOptions} formatOption={formatUpdateDateLabel} value={selectedUpdateDate} onChange={value => { setActiveUpdateDate(value); setPageIndex(0); }} />
+            <CompanyFilter label="来源更新" options={updateDateOptions} formatOption={formatUpdateDateLabel} value={selectedUpdateDate} onChange={value => { setActiveUpdateDate(value); setPageIndex(0); }} />
           </div>
         </section>
 
         <section ref={resultsStartRef} className="hc-results" aria-label="公司列表">
-          <div className="hc-results-top"><div className="hc-results-count"><h2>{hasFilters ? '筛选结果' : '全部公司'} <strong>{matchingCompanyCount.toLocaleString()}</strong></h2>{hasFilters && <button type="button" className="hc-text-button" onClick={clearFilters}>重置筛选</button>}</div></div>
+          <div className="hc-results-top"><div className="hc-results-count"><h2>{hasFilters ? '筛选结果' : '库内公司'} <strong>{matchingCompanyCount.toLocaleString()}</strong></h2>{hasFilters && <button type="button" className="hc-text-button" onClick={clearFilters}>重置筛选</button>}</div></div>
           {matchingCompanyCount > 0 ? <>
             <div className="hc-company-results">
               {companyEntries.map(({ company, groupName }) => <CompanyEntry key={`${groupName}-${company.name}`} company={company}
@@ -598,24 +611,24 @@ function CompanyEntry({ company, applied, recruitmentStatus, statusesLoading, re
   const industries = (company.industryTags?.length ? company.industryTags : [company.industry]).filter(Boolean).join(' · ');
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const updateDate = updateDateForCompany(company);
-  const activityLabel = updateDate ? `${updateDate} 更新` : recruitmentCheckLabel(recruitmentStatus, company);
+  const activityLabel = [updateDate ? `来源更新 ${updateDate}` : '', recruitmentCheckLabel(recruitmentStatus, company)].filter(Boolean).join(' · ');
   const statusLabel = recruitment.label.replace(/^27校招/u, '').replace('已开始', '已开招').replace('未开始', '未开招').replace('即将开招/预热', '即将开招');
-  const nameRef = useFittedCompanyName(company.name, statusLabel);
+
   const statusColors = statusLabel === '已开招'
-    ? { '--status-color': '#1E7F3C', '--status-dot': '#22A35C' }
+    ? { '--status-color': 'var(--sugar-status-success)', '--status-dot': 'var(--sugar-status-success)' }
     : statusLabel === '未开招'
-      ? { '--status-color': '#B7791F', '--status-dot': '#E8A33D' }
+      ? { '--status-color': 'var(--sugar-status-applied)', '--status-dot': 'var(--sugar-status-applied)' }
       : { '--status-color': recruitment.style.color, '--status-dot': recruitment.style.color };
   return <article className={`hc-company-entry${applied ? ' hc-company-applied' : ''}`} data-company-name={company.name} aria-label={company.name}>
     <div className="hc-company-top">
-      <h2 ref={nameRef} title={company.name}>{company.name}</h2>
-      <span className="hc-recruitment-label" style={statusColors as CSSProperties} title={recruitment.title}><span className="hc-status-dot" /><span>{statusLabel}</span></span>
+      <h2 title={company.name}>{company.name}</h2>
+      <span className="hc-recruitment-label" style={statusColors as CSSProperties} title={recruitment.title}><span className="hc-status-dot" /><span>{['已开招','未开招','即将开招'].includes(statusLabel) ? '核查时'+statusLabel : statusLabel}</span></span>
     </div>
     <div className="hc-company-industry">{[company.companyType, industries].filter(Boolean).join(' · ') || '公司信息待补充'}</div>
     <div className="hc-company-cities">{company.city || '招聘城市待补充'}</div>
     <div className="hc-check-label">{activityLabel}</div>
     <div className="hc-company-footer">
-      {isHttpUrl(entryUrl) ? <a className="hc-company-website" href={entryUrl} target="_blank" rel="noopener noreferrer" aria-label={`${company.name}招聘官网`}>招聘官网<ArrowUpRight size={14} /></a> : <span className="hc-link-unavailable">暂无官网</span>}
+      {isHttpUrl(entryUrl) ? <a className="hc-company-website" href={entryUrl} target="_blank" rel="noopener noreferrer" aria-label={`${company.name}招聘入口`}>招聘入口<ArrowUpRight size={14} /></a> : <span className="hc-link-unavailable">暂无招聘入口</span>}
       <details ref={detailsRef} className="hc-row-actions" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) event.currentTarget.open = false; }} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus(); } }}>
         <summary aria-label={`${company.name}更多操作`}><MoreHorizontal size={19} /></summary><div className="hc-row-menu">
           <p>{recruitment.title}</p>{suggestedEntry && !suggestedEntryUrl && <p>建议入口：{suggestedEntry}</p>}{company.deadlineText && <p>截止：{company.deadlineText}</p>}
@@ -626,43 +639,6 @@ function CompanyEntry({ company, applied, recruitmentStatus, statusesLoading, re
       </details>
     </div>
   </article>;
-}
-
-/** Refit on card/panel/viewport changes and after fonts load, including a larger width. */
-function useFittedCompanyName(name: string, status: string) {
-  const ref = useRef<HTMLHeadingElement>(null);
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    let disposed = false;
-    let frame = 0;
-    const fit = () => {
-      if (disposed || !element.clientWidth) return;
-      element.style.fontSize = '22px';
-      if (element.scrollWidth <= element.clientWidth) return;
-      // Binary search half-pixel steps; 15px still falls back to CSS ellipsis.
-      let low = 0;
-      let high = 13;
-      let best = 15;
-      while (low <= high) {
-        const middle = Math.floor((low + high) / 2);
-        const size = 15 + middle * .5;
-        element.style.fontSize = `${size}px`;
-        if (element.scrollWidth <= element.clientWidth) {
-          best = size;
-          low = middle + 1;
-        } else high = middle - 1;
-      }
-      element.style.fontSize = `${best}px`;
-    };
-    fit();
-    const scheduleFit = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fit); };
-    const observer = new ResizeObserver(scheduleFit);
-    observer.observe(element);
-    void document.fonts.ready.then(() => { if (!disposed) scheduleFit(); });
-    return () => { disposed = true; observer.disconnect(); cancelAnimationFrame(frame); };
-  }, [name, status]);
-  return ref;
 }
 
 const primaryLink: CSSProperties = {
@@ -752,7 +728,7 @@ function recruitmentStatusPresentation(
     return {
       label: '27校招未开始',
       title: status.last_checked_at
-        ? `官网暂未发现明确的 2027 校招信息。最近检查：${new Date(status.last_checked_at).toLocaleString('zh-CN')}`
+        ? `官网暂未发现明确的 2027 校招信息。最近检查：${new Date(status.last_checked_at).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}`
         : '官网暂未发现明确的 2027 校招信息。',
       style: { borderColor: '#d7b56f', background: '#fff4d9', color: '#89631c' },
     };
@@ -788,5 +764,5 @@ function recruitmentCheckLabel(status: CampusRecruitmentStatus | undefined, comp
   if (!value) return '等待首检';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '等待首检';
-  return `核查 ${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  return '核查 ' + new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(date);
 }

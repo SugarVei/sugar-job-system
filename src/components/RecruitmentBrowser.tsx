@@ -1,0 +1,194 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpRight, BookOpen, Building2, ChevronLeft, ChevronRight, CircleAlert, Clock3, Filter, GraduationCap, Landmark, MapPin, RefreshCw, Search, X } from 'lucide-react';
+import { useAppShell } from '../contexts/AppShellContext';
+import { useRecruitmentFeed } from '../hooks/useRecruitmentFeed';
+import { archivedRecruitment } from '../lib/recruitmentArchive';
+import {
+  beijingDateTime, deadlineDisplay, facetValues, filters, inSection, queryRecords, safeSourceLink, sourceDateText,
+  type Facet, type RecruitmentRecord, type RecruitmentSection, type Selection,
+} from '../lib/recruitmentBrowser';
+import './RecruitmentBrowser.css';
+
+const sections = [
+  { key:'directory', label:'公司目录', icon:Building2 },
+  { key:'campus', label:'校招公告', icon:BookOpen },
+  { key:'internships', label:'实习生', icon:GraduationCap },
+  { key:'public-sector', label:'央国企与事业单位', icon:Landmark },
+] as const;
+const routeFor = (section: RecruitmentSection) => '#/hot-companies' + (section === 'directory' ? '' : '/'+section);
+function readRoute() {
+  const [screen, tab, detail, id] = window.location.hash.slice(2).split('/');
+  const section = screen === 'hot-companies' ? sections.find(s => s.key === tab)?.key ?? 'directory' : 'directory';
+  try { return {section,company:detail === 'company' && id ? decodeURIComponent(id) : '',recordId: detail === 'record' && id ? decodeURIComponent(id) : null}; }
+  catch { return {section, company:'', recordId:null}; }
+}
+// eslint-disable-next-line react-refresh/only-export-components
+export function useRecruitmentRoute() {
+  const [route,setRoute] = useState(readRoute);
+  useEffect(() => {
+    const read = () => setRoute(readRoute());
+    window.addEventListener('hashchange',read);
+    return () => window.removeEventListener('hashchange',read);
+  },[]);
+  return route;
+}
+
+export function RecruitmentNav({ section }: {section: RecruitmentSection}) {
+  return <nav className="jobs-nav" aria-label="热门公司栏目">{sections.map(({key,label,icon:Icon}) =>
+    <a href={routeFor(key)} key={key} aria-current={section === key ? 'page' : undefined}><Icon size={16} aria-hidden="true"/>{label}</a>)}</nav>;
+}
+
+type Section = Exclude<RecruitmentSection,'directory'>;
+type BrowserProps = {section:Section; initialCompany:string; recordId:string|null};
+export function RecruitmentBrowser(props: BrowserProps) {
+  const feed = useRecruitmentFeed(props.section);
+  const { setHeaderChrome } = useAppShell();
+  useEffect(() => {
+    setHeaderChrome({searchPlaceholder:null,showAdd:false,contentScroll:false});
+    return () => setHeaderChrome(null);
+  },[setHeaderChrome]);
+  return <SourceList key={props.section} {...props} feed={feed} />;
+}
+
+const PAGE = 24;
+const sortLabels = {latest:'最新更新',deadline:'截止日期从早到晚',name:'单位名称'} as const;
+function SourceList({section,initialCompany,recordId,feed}: BrowserProps & {feed:ReturnType<typeof useRecruitmentFeed>}) {
+  const [view,setView] = useState<'jobs'|'units'>('jobs');
+  const [query,setQuery] = useState('');
+  const [grouped,setGrouped] = useState(false);
+  const [company,setCompany] = useState(initialCompany);
+  const [selection,setSelection] = useState<Selection>({});
+  const [sort,setSort] = useState<string>('latest');
+  const [page,setPage] = useState(0);
+  const [filtersOpen,setFiltersOpen] = useState(() => window.matchMedia('(min-width: 768px)').matches);
+  const [now,setNow] = useState(Date.now);
+  const scroll = useRef<HTMLDivElement>(null), openedHere = useRef(false);
+  const units = section === 'public-sector' && view === 'units';
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  },[]);
+  const relevant = (kind: string) => section === 'campus' ? kind === 'campus' : units ? kind === 'directory' : true;
+  const hasData = feed.snapshot.statuses.some(status => Number(status.revision)>0 && relevant(status.kind));
+  const loading = feed.loading && !hasData;
+  const rows = hasData ? feed.snapshot.rows : archivedRecruitment;
+  const records = useMemo(() => rows.filter(row => inSection(row,section,units)),[rows,section,units]);
+  const archived = records.length ? records.every(row => row.id.startsWith('archive:')) : !hasData;
+  const directoryCount = useMemo(() => section === 'public-sector' ? rows.filter(r=>inSection(r,section,true)).length : 0,[section,rows]);
+  const options = useMemo(() => {
+    return (Object.keys(filters) as Facet[]).map(key => {
+      const items = new Set(records.flatMap(record => facetValues(record,key)));
+      return {key,values:[...items].sort((a,b) => a.localeCompare(b,'zh-CN'))};
+    }).filter(facet => facet.values.length);
+  },[records]);
+  const matches = useMemo(() => queryRecords(company ? records.filter(r => r.fields.company === company) : records,query,selection,units && sort === 'deadline' ? 'name' : sort),[records,query,selection,sort,units,company]);
+  const groups = useMemo(() => {
+    const byCompany = new Map<string,number>();
+    for (const record of matches) if (record.fields.company) byCompany.set(record.fields.company,(byCompany.get(record.fields.company) || 0)+1);
+    return [...byCompany];
+  },[matches]);
+  const showingCompanies = !units && grouped;
+  const total = showingCompanies ? groups.length : matches.length;
+  const pages = Math.ceil(total/PAGE), index = Math.max(0,Math.min(page,pages-1));
+  const pageRows = matches.slice(index*PAGE,(index+1)*PAGE);
+  const selected = Object.entries(selection).filter(([,value]) => value);
+  const hasFilters = Boolean(query || selected.length || company);
+  const removeCompany = () => { setCompany(''); if(window.location.hash.includes('/company/')) window.history.replaceState(window.history.state,'',routeFor(section)); };
+  const reset = () => { setQuery(''); setSelection({}); removeCompany(); setPage(0); };
+  const switchView = (next:'jobs'|'units') => { setView(next); reset(); };
+  const active = recordId ? rows.find(row => row.id === recordId) : undefined;
+  const close = useCallback(() => {
+    if (openedHere.current) { openedHere.current=false; window.history.back(); }
+    else window.location.replace(routeFor(section));
+  },[section]);
+  const health = feed.health.filter(s => relevant(s.kind));
+  const failures = health.some(s => s.status === 'error');
+  const times = health.filter(s=>s.last_success_at).map(s=>Date.parse(s.last_success_at!)).filter(Number.isFinite);
+  const last = times.length ? beijingDateTime.format(new Date(Math.max(...times))) : '';
+  const title = sections.find(item=>item.key===section)!.label;
+  const changePage = (next:number) => { setPage(next); scroll.current?.scrollTo({top:0}); };
+  return <div className="jobs-scroll scrolly" ref={scroll}>
+    <header className="jobs-heading"><div><h2>{title}</h2>
+      <p>{section === 'campus' ? '按原公告浏览校园招聘岗位与批次。' : section === 'internships' ? '按公司、岗位和城市查找实习机会。' : '查看有来源的招聘公告，或查找单位与招聘平台。'}</p>
+    </div></header>
+    {section === 'public-sector' && <div className="jobs-subnav" aria-label="资料类型">
+      <button type="button" aria-pressed={!units} onClick={()=>switchView('jobs')}>招聘信息</button>
+      <button type="button" aria-pressed={units} onClick={()=>switchView('units')}>单位名录{!loading && <span>{directoryCount.toLocaleString()}</span>}</button>
+    </div>}
+    <section className="jobs-toolbar" aria-label="检索与筛选">
+      <div className="jobs-searchline">
+        <label className="jobs-search"><Search size={18} aria-hidden="true"/><input type="search" aria-label={units?'搜索单位或地区':'搜索公司或岗位'} placeholder={units?'搜索单位或地区':'搜索公司或岗位'} value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}} /></label>
+        <button type="button" className="jobs-filter-toggle" aria-expanded={filtersOpen} aria-controls="jobs-facets" onClick={()=>setFiltersOpen(!filtersOpen)}><Filter size={16}/>筛选{selected.length>0 && ' ('+selected.length+')'}</button>
+      </div>
+      {filtersOpen && options.length>0 && <div className="jobs-facets" id="jobs-facets">{options.map(({key,values})=><label key={key}><span className="sr-only">{filters[key]}</span>
+        <select aria-label={filters[key]} value={selection[key] || ''} onChange={e=>{setSelection({...selection,[key]:e.target.value});setPage(0);}}>
+          <option value="">{filters[key]} · 全部</option>{values.map(v=><option key={v}>{v}</option>)}
+        </select></label>)}</div>}
+      {hasFilters && <div className="jobs-chips">{company && <button type="button" onClick={()=>{removeCompany();setPage(0);}}>{company}<X size={13}/></button>}{selected.map(([k,v])=><button key={k} type="button" aria-label={'移除'+filters[k as Facet]+'筛选 '+v} onClick={()=>{setSelection({...selection,[k]:''});setPage(0);}}>{v}<X size={13}/></button>)}<button type="button" onClick={reset}>清空条件</button></div>}
+    </section>
+    <div className="jobs-health" role="status">
+      {feed.error || failures ? <CircleAlert size={15}/> : <Clock3 size={15}/>}
+      <span>{loading ? '正在读取站内数据…' : archived ? (hasData && records.some(r=>r.id.startsWith('archive:20261104:')) ? '历史资料 · 飞书导出于 2026-11-04' : '历史资料 · 站内 2026 年 8 月存档') : last ? '最近同步 '+last+'（北京时间）' : '尚无同步记录'}
+      {(feed.error || failures) && !loading && ' · 更新暂不可用'}{archived && !loading && ' · 当前状态以原公告为准'}</span>
+      {feed.pending ? <button type="button" onClick={()=>void feed.refresh()}>有新内容，更新结果</button> : feed.error && <button type="button" onClick={()=>void feed.refresh()}><RefreshCw size={13}/>重试</button>}
+    </div>
+    <div className="jobs-results-head"><div className="jobs-counts"><h3>{units ? '单位与平台' : showingCompanies ? '公司' : '招聘记录'} <span>{loading?'…':total.toLocaleString()}</span></h3>{!units && !loading && <button type="button" aria-pressed={showingCompanies} onClick={()=>{setGrouped(!grouped);setPage(0);}}>{showingCompanies ? '查看招聘记录' : '按公司浏览 · '+groups.length.toLocaleString()+' 家'}</button>}</div>
+      <label className="jobs-sort"><span className="sr-only">结果排序</span><select aria-label="结果排序" value={sort} onChange={e=>{setSort(e.target.value);setPage(0);}}>
+        {Object.entries(sortLabels).filter(([key])=>!units||key!=='deadline').map(([key,label])=><option key={key} value={key}>{label}</option>)}
+      </select></label></div>
+    {loading ? <div className="jobs-empty" aria-busy="true">正在载入招聘资料…</div> : !total ? <div className="jobs-empty"><Search size={24} aria-hidden="true"/><h3>{hasFilters?'没有找到匹配的结果':'暂无可核实的资料'}</h3>{hasFilters && <button type="button" onClick={reset}>清空搜索和筛选</button>}</div> :
+      showingCompanies ? <div className="jobs-results">{groups.slice(index*PAGE,(index+1)*PAGE).map(([name,count])=><button className="jobs-company-group" type="button" key={name} onClick={()=>{setCompany(name);setGrouped(false);setPage(0);}}><strong>{name}</strong><span>{count} 条招聘记录 <ChevronRight size={14}/></span></button>)}</div> :
+      <div className="jobs-results">{pageRows.map(row=><ResultRow key={row.id} row={row} section={section} now={now} onOpen={()=>{openedHere.current=true;}}/>)}</div>}
+    {!loading && pages>1 && <nav className="jobs-pages" aria-label="招聘记录分页">
+      <button type="button" aria-label="上一页" disabled={index===0} onClick={()=>changePage(index-1)}><ChevronLeft size={17}/>上一页</button>
+      <label><select aria-label="选择结果页" value={index} onChange={e=>changePage(Number(e.target.value))}>{Array.from({length:pages},(_,i)=><option key={i} value={i}>第 {i+1} / {pages} 页</option>)}</select></label>
+      <button type="button" aria-label="下一页" disabled={index===pages-1} onClick={()=>changePage(index+1)}>下一页<ChevronRight size={17}/></button>
+    </nav>}
+    {recordId && !loading && <RecordDialog row={active} now={now} onClose={close}/>}
+  </div>;
+}
+
+function ExternalLink({value,children}: {value?:string;children:string}) {
+  const href=safeSourceLink(value);
+  return href ? <a className="jobs-external" href={href} target="_blank" rel="noopener noreferrer">{children}<ArrowUpRight size={14} aria-hidden="true"/></a> : null;
+}
+function ResultRow({row,section,now,onOpen}: {row:RecruitmentRecord;section:Section;now:number;onOpen:()=>void}) {
+  const f=row.fields, unit=row.kind==='directory' && f.recordType!=='announcement';
+  const status=deadlineDisplay(row,now);
+  const updatedLabel=row.id.startsWith('archive:20261104:internship:')?'来源录入':'来源更新';
+  const heading=f.company || f.title;
+  const role=f.roles || (f.title !== heading ? f.title : '');
+  return <article className="jobs-row" data-record-id={row.id}>
+    <div className="jobs-main"><a className="jobs-detail-link" href={routeFor(section)+'/record/'+encodeURIComponent(row.id)} onClick={onOpen}><h4>{heading}</h4>{role && <p>{role}</p>}</a>
+      <div className="jobs-meta">{f.city && <span><MapPin size={13}/>{f.city}</span>}{[f.education,f.cohort,f.batch,f.nature].filter(Boolean).map((text,i)=><span key={i}>{text}</span>)}</div>
+    </div>
+    <div className="jobs-row-end"><span className={'jobs-deadline '+status.tone}>{status.text}</span>
+      {(f.updatedDate||f.checkedDate) && <small>{f.updatedDate?updatedLabel:'资料核查'} {sourceDateText(f.updatedDate||f.checkedDate)}</small>}
+      <div>{unit ? <ExternalLink value={f.officialUrl}>单位网站</ExternalLink> : <ExternalLink value={f.applyUrl}>投递入口</ExternalLink>}<a href={routeFor(section)+'/record/'+encodeURIComponent(row.id)} onClick={onOpen} aria-label={'查看'+heading+'详情'}>详情<ChevronRight size={14}/></a></div>
+    </div>
+  </article>;
+}
+
+function RecordDialog({row,now,onClose}: {row?:RecruitmentRecord;now:number;onClose:()=>void}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(()=>{const el=dialog.current; el?.showModal(); return ()=>el?.close();},[]);
+  const f=row?.fields || {};
+  const unit=row?.kind==='directory' && f.recordType!=='announcement';
+  const details = [
+    ['企业性质',f.nature],['行业',f.industry],['工作地点',f.city],['学历',f.education],['届次',f.cohort],['批次',f.batch],
+    ['截止信息',!unit && row ? deadlineDisplay(row,now).text : ''],['薪资',f.salary],['到岗时间',f.startDate],['每周天数',f.daysPerWeek],['转正机会',f.conversion],
+    [row?.id.startsWith('archive:20261104:internship:')?'来源录入':'来源更新',sourceDateText(f.updatedDate)],['资料核查',sourceDateText(f.checkedDate)],['资料来源',f.sourceLabel],
+  ].filter(([,value])=>value);
+  return <dialog className="jobs-dialog" ref={dialog} aria-labelledby="jobs-detail-title" onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===e.currentTarget) onClose();}}>
+    <div className="jobs-dialog-inner"><header><h2 id="jobs-detail-title">{f.company || f.title || '未找到这条记录'}</h2><button type="button" aria-label="关闭详情并返回列表" onClick={onClose} autoFocus><X size={19}/></button></header>
+    {row ? <><div className="jobs-dialog-body">
+      {f.title && f.title!==f.company && <h3>{f.title}</h3>}{f.roles && <section><h3>招聘岗位</h3><p>{f.roles}</p></section>}
+      {unit && <p className="jobs-detail-note">此条为单位或招聘平台资料，暂无对应的可核实在招公告。</p>}
+      {f.sourceNote && <p>{f.sourceNote}</p>}
+      <dl>{details.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      {f.linkState && <p className="jobs-detail-note">{f.linkState}</p>}
+      {!unit && !safeSourceLink(f.applyUrl) && <p className="jobs-detail-note">投递方式请查阅原公告。</p>}
+      {unit && !safeSourceLink(f.officialUrl) && <p className="jobs-detail-note">资料未提供可打开的单位网站。</p>}
+    </div><footer><ExternalLink value={f.applyUrl}>投递入口</ExternalLink><ExternalLink value={f.officialUrl}>{unit?'单位网站':'公告或招聘入口'}</ExternalLink><ExternalLink value={f.sourceUrl}>资料来源</ExternalLink></footer></> : <p>这条资料可能已归档，或当前无权读取。</p>}
+    </div></dialog>;
+}
