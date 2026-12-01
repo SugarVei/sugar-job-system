@@ -1,24 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { useAppShell } from '../contexts/AppShellContext';
-import CompanyMonogram from './CompanyMonogram';
 import { beijingDateTime } from '../lib/recruitmentBrowser';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 interface Group { company:string; announcement_count:number; campus_count:number; internship_count:number }
 const PER_PAGE=24;
-export default function CompanyDirectoryIndex({children}: {children:ReactNode}) {
-  const [legacy,setLegacy]=useState(false);
-  return <div className="hc-directory-index">
-    <div className="jobs-subnav hc-directory-switch" aria-label="公司目录来源">
-      <button type="button" aria-pressed={!legacy} onClick={()=>setLegacy(false)}>招聘公司</button>
-      <button type="button" aria-pressed={legacy} onClick={()=>setLegacy(true)}>原公司库与个人记录</button>
-    </div>
-    {legacy ? children : <PublishedCompanyList onLegacy={()=>setLegacy(true)}/>}
-  </div>;
-}
-
-function PublishedCompanyList({onLegacy}: {onLegacy:()=>void}) {
+export default function CompanyDirectoryIndex() {
   const {setHeaderChrome}=useAppShell();
   const [saved]=useState(() => window.history.state?.recruitmentDirectory || {});
   const scroll=useRef<HTMLDivElement>(null), restore=useRef(Number(saved.top) || 0);
@@ -95,10 +83,10 @@ function PublishedCompanyList({onLegacy}: {onLegacy:()=>void}) {
     {error && records.length>0 && <div className="jobs-health" role="status">更新暂不可用，正在展示上次结果。<button onClick={()=>setLoad(load+1)}>重试</button></div>}
     {health && <div className="jobs-health" role="status">{health}</div>}
     <div className="jobs-results-head"><div className="jobs-counts"><h3>{query?'匹配公司':'招聘公司'} <span>{loading?'…':count.toLocaleString()}</span></h3><span className="jobs-count-note">校招与实习可重叠，记录总数按公告去重。</span></div></div>
-    {loading ? <div className="jobs-empty" aria-busy="true">正在读取公司目录…</div> : (error && !records.length) || !isSupabaseConfigured ? <div className="jobs-empty"><h3>招聘公司目录暂不可用</h3><button onClick={()=>setLoad(load+1)}>重新读取</button><button onClick={onLegacy}>浏览原公司库</button></div> : !records.length ? <div className="jobs-empty"><h3>{query?'没有找到匹配公司':'暂无已同步的招聘公司'}</h3>{query && <button onClick={()=>setSearch('')}>清除搜索</button>}</div> :
+    {loading ? <div className="jobs-empty" aria-busy="true">正在读取公司目录…</div> : (error && !records.length) || !isSupabaseConfigured ? <div className="jobs-empty"><h3>招聘公司目录暂不可用</h3><button onClick={()=>setLoad(load+1)}>重新读取</button><a href="#/hot-companies">返回公司核查</a></div> : !records.length ? <div className="jobs-empty"><h3>{query?'没有找到匹配公司':'暂无已同步的招聘公司'}</h3>{query && <button onClick={()=>setSearch('')}>清除搜索</button>}</div> :
       <div className="jobs-results jobs-cards">{records.map(group=>
         <article key={group.company} className="jobs-company-summary jobs-card">
-          <header className="jobs-card-name"><CompanyMonogram name={group.company}/><h4>{group.company}</h4></header>
+          <header className="jobs-card-name"><h4>{group.company}</h4></header>
           <p className="jobs-summary-count">{group.announcement_count} 条招聘记录</p>
           <footer className="jobs-card-actions">
             {group.campus_count>0 && <a href={'#/hot-companies/campus/company/'+encodeURIComponent(group.company)}>校招公告 {group.campus_count}<ArrowRight size={14} aria-hidden="true"/></a>}

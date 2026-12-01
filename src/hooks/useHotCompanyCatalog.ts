@@ -172,6 +172,7 @@ export function useHotCompanyCatalog() {
     refreshStandardCatalog: overlay.refresh,
     standardCatalogUpdatedAt: overlay.latestUpdatedAt,
     standardCatalogError: overlay.error,
+    standardCatalogLoading: overlay.loading && overlay.items.length === 0,
     allGroups,
     appliedCompanies,
     accountOnlyCompanies,
