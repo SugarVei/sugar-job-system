@@ -12,6 +12,19 @@
 
 [原始多维表格](https://yal2at57cvq.feishu.cn/base/GtSLbyyR3aCENOsJYC6cdlsVnih)
 
+## 从登录会话导入最新工作簿
+
+适用于尚未接入飞书官方 API 的招聘数据。管理员从原始多维表格导出完整 Excel，并保留最新线上有效记录的三份私有 JSON 作为比对基线。基线文件名为 `campus.json`、`internship.json`、`directory.json`，沿用上次发布的记录 ID 和字段。
+
+```sh
+python tools/feishu-sync/recruitment_workbook.py latest.xlsx baseline prepared --export-date YYYY-MM-DD --campus-table tblH4au5rnBcqHgJ --internship-table tbl507pxNhre0z2l --directory-table tbllTNyaMiYmRlv4
+node tools/feishu-sync/apply-reviewed-workbook.mjs preview latest.xlsx prepared
+node tools/feishu-sync/apply-reviewed-workbook.mjs apply latest.xlsx prepared
+node tools/feishu-sync/apply-reviewed-workbook.mjs verify latest.xlsx prepared
+```
+
+在受控服务端环境设置 `SUPABASE_URL` 和 `SUPABASE_SERVICE_ROLE_KEY`。检查 `prepared/report.json` 的新增、变动、匹配歧义和缺席记录，并核对原工作表。正式导入一次提交三个类别，保留缺席记录的归档，网站显示该工作簿的导出日期。核验会从数据库重新读取全部有效记录，逐条检查 ID 和字段。任一类别已有官方 API 成功记录时，工作簿写入会停止。面经文档另由面经同步任务更新。
+
 2026-11-30 美东验收时，旧校招库 11 月 4 日最后成功。11 月 29 日云端和本次本机的 Excel 导出均要求飞书交互验证。11 月 4 日私有导出已按独立档案编号导入登录可读的 Supabase。8,585 条校招公告、4,920 条实习公告及 135 个单位/平台入口。官网原标准公司库、用户收藏和投递数据与明细独立。新公司目录由公告按原始公司名聚合，本次 9,758 个不同名称。
 
 ## 服务和配置
