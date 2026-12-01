@@ -39,3 +39,4 @@
 
 运行 `npm ci --prefix tools/feishu-sync` 和 `npm test --prefix tools/feishu-sync` 可复验。隔离 PostgreSQL 测试使用同一迁移和发布器，覆盖新增、修改、带双重分类的数据、重复同步、断页、权限错误、异常空源、并发竞争和有依据的归档。一次本地测试观测两个新增记录到可查询耗时 95.5 ms，更新到可查询耗时 15.0 ms。该计时仅覆盖隔离测试进程内的发布和查询。
 
+应用须同时具备读取多维表格的接口权限和该资料的访问授权。若启用高级权限，请让资料管理员核实应用可见的行和字段。[飞书云文档接入流程](https://open.feishu.cn/document/server-docs/docs/docs-overview?lang=zh-CN) · [多维表格权限排查](https://open.feishu.cn/document/docs/bitable-v1/faq?lang=zh-CN)
