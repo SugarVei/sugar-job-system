@@ -40,8 +40,9 @@ export default function InterviewWeekGrid({ days, entries, onOpen, onCreate, onD
     <section className="interview-week" aria-label="面试周日历">
       <div className="interview-week-head">
         <div className="interview-timezone"><span>北京时间</span><strong>{timezone}</strong></div>
-        {days.map((day, index) => <button type="button" key={day.toISODate()!} onClick={() => onDay(day)} className={`interview-day-chip${day.toISODate()! === today ? ' is-today' : ''}`} aria-label={`查看${day.month}月${day.day}日面试`}>
+        {days.map((day, index) => <button type="button" key={day.toISODate()!} onClick={() => onDay(day)} className={`interview-day-chip${day.toISODate()! === today ? ' is-today' : ''}`} aria-current={day.toISODate() === today ? 'date' : undefined}>
           <span>{WEEKDAYS[index]}</span><strong>{day.day}</strong>
+          <span className="sr-only">日，查看{day.year}年{day.month}月{day.day}日面试</span>
         </button>)}
       </div>
       <div className="interview-week-scroll">
@@ -85,8 +86,7 @@ export default function InterviewWeekGrid({ days, entries, onOpen, onCreate, onD
                   onClick={() => { if (Date.now() >= suppressClickUntil.current) onOpen(ev); }}
                   style={paletteCardVariables(ev.id)}
                   className={`interview-event-card tone-${(index + eventIndex) % 5}${events.length > 1 ? ' is-compact' : ''}${draggingId === ev.id ? ' is-dragging' : ''}${movingId === ev.id ? ' is-saving' : ''}`}
-                  title={`${ev.company_name} · ${time(date)} · 拖动改期，单击查看详情`}
-                  aria-label={`${ev.company_name}，${time(date)}，${ev.round || '面试'}，拖动改期，单击查看详情`}>
+                  title={`${ev.company_name} · ${time(date)} · 拖动改期，单击查看详情`}>
                   <span className="interview-event-avatar" aria-hidden="true">{ev.company_name.trim().slice(0, 1) || '面'}</span>
                   <span className="interview-event-copy">
                     <strong>{ev.company_name}</strong>

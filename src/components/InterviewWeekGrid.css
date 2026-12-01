@@ -9,7 +9,7 @@
 .interview-month-head button { flex:none; width:34px; height:34px; border:1px solid #e5e8ee; border-radius:50%; background:white; display:grid; place-items:center; cursor:pointer; }
 .interview-month-head button:hover { background:var(--sugar-accent-soft,#f5e4e1); color:var(--sugar-accent,#9a5b62); }
 .interview-month-weekdays,.interview-month-dates { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); text-align:center; }
-.interview-month-weekdays span { color:#8b9099; font-size:11px; padding-bottom:10px; }
+.interview-month-weekdays span { color:var(--sugar-ink-tertiary); font-size:11px; padding-bottom:10px; }
 .interview-month-dates button,.interview-month-dates span { position:relative; width:100%; aspect-ratio:1; display:grid; place-items:center; border:0; background:transparent; color:#20222a; border-radius:50%; font-size:12px; cursor:pointer; }
 .interview-month-dates button.is-week { background:var(--sugar-accent-soft,#f5e4e1); border-radius:0; }
 .interview-month-dates button.is-selected { background:var(--sugar-accent,#9a5b62); color:white; border-radius:50%; font-weight:700; }
@@ -18,16 +18,16 @@
 .interview-month-dates button.is-selected i { background:#fff; }
 .interview-side-card h3 { margin:0 0 12px; font-size:16px; letter-spacing:-.03em; }
 .interview-type-option { display:flex; align-items:center; gap:10px; width:100%; min-height:34px; padding:4px 1px; border:0; background:transparent; color:#30313a; font-size:13px; text-align:left; cursor:pointer; }
-.interview-type-option .check { display:grid; place-items:center; width:17px; height:17px; border:1.5px solid #aab0bb; border-radius:50%; color:white; font-size:11px; }
+.interview-type-option .check { display:grid; place-items:center; width:17px; height:17px; border:1.5px solid var(--sugar-line-control); border-radius:50%; color:white; font-size:11px; }
 .interview-type-option.is-active .check { border-color:var(--sugar-accent,#9a5b62); background:var(--sugar-accent,#9a5b62); }
-.interview-type-option small { margin-left:auto; color:#a1a4ac; font-size:11px; }
-.interview-side-count { display:flex; align-items:baseline; gap:8px; font-size:12px; color:#7d828d; }
+.interview-type-option small { margin-left:auto; color:var(--sugar-ink-tertiary); font-size:11px; }
+.interview-side-count { display:flex; align-items:baseline; gap:8px; font-size:12px; color:var(--sugar-ink-tertiary); }
 .interview-side-count strong { color:var(--sugar-accent,#9a5b62); font-size:28px; line-height:1; }
 .interview-schedule { position:relative; min-width:0; min-height:0; display:flex; flex-direction:column; background:#fff; border:1px solid #eef0f3; border-radius:28px; padding:16px; box-shadow:0 16px 48px rgba(52,67,86,.05); }
 .interview-schedule-toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:40px; margin-bottom:10px; flex:none; }
 .interview-schedule-title { display:flex; align-items:center; gap:12px; min-width:0; }
 .interview-schedule-title h2 { margin:0; font-size:22px; letter-spacing:-.045em; white-space:nowrap; }
-.interview-schedule-range { color:#9296a1; font-size:12px; white-space:nowrap; }
+.interview-schedule-range { color:var(--sugar-ink-tertiary); font-size:12px; white-space:nowrap; }
 .interview-schedule-nav { display:flex; gap:5px; align-items:center; flex:none; }
 .interview-schedule-nav button { display:grid; place-items:center; min-width:34px; height:34px; padding:0 10px; border:1px solid #e8e9ee; border-radius:18px; background:#fff; color:#22232b; font-size:12px; cursor:pointer; }
 .interview-schedule-nav button:hover { background:var(--sugar-accent-soft,#f5e4e1); border-color:#d8cdfb; }
@@ -36,16 +36,16 @@
 .interview-week-head { flex:none; gap:6px; padding-bottom:10px; }
 .interview-timezone,.interview-day-chip { display:flex; align-items:center; justify-content:center; min-width:0; min-height:64px; border:1px solid #e8eaf0; border-radius:20px; background:#fff; }
 .interview-timezone { flex-direction:column; gap:1px; }
-.interview-timezone span { color:#a0a4ad; font-size:10px; }
+.interview-timezone span { color:var(--sugar-ink-tertiary); font-size:10px; }
 .interview-timezone strong { font-size:12px; writing-mode:vertical-rl; transform:rotate(180deg); }
 .interview-day-chip { gap:4px; cursor:pointer; color:#1e2028; }
-.interview-day-chip span { color:#858995; font-size:12px; }
+.interview-day-chip span { color:var(--sugar-ink-tertiary); font-size:12px; }
 .interview-day-chip strong { font-size:23px; letter-spacing:-.05em; }
 .interview-day-chip.is-today { border-color:var(--sugar-accent,#9a5b62); background:var(--sugar-accent-soft,#f5e4e1); }
 .interview-day-chip.is-today strong { color:var(--sugar-accent,#9a5b62); }
 .interview-week-scroll { display:grid; grid-template-rows:repeat(13,minmax(0,1fr)); flex:1; min-height:0; overflow:hidden; }
 .interview-hour-row { min-height:0; border-top:1px solid #eaedf2; }
-.interview-hour-label { padding:4px 5px 0 2px; color:#8a8e99; font-size:11px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.interview-hour-label { padding:4px 5px 0 2px; color:var(--sugar-ink-tertiary); font-size:11px; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .interview-hour-cell { display:grid; min-width:0; min-height:0; gap:3px; padding:2px 3px; border-left:1px solid #f0f1f5; }
 .interview-hour-cell.is-drop-target { background:var(--sugar-accent-soft,#f5e4e1); box-shadow:inset 0 0 0 2px var(--sugar-accent,#9a5b62); border-radius:8px; }
 .interview-event-card { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; width:100%; min-width:0; min-height:0; height:100%; padding:2px 6px; overflow:hidden; border:0; border-radius:10px; background:#eee7f2; color:#262131; text-align:left; cursor:pointer; transition:transform .2s,box-shadow .2s; }
@@ -61,7 +61,7 @@
 .interview-event-copy strong,.interview-event-copy span,.interview-event-copy small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .interview-event-copy strong { font-size:11px; font-weight:700; line-height:1.2; }
 .interview-event-copy span { display:none; }
-.interview-event-copy small { color:#74717b; font-size:10px; line-height:1.2; margin-top:2px; }
+.interview-event-copy small { color:var(--sugar-ink-secondary); font-size:10px; line-height:1.2; margin-top:2px; }
 .interview-event-card.tone-1 { background:#f6e8dd; }
 .interview-event-card.tone-2 { background:#e8eedf; }
 .interview-event-card.tone-3 { background:#e9edf3; }
@@ -72,7 +72,7 @@
 .interview-outside { flex:none; border:0; border-top:1px solid #ece9f5; background:#faf8ff; color:#684bc9; padding:8px; font-size:11px; cursor:pointer; }
 .interview-slot-details { display:grid; gap:9px; }
 .interview-slot-details button { display:flex; flex-direction:column; gap:5px; border:1px solid #e4dcd0; border-radius:12px; padding:14px; text-align:left; background:#fffdf8; cursor:pointer; }
-.interview-slot-details span { color:#83796c; font-size:12px; }
+.interview-slot-details span { color:var(--sugar-ink-tertiary); font-size:12px; }
 @media(max-width:1200px) { .interview-board { grid-template-columns:230px minmax(0,1fr); } .interview-schedule-range { display:none; } .interview-week-head,.interview-hour-row { grid-template-columns:58px repeat(7,minmax(0,1fr)); } }
 @media(max-width:1100px) and (min-width:768px) { .interview-board { grid-template-columns:minmax(0,1fr); } .interview-board-sidebar { display:none; } }
 @media(max-width:767px) { .interview-calendar-page { height:auto; } .interview-board { display:block; } .interview-board-sidebar { display:none; } .interview-schedule { padding:14px; border-radius:22px; } .interview-schedule-toolbar { margin:0; } .interview-schedule-title h2 { font-size:18px; } .interview-week { display:none; } }
