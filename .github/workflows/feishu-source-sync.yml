@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
-      group: feishu-authenticated-source-session
+      group: feishu-authenticated-source-${{ inputs.resource }}
       cancel-in-progress: false
     steps:
       - name: Initialize private runner directories
@@ -40,7 +40,7 @@ jobs:
       - name: Install parser and browser dependencies
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
-          npm ci --prefix tools/feishu-sync --ignore-scripts --no-audit --no-fund
+          npm ci --prefix tools/feishu-sync --omit=dev --ignore-scripts --no-audit --no-fund
           cd tools/feishu-sync
           npx playwright install --with-deps chromium
       - name: Restore encrypted renewed login session
@@ -64,11 +64,12 @@ jobs:
           FEISHU_REFRESH_SESSION: '1'
         run: node tools/feishu-sync/cloud-export.mjs
       - name: Read the complete interview document
-        if: inputs.resource == 'interview-experiences'
+        if: inputs.resource != 'company-catalog'
         env:
           FEISHU_AUTH_STATE: ${{ env.FEISHU_SYNC_STATE_DIR }}/session-state.json
           FEISHU_BROWSER_CHANNEL: chromium
-        run: node --experimental-strip-types --import ./scripts/register-ts-ext.mjs tools/feishu-sync/experiences.mjs
+          SOURCE_RESOURCE: ${{ inputs.resource }}
+        run: node --experimental-strip-types --import ./scripts/register-ts-ext.mjs tools/feishu-sync/experiences.mjs "$SOURCE_RESOURCE"
       - name: Encrypt refreshed session for the next run
         if: inputs.resource == 'company-catalog'
         env:
@@ -82,7 +83,7 @@ jobs:
           SYNC_MODE: ${{ inputs.mode }}
         run: node --experimental-strip-types --import ./scripts/register-ts-ext.mjs tools/feishu-sync/sync.mjs "$SYNC_MODE"
       - name: Publish interview snapshot or catalog health
-        if: inputs.resource == 'interview-experiences' || inputs.mode == 'apply'
+        if: inputs.resource != 'company-catalog' || inputs.mode == 'apply'
         env:
           FEISHU_SYNC_SIGNING_KEY: ${{ secrets.FEISHU_SYNC_SIGNING_KEY }}
           FEISHU_RESOURCE_SYNC_URL: ${{ vars.FEISHU_RESOURCE_SYNC_URL }}
