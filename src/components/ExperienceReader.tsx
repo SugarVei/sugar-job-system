@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, BookOpen, Check, ChevronLeft, ChevronRight, FileText, List, RefreshCw, Search, X } from 'lucide-react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpRight, BookOpen, ChevronLeft, ChevronRight, FileText, RefreshCw, Search, X } from 'lucide-react';
 import { IMPORTED_EXPERIENCE_ARTICLES } from '../data/interviewExperienceData';
 import { EDITORIAL_GUIDES } from '../data/interviewEditorialGuides';
 import { useFeishuResource } from '../hooks/useFeishuResource';
@@ -39,6 +39,7 @@ export default function ExperienceReader() {
   const [search, setSearch] = useState('');
   const [selectedGroup, setSelectedGroup] = useState('');
   const [selectedId, setSelectedId] = useState('');
+  const paperRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const filterInput = useRef<HTMLInputElement>(null);
   const liveArticles: ExperienceArticle[] = useMemo(() => view?.data.articles || [], [view]);
@@ -54,6 +55,9 @@ export default function ExperienceReader() {
   const groups = groupReadings(visible);
   const selected = visible.find(row => row.id === selectedId) || visible[0];
   const selectedIndex = visible.indexOf(selected);
+  useLayoutEffect(() => {
+    paperRef.current?.scrollTo({ top: 0 });
+  }, [selected?.id]);
   const versionLabels = useMemo(() => {
     const byTitle = new Map<string, ExperienceArticle[]>();
     const labels = new Map<string, string>();
@@ -75,8 +79,9 @@ export default function ExperienceReader() {
   const select = (id: string) => {
     setSelectedId(id);
     requestAnimationFrame(() => {
-      titleRef.current?.focus({ preventScroll: true });
-      titleRef.current?.scrollIntoView({ block: 'nearest' });
+      const title = titleRef.current;
+      title?.focus({ preventScroll: true });
+      if (window.matchMedia('(max-width: 1023px)').matches) title?.scrollIntoView({ block: 'nearest' });
     });
   };
   const reset = () => { setSearch(''); setSelectedGroup(''); };
@@ -88,37 +93,42 @@ export default function ExperienceReader() {
     : view?.source_url;
   const source = selected ? sourceLink(selected, resourceUrl) : null;
   const sourceFailed = error || resource?.status === 'error';
-  const lastSuccess = hasCurrentSource && resource?.last_success_at ? readingDate(resource.last_success_at) : null;
+  const lastSuccess = resource?.last_success_at ? readingDate(resource.last_success_at) : null;
   const changedAt = selected?.documentModifiedAt || (hasCurrentSource ? view?.data.sourceModifiedAt : undefined);
   return <div className="experience-reader">
-    <div className="experience-controls">
-      <div className="experience-categories" role="group" aria-label="资料类型">
-        {(Object.entries(categories) as [ExperienceCategory, string][]).map(([key, name]) =>
-          <button key={key} type="button" aria-pressed={category === key} onClick={() => changeCategory(key)}>
-            {key === 'common' ? <BookOpen size={17} /> : <FileText size={17} />}{name}
-          </button>)}
-      </div>
-      <div className="experience-search-controls">
-        <div className="experience-search">
-          <Search size={17} aria-hidden="true" /><input ref={filterInput} type="search" aria-label="搜索面试资料" placeholder="搜索问题、公司、岗位或正文" value={search} onChange={e => setSearch(e.target.value)} />
-          {search && <button aria-label="清除关键词" onClick={() => { setSearch(''); filterInput.current?.focus(); }}><X size={15} /></button>}
-        </div>
-        {options.length > 0 && <select aria-label={category === 'common' ? '按分类筛选' : '按公司筛选'} value={selectedGroup} onChange={e => setSelectedGroup(e.target.value)}>
-          <option value="">{category === 'common' ? '全部分类' : '全部公司'}</option>
-          {options.map(option => <option key={option} value={option}>{option}</option>)}
-        </select>}
-      </div>
-    </div>
-    {sourceFailed && <p className="experience-health" role="status">更新暂不可用，正在展示上次资料{resource?.last_success_at ? ` · 最近同步 ${readingDate(resource.last_success_at)}` : ''}</p>}
-    {updateReady && <div className="experience-update" role="status">资料有更新<button onClick={accept}><RefreshCw size={15} />载入新内容</button></div>}
     <div className="experience-grid">
       <nav className="experience-directory" aria-label="文章目录">
-        <div className="experience-dir-heading"><span><List size={18} />文章目录</span><small aria-live="polite">{visible.length} 篇</small></div>
+        <div className="experience-dir-heading">
+          <div><span className="experience-dir-label">资料目录</span><small aria-live="polite">{visible.length} 篇</small></div>
+          <h2>{category === 'common' ? '通用问题导航' : '公司岗位导航'}</h2>
+          {lastSuccess && <small className="experience-sync-time">最近同步 {lastSuccess}</small>}
+        </div>
+        <div className="experience-controls">
+          <div className="experience-categories" role="group" aria-label="资料类型">
+            {(Object.entries(categories) as [ExperienceCategory, string][]).map(([key, name]) =>
+              <button key={key} type="button" aria-pressed={category === key} onClick={() => changeCategory(key)}>
+                {key === 'common' ? <BookOpen size={17} /> : <FileText size={17} />}{name}
+              </button>)}
+          </div>
+          <div className="experience-search-controls">
+            <div className="experience-search">
+              <Search size={17} aria-hidden="true" /><input ref={filterInput} type="search" aria-label="搜索面试资料" placeholder={category === 'common' ? '搜索问题或正文' : '搜索公司、岗位或正文'} value={search} onChange={e => setSearch(e.target.value)} />
+              {search && <button aria-label="清除关键词" onClick={() => { setSearch(''); filterInput.current?.focus(); }}><X size={15} /></button>}
+            </div>
+            {options.length > 0 && <select aria-label={category === 'common' ? '按分类筛选' : '按公司筛选'} value={selectedGroup} onChange={e => setSelectedGroup(e.target.value)}>
+              <option value="">{category === 'common' ? '全部分类' : '全部公司'}</option>
+              {options.map(option => <option key={option} value={option}>{option}</option>)}
+            </select>}
+          </div>
+        </div>
+        {sourceFailed && <p className="experience-health" role="status">更新暂不可用，正在展示上次资料{resource?.last_success_at ? ` · 最近同步 ${readingDate(resource.last_success_at)}` : ''}</p>}
+        {updateReady && <div className="experience-update" role="status">资料有更新<button onClick={accept}><RefreshCw size={15} />载入新内容</button></div>}
         <div className="experience-directory-list">
           {Array.from(groups).map(([group, articles]) => <div key={group}>
             <p>{group}</p>
-            {articles.map(row => <button type="button" key={row.id} aria-current={selected?.id === row.id ? 'true' : undefined} onClick={() => select(row.id)}>
-              {row.title}{version(row)}{selected?.id === row.id && <Check size={15} aria-hidden="true"/>}
+            {articles.map((row, index) => <button type="button" key={row.id} aria-current={selected?.id === row.id ? 'true' : undefined} onClick={() => select(row.id)}>
+              <span className="experience-dir-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              <span>{row.title}{version(row)}</span>
             </button>)}
           </div>)}
         </div>
@@ -128,31 +138,35 @@ export default function ExperienceReader() {
           </optgroup>)}
         </select>}
       </nav>
-      {selected ? <article className="experience-article" aria-labelledby="experience-reading-title">
+      {selected ? <article ref={paperRef} className="experience-article" aria-labelledby="experience-reading-title">
         <div className="experience-paper">
           <header>
-            <p className="experience-kicker">{isEditorial ? '站内整理 · 参考建议' : category === 'common' ? '通用问题 · 参考建议' : '公司岗位面经'}{version(selected)}</p>
+            <div className="experience-section-identity"><span className="experience-group">{selected.group}</span>
+              <p className="experience-kicker">{isEditorial ? '站内整理 · 参考建议' : category === 'common' ? '通用问题 · 参考建议' : '公司岗位面经'}{version(selected)}</p>
+            </div>
             <h2 id="experience-reading-title" tabIndex={-1} ref={titleRef}>{selected.title}</h2>
             <div className="experience-byline">{[selected.company, selected.role && selected.role !== selected.company ? selected.role : '', selected.stage].filter(Boolean).map((value, idx) => <span key={idx}>{value}</span>)}{selected.author && <span>作者 {selected.author}</span>}</div>
-            <div className="experience-source">
-              <span>{selected.source}</span>
-              {source && <a href={source.href} target="_blank" rel="noopener noreferrer">{source.label}<ArrowUpRight size={15} aria-hidden="true" /></a>}
-            </div>
-            {(selected.interviewDate || selected.sourceModifiedAt || changedAt) && <div className="experience-metadata">
-              {selected.interviewDate && <span>面试日期 {readingDate(selected.interviewDate)}</span>}
-              {selected.sourceModifiedAt && <span>内容更新 {readingDate(selected.sourceModifiedAt)}</span>}
-              {changedAt && <span>文档更新 {readingDate(changedAt)}</span>}
-            </div>}
           </header>
-          {selected.intent && <section><h3>考察意图</h3><TextBody value={selected.intent} /></section>}
-          {!!selected.keyPoints.length && <section><h3>回答思路</h3><ul>{selected.keyPoints.map((point, idx) => <li key={idx}>{point}</li>)}</ul></section>}
-          {selected.summary && <section><h3>原文摘要</h3><TextBody value={selected.summary} /></section>}
-          {selected.answer && <section><h3>{category === 'company' ? '面试记录' : selected.intent ? '参考回答' : '参考建议'}</h3>
+          {selected.intent && <section><h3><span className="experience-section-number" aria-hidden="true"/>面试官考察意图</h3><TextBody value={selected.intent} /></section>}
+          {!!selected.keyPoints.length && <section><h3><span className="experience-section-number" aria-hidden="true"/>回答思路要点</h3><ul>{selected.keyPoints.map((point, idx) => <li key={idx}>{point}</li>)}</ul></section>}
+          {selected.summary && <section><h3><span className="experience-section-number" aria-hidden="true"/>原文摘要</h3><TextBody value={selected.summary} /></section>}
+          {selected.answer && <section className={category === 'common' ? 'experience-example' : undefined}><h3><span className="experience-section-number" aria-hidden="true"/>{category === 'company' ? '面试记录' : selected.intent ? '参考回答' : '参考建议'}</h3>
             <TextBody value={selected.answer} />
           </section>}
           {!selected.answer && source && <p className="experience-link-only">完整内容请在来源页面阅读。</p>}
           <footer>
-            <small>{hasCurrentSource ? '飞书同步资料' : isEditorial ? '站内整理版本' : '站内已保存的来源版本'}{lastSuccess && ` · 最近同步 ${lastSuccess}`}</small>
+            <div>
+              <div className="experience-source">
+                <span>来源 · {selected.source}</span>
+                {source && <a href={source.href} target="_blank" rel="noopener noreferrer">{source.label}<ArrowUpRight size={15} aria-hidden="true" /></a>}
+              </div>
+              {(selected.interviewDate || selected.sourceModifiedAt || changedAt) && <div className="experience-metadata">
+                {selected.interviewDate && <span>面试日期 {readingDate(selected.interviewDate)}</span>}
+                {selected.sourceModifiedAt && <span>内容更新 {readingDate(selected.sourceModifiedAt)}</span>}
+                {changedAt && <span>文档更新 {readingDate(changedAt)}</span>}
+              </div>}
+            </div>
+            <small>{hasCurrentSource ? '飞书同步资料' : isEditorial ? '站内整理版本' : '站内已保存的来源版本'}{hasCurrentSource && lastSuccess && ` · 最近同步 ${lastSuccess}`}</small>
             <div className="experience-page-controls">
               <button type="button" disabled={selectedIndex === 0} onClick={() => select(visible[selectedIndex - 1].id)}><ChevronLeft size={16}/>上一篇</button>
               <button type="button" disabled={selectedIndex === visible.length - 1} onClick={() => select(visible[selectedIndex + 1].id)}>下一篇<ChevronRight size={16}/></button>
