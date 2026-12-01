@@ -35,10 +35,21 @@ export default function ThemeSwitcher() {
   return <div className="appearance" ref={group} onBlur={event => {
     if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
   }}>
-    <button ref={trigger} className="appearance-trigger" type="button" aria-expanded={open}
-      aria-controls={id} onClick={() => setOpen(!open)}>
-      <Palette size={17} aria-hidden="true" />外观<ChevronDown size={14} aria-hidden="true" />
-    </button>
+    <div className="appearance-bar">
+      <div className="appearance-swatches" role="group" aria-label="快捷配色">
+        {THEME_ORDER.map(key => (
+          <button type="button" key={key} aria-label={`切换${THEMES[key].name}主题`}
+            title={THEMES[key].name} aria-pressed={themeKey === key}
+            onClick={() => { setAutoCycle(false); setThemeKey(key); }}>
+            <span style={{ backgroundColor: THEMES[key].accent }} />
+          </button>
+        ))}
+      </div>
+      <button ref={trigger} className="appearance-trigger" type="button" aria-expanded={open}
+        aria-label="外观" title="外观" aria-controls={id} onClick={() => setOpen(!open)}>
+        <Palette size={17} aria-hidden="true" /><span>外观</span><ChevronDown size={14} aria-hidden="true" />
+      </button>
+    </div>
     {open && <section className="appearance-menu" id={id} aria-label="外观设置">
       <h2>外观</h2>
       <div className="appearance-options">

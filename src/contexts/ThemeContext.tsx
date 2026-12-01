@@ -48,7 +48,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     root.style.setProperty('--sugar-accent', theme.accent);
     root.style.setProperty('--sugar-accent-soft', theme.accentSoft);
     // 地址栏颜色与页面底色一致，不随预设强调色变化
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tokens['--sugar-background'] ?? '#F6F2EA');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tokens['--sugar-background'] ?? '#f5f1ea');
     return () => { Object.keys(tokens).forEach(key => root.style.removeProperty(key)); delete root.dataset.sugarTheme; };
   }, [themeKey, theme, custom]);
   return <ThemeContext.Provider value={{ autoCycle, setAutoCycle, themeKey, theme, setThemeKey, customPalette, applyCustomPalette }}>{children}</ThemeContext.Provider>;

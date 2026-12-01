@@ -24,7 +24,7 @@ export interface ThemeDef {
 export const THEMES: Record<PresetThemeKey, ThemeDef> = {
   neutral: { name: '标准蓝', vig: 'rgba(0,102,204,.06)', dot: '#0066cc', accent: '#0066cc', accentSoft: '#eaf2fc' },
   peach: { name: '蜜桃', vig: 'rgba(130,80,40,.06)', dot: '#e7bfa7', accent: '#a26346', accentSoft: '#f4e4d9' },
-  pink: { name: '暖玫瑰', vig: 'rgba(141,76,88,0.07)', dot: '#bf8992', accent: '#8D4C58', accentSoft: '#F3E4E6' },
+  pink: { name: '暖玫瑰', vig: 'rgba(141,76,88,0.07)', dot: '#bf8992', accent: '#8D4C58', accentSoft: '#f5e4e1' },
   blue: { name: '蓝色', vig: 'rgba(30,70,120,0.16)', dot: '#a9cdee', accent: '#345b9a', accentSoft: '#dce8fb' },
   green: { name: '绿色', vig: 'rgba(70,90,55,0.07)', dot: '#b6d8a8', accent: '#2f7a45', accentSoft: '#dcebd5' },
   gray: { name: '灰色', vig: 'rgba(60,60,72,0.16)', dot: '#c6c6cf', accent: '#5a5a68', accentSoft: '#e6e6ea' },

@@ -72,6 +72,9 @@ export default function AppLayout({ children, onShowUsageNotes }: { children: Re
   }, [pageTitle]);
 
   const go = (key: ScreenKey) => {
+    if (key === 'hotCompanies' && window.location.hash !== '#/hot-companies') {
+      window.location.hash = '/hot-companies';
+    }
     setScreen(key);
     setMobileMoreOpen(false);
   };
@@ -385,8 +388,8 @@ const addBtn: React.CSSProperties = {
   padding: '0 18px',
   border: 'none',
   borderRadius: 14,
-  background: 'var(--sugar-primary, #1b1a17)',
-  color: 'var(--sugar-on-accent, #f4f1ea)',
+  background: 'var(--sugar-ink)',
+  color: 'var(--sugar-on-ink)',
   fontSize: 14.5,
   fontWeight: 600,
   cursor: 'pointer',

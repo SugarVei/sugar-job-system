@@ -1,32 +1,232 @@
-/* Shared surfaces for the shell and legacy modules, using the same palette as new screens. */
-.app-sidebar, .app-mobile-bottom-nav {
-  background: var(--sugar-glass-chrome-bg);
-  border: 1px solid var(--sugar-line);
+/* Warm glass surfaces for navigation, the company workspace and the interview calendar. */
+
+/* 控件与底栏实底兜底（不支持 backdrop-filter 时依然清晰） */
+.app-header-search {
+  background: var(--sugar-surface, #fffdf8);
+  box-shadow: 0 4px 14px rgba(60, 50, 35, 0.05);
 }
-.app-mobile-bottom-nav { box-shadow: var(--sugar-shadow-raised); }
-@supports (backdrop-filter: blur(8px)) {
-  .app-mobile-bottom-nav { backdrop-filter: blur(8px); }
+
+.app-mobile-icon-btn {
+  border: 1px solid #e0d8c9;
+  background: var(--sugar-surface, #fffdf8);
 }
-@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  .app-sidebar, .app-mobile-bottom-nav { background: var(--sugar-surface); backdrop-filter: none; }
+
+.app-mobile-bottom-nav {
+  background: rgba(255, 253, 250, 0.94);
+  box-shadow: 0 12px 30px rgba(60, 50, 35, 0.18);
 }
-.app-header-search, .app-mobile-icon-btn, .sugar-command-trigger {
-  background: var(--sugar-surface);
-  border: 1px solid var(--sugar-line-control);
-  color: var(--sugar-muted);
+
+@supports ((backdrop-filter: blur(6px)) or (-webkit-backdrop-filter: blur(6px))) {
+  :root {
+    --sugar-glass-card-bg: var(--sugar-glass-bg);
+    --sugar-glass-card-border: 1px solid var(--sugar-glass-rim);
+    --sugar-glass-card-shadow: var(--sugar-glass-shadow);
+    --sugar-glass-filter: blur(var(--sugar-glass-blur)) saturate(1.12);
+    --sugar-glass-reading-bg: rgb(255 253 248 / 92%);
+    --sugar-glass-reading-filter: blur(12px) saturate(1.08);
+    --sugar-glass-tint-opacity: 72%;
+  }
+
+  /* 自定义配色主题：磨砂材质跟随配色工作室生成的表面与 5 个卡片槽位颜色 */
+  html[data-sugar-theme='custom'] {
+    --sugar-glass-bg: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--sugar-surface, #fffdf8) 76%, transparent),
+      color-mix(in srgb, var(--sugar-surface, #fffdf8) 60%, transparent) 55%,
+      color-mix(in srgb, var(--sugar-background, #faf8f4) 68%, transparent)
+    );
+    --sugar-glass-chrome-bg: linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--sugar-surface, #fffdf8) 70%, transparent),
+      color-mix(in srgb, var(--sugar-surface, #fffdf8) 54%, transparent) 60%,
+      color-mix(in srgb, var(--sugar-background, #faf8f4) 62%, transparent)
+    );
+    --sugar-glass-rim: color-mix(in srgb, #ffffff 80%, var(--sugar-surface, #fffdf8));
+    --sugar-glass-edge: color-mix(in srgb, var(--sugar-line, #d8cfc2) 55%, transparent);
+    --sugar-glass-reading-bg: color-mix(in srgb, var(--sugar-surface, #fffdf8) 92%, transparent);
+    --sugar-card-0-glass: color-mix(in srgb, var(--sugar-card-0-bg) 70%, transparent);
+    --sugar-card-1-glass: color-mix(in srgb, var(--sugar-card-1-bg) 70%, transparent);
+    --sugar-card-2-glass: color-mix(in srgb, var(--sugar-card-2-bg) 70%, transparent);
+    --sugar-card-3-glass: color-mix(in srgb, var(--sugar-card-3-bg) 70%, transparent);
+    --sugar-card-4-glass: color-mix(in srgb, var(--sugar-card-4-bg) 70%, transparent);
+  }
+
+  /* ------------------------------------------------------------
+     1. 外壳与全局控件：侧边栏、顶栏搜索、主题切换、快捷键、分段标签、移动端底栏
+     ------------------------------------------------------------ */
+  .app-fullscreen-surface .app-sidebar {
+    background: var(--sugar-glass-chrome-bg);
+    border-right: 1px solid var(--sugar-glass-rim);
+    box-shadow:
+      inset -1px 0 0 var(--sugar-glass-rim),
+      1px 0 0 var(--sugar-glass-edge),
+      12px 0 32px -24px rgb(58 45 36 / 18%);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  .app-fullscreen-surface .app-header-search,
+  .app-fullscreen-surface .appearance-bar,
+  .app-fullscreen-surface .sugar-command-trigger,
+  .app-fullscreen-surface .app-mobile-icon-btn {
+    background: var(--sugar-glass-chrome-bg);
+    border: 1px solid var(--sugar-glass-rim);
+    box-shadow:
+      inset 0 1px 0 var(--sugar-glass-rim),
+      0 0 0 1px var(--sugar-glass-edge),
+      0 10px 24px -16px rgb(58 45 36 / 18%);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  .app-fullscreen-surface .sugar-motion-tabs {
+    background: color-mix(in srgb, var(--sugar-surface-sunken, #f5f0e7) 64%, transparent);
+    border: 1px solid var(--sugar-glass-rim);
+    box-shadow: inset 0 1px 0 var(--sugar-glass-rim), 0 0 0 1px var(--sugar-glass-edge);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  .app-fullscreen-surface .sugar-tab-indicator {
+    background: rgb(255 253 249 / 88%);
+  }
+
+  .app-fullscreen-root .app-mobile-bottom-nav {
+    background: var(--sugar-glass-chrome-bg);
+    border: 1px solid var(--sugar-glass-rim);
+    box-shadow: var(--sugar-glass-shadow);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .app-fullscreen-surface .card-hover:hover {
+    box-shadow: var(--sugar-glass-shadow-hover);
+  }
+
+  /* ------------------------------------------------------------
+     4. 热门企业（HotCompanies）：与登录页/全站统一轻磨砂 blur(6px)
+     ------------------------------------------------------------ */
+  .app-fullscreen-surface .hot-companies-page .hc-status-overview {
+    padding: 14px 16px;
+    border: 1px solid var(--sugar-glass-rim);
+    border-radius: 20px;
+    background: var(--sugar-glass-bg);
+    box-shadow: var(--sugar-glass-shadow);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  .app-fullscreen-surface .hot-companies-page .hc-company-entry {
+    background: var(--sugar-glass-bg);
+    border-color: var(--sugar-glass-rim);
+    box-shadow: var(--sugar-glass-shadow);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  .app-fullscreen-surface .hot-companies-page .hc-company-entry:hover {
+    box-shadow: var(--sugar-glass-shadow-hover);
+  }
+
+  .app-fullscreen-surface .hot-companies-page .hc-discovery-panel {
+    background: linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--hc-surface, #fffdf8) 70%, transparent),
+      color-mix(in srgb, var(--hc-tint, #f5ebe4) 56%, transparent)
+    );
+    border-color: var(--sugar-glass-rim);
+    box-shadow: var(--sugar-glass-shadow);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  .app-fullscreen-surface .hot-companies-page .hc-search,
+  .app-fullscreen-surface .hot-companies-page .hc-filter-toggle,
+  .app-fullscreen-surface .hot-companies-page .hc-filter,
+  .app-fullscreen-surface .hot-companies-page .hc-panel-reopen,
+  .app-fullscreen-surface .hot-companies-page .hc-discovery-tabs {
+    background: var(--sugar-glass-chrome-bg);
+    border-color: var(--sugar-glass-rim);
+    box-shadow:
+      inset 0 1px 0 var(--sugar-glass-rim),
+      0 0 0 1px var(--sugar-glass-edge),
+      0 8px 20px -16px rgb(58 45 36 / 16%);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  .app-fullscreen-surface .hot-companies-page .hc-row-menu {
+    background: rgb(255 253 248 / 94%);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  /* ------------------------------------------------------------
+     5. 面试日程（InterviewWeekGrid）
+     ------------------------------------------------------------ */
+  .app-fullscreen-surface .interview-side-card,
+  .app-fullscreen-surface .interview-schedule {
+    background: var(--sugar-glass-bg);
+    border-color: var(--sugar-glass-rim);
+    box-shadow: var(--sugar-glass-shadow);
+    -webkit-backdrop-filter: var(--sugar-glass-filter);
+    backdrop-filter: var(--sugar-glass-filter);
+  }
+
+  .app-fullscreen-surface .interview-timezone,
+  .app-fullscreen-surface .interview-day-chip:not(.is-today) {
+    background: rgb(255 253 249 / 56%);
+    border-color: var(--sugar-glass-edge);
+  }
+
 }
-.app-header-search:focus-within { outline: 2px solid var(--sugar-focus); outline-offset: 2px; }
-.sugar-motion-tabs { background: var(--sugar-surface-sunken); border-color: var(--sugar-line); }
-.sugar-motion-tabs button[aria-pressed=true] { color: var(--sugar-ink); }
-.app-sidebar-nav-button.active { background: var(--sugar-accent-soft); color: var(--sugar-accent); }
-.app-content-header { border-bottom: 1px solid var(--sugar-line); background: var(--sugar-surface); }
+
 .app-content-scroll { scroll-padding-bottom: 5rem; }
+.app-header-search:focus-within { outline: 2px solid var(--sugar-focus); outline-offset: 2px; }
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :root, html[data-sugar-theme='custom'] {
+    --sugar-glass-bg: var(--sugar-surface);
+    --sugar-glass-chrome-bg: var(--sugar-surface);
+    --sugar-glass-card-bg: var(--sugar-surface);
+    --sugar-glass-card-border: 1px solid var(--sugar-line);
+    --sugar-glass-card-shadow: none;
+    --sugar-glass-shadow: none;
+    --sugar-glass-rim: var(--sugar-line);
+    --sugar-glass-edge: var(--sugar-line);
+    --sugar-glass-filter: none;
+    --sugar-glass-reading-bg: var(--sugar-surface);
+    --sugar-glass-reading-filter: none;
+    --sugar-glass-tint-opacity: 100%;
+  }
+  .app-fullscreen-surface .hot-companies-page .hc-discovery-panel,
+  .app-fullscreen-root .app-mobile-bottom-nav {
+    background: var(--sugar-surface); backdrop-filter: none;
+  }
+}
 .appearance { position: relative; font-family: var(--sugar-font-sans); }
 .appearance-trigger, .appearance-options button {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
   min-height: 42px; padding: 0 12px; border: 1px solid var(--sugar-line-control);
   border-radius: var(--sugar-radius-sm); background: var(--sugar-surface); color: var(--sugar-ink);
   font: inherit; font-size: 14px; cursor: pointer;
+}
+.appearance-bar { display: flex; align-items: center; border-radius: 14px; }
+.appearance-swatches { display: none; }
+@media (min-width: 1280px) {
+  .appearance-bar { padding: 3px 5px; border: 1px solid var(--sugar-line); background: var(--sugar-surface); }
+  .appearance-swatches { display: flex; align-items: center; }
+  .appearance-swatches button, .appearance-bar .appearance-trigger {
+    display: grid; place-items: center; flex: none; min-height: 38px; width: 31px;
+    padding: 0; border: 0; border-radius: 8px; background: transparent; cursor: pointer;
+  }
+  .appearance-swatches button span {
+    width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgb(30 25 20 / 20%);
+  }
+  .appearance-swatches button[aria-pressed=true] span {
+    outline: 2px solid var(--sugar-ink); outline-offset: 2px;
+  }
+  .appearance-swatches button:hover, .appearance-bar .appearance-trigger:hover { background: var(--sugar-surface-muted); }
+  .appearance-trigger > span, .appearance-trigger svg:last-child { display: none; }
 }
 .appearance-menu {
   position: absolute; inset-inline-end: 0; top: calc(100% + 7px); z-index: 120;
@@ -44,7 +244,6 @@
 .appearance-menu .appearance-link, .appearance-menu a { color: var(--sugar-accent); text-decoration: underline; }
 .app-fullscreen-root :focus-visible { outline: 2px solid var(--sugar-focus); outline-offset: 2px; }
 @media (max-width: 1023px) {
-  .sugar-mobile-header { background: var(--sugar-surface); }
   .sugar-profile-link { width: 34px; height: 34px; }
   .app-content-header:has(.hidden.lg\:block:only-child) { row-gap: 0; }
 }

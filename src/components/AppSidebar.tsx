@@ -8,7 +8,7 @@ import { OPEN_API_SETTINGS_EVENT } from '../contexts/ApiKeysContext';
 import type { ScreenKey } from '../types';
 import './AppSidebar.css';
 
-const SIDEBAR_STORAGE_KEY = 'sugar.sidebar.v1';
+const SIDEBAR_STORAGE_KEY = 'sugar.sidebar.user-choice.v2';
 
 interface Props {
   screen: ScreenKey;
@@ -45,17 +45,12 @@ function SidebarButton({ label, onActivate, showTooltip, leaveTooltip, blurToolt
 
 export default function AppSidebar({ screen, onNavigate, name, avatar, onUpdateName, onAvatar, onFeedback, onShowUsageNotes, onLogout }: Props) {
   const [expanded, setExpanded] = useState(() => {
-    try { return localStorage.getItem(SIDEBAR_STORAGE_KEY) !== 'collapsed'; }
+    try { return localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'expanded'; }
     catch { return false; }
   });
   const [accountOpen, setAccountOpen] = useState(false);
   const [tooltip, setTooltip] = useState<{ name: string; x: number; y: number } | null>(null);
   const tooltipTimer = useRef<ReturnType<typeof setTimeout>>();
-
-  useEffect(() => {
-    try { localStorage.setItem(SIDEBAR_STORAGE_KEY, expanded ? 'expanded' : 'collapsed'); }
-    catch { /* The sidebar still works when browser storage is unavailable. */ }
-  }, [expanded]);
 
   useEffect(() => () => clearTimeout(tooltipTimer.current), []);
 
@@ -88,7 +83,10 @@ export default function AppSidebar({ screen, onNavigate, name, avatar, onUpdateN
     clearTimeout(tooltipTimer.current);
     setTooltip(null);
     setAccountOpen(false);
-    setExpanded(value => !value);
+    const next = !expanded;
+    setExpanded(next);
+    try { localStorage.setItem(SIDEBAR_STORAGE_KEY, next ? 'expanded' : 'collapsed'); }
+    catch { /* The current session still remembers the choice. */ }
   }
 
   function openSettings() {
