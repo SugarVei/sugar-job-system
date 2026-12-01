@@ -277,6 +277,9 @@ export default function AppLayout({ children, onShowUsageNotes }: { children: Re
                   </button>
                 );
               })}
+              <button type="button" className="feedback-mobile-trigger btn-press" aria-haspopup="dialog" onClick={() => { setMobileMoreOpen(false); openCommandPalette(); }}>
+                <IconSearch size={20}/><span>快捷操作</span>
+              </button>
               <button type="button" className="feedback-mobile-trigger btn-press" aria-haspopup="dialog" onClick={onShowUsageNotes}>
                 <BookOpen size={20}/><span>使用提示</span>
               </button>
