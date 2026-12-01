@@ -72,7 +72,7 @@ export default function InterviewWeekGrid({ days, entries, onOpen, onCreate, onD
                   if (event.target === event.currentTarget) onCreate(day.set({ hour, minute: 0, second: 0, millisecond: 0 }));
                 }} title="双击空白处新增面试">
                 {targetSlot === slotKey && dragged?.interview_time && <span className="interview-drop-label">移至 {time(interviewDate(moveInterviewToHour(dragged.interview_time!, day, hour)))}</span>}
-                {events.map(({ ev, date }, eventIndex) => <button type="button" key={ev.id}
+                {events.map(({ ev, date }) => <button type="button" key={ev.id}
                   disabled={movingId === ev.id}
                   draggable={!movingId}
                   onDragStart={event => {
@@ -85,7 +85,7 @@ export default function InterviewWeekGrid({ days, entries, onOpen, onCreate, onD
                   onDragEnd={clearDrag}
                   onClick={() => { if (Date.now() >= suppressClickUntil.current) onOpen(ev); }}
                   style={paletteCardVariables(ev.id)}
-                  className={`interview-event-card tone-${(index + eventIndex) % 5}${events.length > 1 ? ' is-compact' : ''}${draggingId === ev.id ? ' is-dragging' : ''}${movingId === ev.id ? ' is-saving' : ''}`}
+                  className={`interview-event-card${events.length > 1 ? ' is-compact' : ''}${draggingId === ev.id ? ' is-dragging' : ''}${movingId === ev.id ? ' is-saving' : ''}`}
                   title={`${ev.company_name} · ${time(date)} · 拖动改期，单击查看详情`}>
                   <span className="interview-event-avatar" aria-hidden="true">{ev.company_name.trim().slice(0, 1) || '面'}</span>
                   <span className="interview-event-copy">

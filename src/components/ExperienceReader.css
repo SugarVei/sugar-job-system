@@ -34,7 +34,7 @@
 .experience-search input::-webkit-search-cancel-button { appearance: none; }
 .experience-search button { background: none; border: 0; min-width: 32px; height: 40px; display: grid; place-items: center; cursor: pointer; }
 .experience-reader select { min-width: 95px; max-width: 170px; padding: 0 7px; cursor: pointer; }
-.experience-reader :focus-visible, .interview-module-tabs :focus-visible, .experience-search:focus-within { outline: 2px solid var(--sugar-accent); outline-offset: 2px; }
+.experience-reader :focus-visible, .interview-module-tabs :focus-visible, .experience-search:focus-within { outline: 2px solid var(--sugar-focus, var(--sugar-accent)); outline-offset: 2px; }
 .experience-reader .experience-search input:focus-visible { outline: none; }
 .experience-grid { display: grid; grid-template-columns: clamp(230px, 24%, 290px) minmax(0, 1fr); align-items: start; gap: var(--sugar-space-4); }
 .experience-article, .experience-directory, .experience-empty {
@@ -60,7 +60,7 @@
 .experience-byline, .experience-metadata, .experience-source { flex-wrap: wrap; gap: 4px 12px; line-height: 1.6; color: var(--sugar-ink-tertiary); font-size: 13px; }
 .experience-byline:not(:empty), .experience-source { margin-top: 12px; }
 .experience-metadata { margin-top: 6px; }
-.experience-source a { display: inline-flex; align-items: center; gap: 2px; color: var(--sugar-accent); text-decoration: underline; text-underline-offset: 3px; }
+.experience-source a { display: inline-flex; align-items: center; gap: 2px; color: var(--sugar-auxiliary, var(--sugar-accent)); text-decoration: underline; text-underline-offset: 3px; }
 .experience-paper section { margin-top: 23px; }
 .experience-paper h3 { margin: 0 0 9px; color: var(--sugar-ink, #1d1d1f); font-size: 18px; font-weight: 650; }
 .experience-text, .experience-paper li, .experience-link-only { font-size: 16px; line-height: 1.75; color: var(--sugar-ink-secondary); }
@@ -95,4 +95,4 @@
   .experience-paper { padding: 21px 15px; }
   .experience-reader footer small { flex-basis: 100%; }
 }
-.experience-health { margin: 0 0 12px; color: var(--sugar-status-applied, #8a5a00); font-size: 14px; }
+.experience-health { margin: 0 0 12px; color: var(--sugar-status-warning, var(--sugar-status-applied)); font-size: 14px; }

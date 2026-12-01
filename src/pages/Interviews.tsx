@@ -20,13 +20,12 @@ import '../components/ExperienceReader.css';
 
 const TYPES: InterviewType[] = ['电话', '视频', '现场'];
 
-const EVENT_COLORS = [
-  { bg: '#ece8fb', bd: '#cfc6f2', ac: '#5a4fb0', sub: '#8076c4' },
-  { bg: '#fbeec2', bd: '#ecd17e', ac: '#7a5a12', sub: '#9a7d2a' },
-  { bg: '#dde8fb', bd: '#b3cbf0', ac: '#345b9a', sub: '#5c7fb5' },
-  { bg: '#dcebd5', bd: '#b4d9ab', ac: '#2f5d36', sub: '#4a7a51' },
-  { bg: '#fbe0d8', bd: '#f3b3a1', ac: '#a23d24', sub: '#bd6047' },
-];
+const INTERVIEW_EVENT = {
+  bg: 'var(--sugar-status-interview-bg)',
+  bd: 'var(--sugar-line)',
+  ac: 'var(--sugar-status-interview)',
+  sub: 'var(--sugar-ink-secondary)',
+};
 
 const empty: NewRecord<Interview> = {
   company_name: '',
@@ -314,13 +313,13 @@ export default function Interviews() {
       {activeModule === 'experience' ? <ExperienceReader /> : <>
       {focusDay && (
         <Modal open title="当天面试安排" onClose={() => setInterviewDateFilter(null)}>
-        <div style={{ ...CARD, padding: '14px 18px', borderRadius: 18, border: '1px solid #d8e8d2', background: '#f4faf1' }}>
+        <div style={{ ...CARD, padding: '14px 18px', borderRadius: 18, border: '1px solid var(--sugar-line)', background: 'var(--sugar-surface)' }}>
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div>
               <div style={{ fontFamily: 'Geist', fontWeight: 700, fontSize: 15 }}>
                 {focusDay.month} 月 {focusDay.day} 日面试
               </div>
-              <div style={{ fontSize: 12.5, color: '#6b665c', marginTop: 3 }}>
+              <div style={{ fontSize: 12.5, color: 'var(--sugar-muted)', marginTop: 3 }}>
                 来自总览日历 · 共 {dayList?.length ?? 0} 场
               </div>
             </div>
@@ -333,8 +332,7 @@ export default function Interviews() {
           </div>
           {dayList && dayList.length > 0 ? (
             <div className="flex flex-col gap-2" style={{ marginTop: 12 }}>
-              {dayList.map((ev, idx) => {
-                const col = EVENT_COLORS[idx % EVENT_COLORS.length];
+              {dayList.map((ev) => {
                 const t = interviewDate(ev.interview_time!);
                 return (
                   <button
@@ -349,21 +347,21 @@ export default function Interviews() {
                       gap: 12,
                       padding: '12px 14px',
                       borderRadius: 14,
-                      border: `1px solid ${col.bd}`,
-                      background: col.bg,
+                      border: `1px solid ${INTERVIEW_EVENT.bd}`,
+                      background: INTERVIEW_EVENT.bg,
                       textAlign: 'left',
                       cursor: 'pointer',
                     }}
                   >
                     <div>
-                      <div style={{ fontWeight: 700, color: col.ac }}>{ev.company_name} · {ev.round || '面试'}</div>
-                      <div style={{ fontSize: 12.5, color: col.sub, marginTop: 3 }}>
+                      <div style={{ fontWeight: 700, color: INTERVIEW_EVENT.ac }}>{ev.company_name} · {ev.round || '面试'}</div>
+                      <div style={{ fontSize: 12.5, color: INTERVIEW_EVENT.sub, marginTop: 3 }}>
                         {t.toFormat('HH:mm')}
                         {ev.position_name ? ` · ${ev.position_name}` : ''}
                         {ev.interview_type ? ` · ${ev.interview_type}` : ''}
                       </div>
                     </div>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: col.ac }}>查看详情</span>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: INTERVIEW_EVENT.ac }}>查看详情</span>
                   </button>
                 );
               })}
@@ -416,8 +414,7 @@ export default function Interviews() {
               <EmptyState text="本周暂无面试，点右上角新增。" actionLabel="新增面试" onAction={() => openCreate()} />
             ) : (
               <div className="flex flex-col gap-2">
-                {eventsByDay.flat().map(({ ev, date }, idx) => {
-                  const col = EVENT_COLORS[idx % EVENT_COLORS.length];
+                {eventsByDay.flat().map(({ ev, date }) => {
                   return (
                     <div
                       key={ev.id}
@@ -427,13 +424,13 @@ export default function Interviews() {
                         gap: 10,
                         padding: 12,
                         borderRadius: 13,
-                        background: col.bg,
-                        border: `1px solid ${col.bd}`,
+                        background: INTERVIEW_EVENT.bg,
+                        border: `1px solid ${INTERVIEW_EVENT.bd}`,
                       }}
                     >
                       <div style={{ minWidth: 0 }}>
-                        <button type="button" onClick={() => openDetails(ev)} style={{ display: 'block', border: 0, padding: 0, background: 'transparent', fontWeight: 700, color: col.ac, textAlign: 'left', cursor: 'pointer' }}>{ev.company_name}</button>
-                        <div style={{ fontSize: 12, color: col.sub, marginTop: 3 }}>
+                        <button type="button" onClick={() => openDetails(ev)} style={{ display: 'block', border: 0, padding: 0, background: 'transparent', fontWeight: 700, color: INTERVIEW_EVENT.ac, textAlign: 'left', cursor: 'pointer' }}>{ev.company_name}</button>
+                        <div style={{ fontSize: 12, color: INTERVIEW_EVENT.sub, marginTop: 3 }}>
                           {fmtMD(date)} {date.toFormat('HH:mm')}
                           {ev.position_name ? ` · ${ev.position_name}` : ''}
                         </div>
@@ -481,7 +478,7 @@ export default function Interviews() {
                   void del(editing);
                   setModalOpen(false);
                 }}
-                style={{ marginRight: 'auto', color: '#a23d24' }}
+                style={{ marginRight: 'auto', color: 'var(--sugar-status-danger)' }}
               >
                 删除
               </GhostButton>
@@ -533,11 +530,11 @@ const iconBtn: React.CSSProperties = {
   width: 34,
   height: 34,
   borderRadius: 10,
-  border: '1px solid #e4ddcf',
-  background: '#fffdf8',
+  border: '1px solid var(--sugar-line)',
+  background: 'var(--sugar-surface)',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
   cursor: 'pointer',
-  color: '#6b665c',
+  color: 'var(--sugar-muted)',
 };
