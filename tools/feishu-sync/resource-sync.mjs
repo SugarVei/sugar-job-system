@@ -4,9 +4,9 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 const [id, action = 'apply'] = process.argv.slice(2);
-if (!['company-catalog', 'interview-experiences'].includes(id) || !['preview', 'apply', 'failure'].includes(action)) throw new Error('INVALID_RESOURCE_COMMAND');
+if (!['company-catalog', 'interview-experiences', 'interview-questions'].includes(id) || !['preview', 'apply', 'failure'].includes(action)) throw new Error('INVALID_RESOURCE_COMMAND');
 const dir = process.env.FEISHU_SYNC_STATE_DIR || join(homedir(), '.sugar-job-system', 'feishu-sync');
-const source = id === 'interview-experiences' && action !== 'failure' ? JSON.parse(await readFile(join(dir, 'output', 'experiences.json'), 'utf8')) : {};
+const source = id !== 'company-catalog' && action !== 'failure' ? JSON.parse(await readFile(join(dir, 'output', id === 'interview-questions' ? 'questions.json' : 'experiences.json'), 'utf8')) : {};
 const endpoint = process.env.FEISHU_RESOURCE_SYNC_URL;
 if (!endpoint || new URL(endpoint).protocol !== 'https:') throw new Error('RESOURCE_ENDPOINT_NOT_CONFIGURED');
 const body = JSON.stringify({ resource_id: id, action, ...source });
@@ -17,4 +17,4 @@ const response = await fetch(endpoint, { method: 'POST', headers: { 'content-typ
 const result = await response.json();
 if (!response.ok || !result.ok) throw new Error(`RESOURCE_SYNC_FAILED:${result.error || response.status}`);
 console.log(JSON.stringify(result));
-if (process.env.GITHUB_STEP_SUMMARY) await writeFile(process.env.GITHUB_STEP_SUMMARY, `\n### 飞书同步状态\n\n资料：${id}；结果：${action}；面经：${result.count || 0} 篇。\n`, { flag: 'a' });
+if (process.env.GITHUB_STEP_SUMMARY) await writeFile(process.env.GITHUB_STEP_SUMMARY, `\n### 飞书同步状态\n\n资料：${id}；结果：${action}；文档条目：${result.count || 0} 篇。${result.changes ? ` 新增 ${result.changes.added}，修改 ${result.changes.updated}，源文档移除 ${result.changes.removedFromDocument}。` : ''}\n`, { flag: 'a' });

@@ -33,3 +33,42 @@ test('success writes one atomic snapshot, and failure preserves its data and suc
   assert.equal(writes[1].data, undefined);
   assert.equal(writes[1].last_success_at, undefined);
 });
+test('common questions publish by stable block ID, retain another document and survive a failed read', async () => {
+  const store = new Map<string, Record<string, unknown>>();
+  const db = (async (url, init) => {
+    const query = new URL(String(url)).searchParams;
+    const id = query.get('resource_id')?.replace(/^eq\./u, '');
+    const record = JSON.parse(String(init?.body || '{}'));
+    if (init?.method === 'POST') {
+      const key = record.resource_id;
+      const prefer = (init?.headers as Record<string, string>)?.prefer || '';
+      if (!store.has(key) || !prefer.includes('ignore-duplicates')) store.set(key, record);
+      return new Response(null, { status: 204 });
+    }
+    if (init?.method === 'PATCH' && id) {
+      store.set(id, { ...store.get(id), ...record });
+      return new Response(null, { status: 204 });
+    }
+    return Response.json(id && store.has(id) ? [store.get(id)] : []);
+  }) as typeof fetch;
+  const send = (overrides: Record<string, unknown>) => handleResourceSync(request(overrides), env, db);
+  const first = { ...article, group: '基础信息类', title: '如何准备？', answer: '资料原文一', intent: '了解准备过程', keyPoints: ['结合项目'], source: '《通用问题》' };
+  const common = { resource_id: 'interview-questions', sourceUrl: 'https://yal2at57cvq.feishu.cn/docx/demoDoc', articles: [first] };
+  assert.equal((await send({})).status, 200);
+  assert.equal((await send({ ...common, action: 'preview' })).status, 200);
+  assert.equal(store.size, 1);
+  assert.deepEqual((await (await send(common)).json()).changes, { added: 1, updated: 0, removedFromDocument: 0 });
+  assert.deepEqual((await (await send(common)).json()).changes, { added: 0, updated: 0, removedFromDocument: 0 });
+  assert.equal(store.size, 2);
+  const updated = { ...first, answer: '资料原文二' };
+  assert.deepEqual((await (await send({ ...common, articles: [updated] })).json()).changes, { added: 0, updated: 1, removedFromDocument: 0 });
+  const snapshot = store.get('interview-questions')!;
+  assert.deepEqual((snapshot.data as { articles: { answer: string; category: string; id: string }[] }).articles.map(x => [x.id, x.answer, x.category]), [[first.id, updated.answer, 'common']]);
+  assert.equal((await send({ ...common, articles: [] })).status, 400);
+  assert.equal((await send({ ...common, action: 'failure' })).status, 200);
+  const failed = store.get('interview-questions')!;
+  assert.equal(failed.status, 'error');
+  assert.deepEqual(failed.data, snapshot.data);
+  assert.equal(failed.last_success_at, snapshot.last_success_at);
+  assert.equal(store.get('interview-experiences')?.status, 'success');
+});
