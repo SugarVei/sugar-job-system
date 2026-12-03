@@ -1,18 +1,19 @@
 .action-queue {
-  --aq-surface: rgba(255, 255, 255, .62);
-  --aq-surface-solid: rgba(255, 255, 255, .92);
-  --aq-ink: #3a3340;
-  --aq-ink-2: #8d8398;
-  --aq-line: rgba(58, 51, 64, .09);
-  --aq-brand: #d97b93;
-  --aq-brand-deep: #c76680;
-  --aq-brand-soft: rgba(239, 190, 203, .35);
-  --qc-blue: rgba(228, 238, 250, .78); --ql-blue: rgba(126, 160, 205, .38); --qa-blue: rgba(126, 160, 205, .22); --qi-blue: #5878a8;
-  --qc-purple: rgba(238, 232, 250, .78); --ql-purple: rgba(156, 140, 205, .36); --qa-purple: rgba(156, 140, 205, .22); --qi-purple: #7a68ad;
-  --qc-mint: rgba(226, 244, 238, .78); --ql-mint: rgba(110, 180, 158, .34); --qa-mint: rgba(110, 180, 158, .2); --qi-mint: #4c8f78;
-  --qc-peach: rgba(252, 236, 232, .78); --ql-peach: rgba(226, 150, 132, .34); --qa-peach: rgba(226, 150, 132, .2); --qi-peach: #c07460;
-  --qc-sand: rgba(248, 240, 226, .78); --ql-sand: rgba(198, 168, 110, .36); --qa-sand: rgba(198, 168, 110, .22); --qi-sand: #9c8050;
-  --qc-slate: rgba(234, 236, 242, .78); --ql-slate: rgba(130, 140, 162, .36); --qa-slate: rgba(130, 140, 162, .22); --qi-slate: #66708a;
+  --aq-surface: color-mix(in srgb, var(--sugar-surface, #ffffff) 84%, transparent);
+  --aq-surface-fade: var(--sugar-surface, #ffffff);
+  --aq-surface-solid: color-mix(in srgb, var(--sugar-surface, #ffffff) 94%, transparent);
+  --aq-ink: var(--sugar-ink, #1f181b);
+  --aq-ink-2: var(--sugar-muted, #6e5b62);
+  --aq-line: color-mix(in srgb, var(--sugar-line, #e5d6dc) 82%, transparent);
+  --aq-brand: var(--sugar-accent, #9e3e56);
+  --aq-brand-deep: var(--sugar-accent, #9e3e56);
+  --aq-brand-soft: var(--sugar-accent-soft, #f6e3e8);
+  --qc-blue: linear-gradient(135deg, rgba(232, 242, 255, .94), rgba(217, 233, 254, .82)); --ql-blue: rgba(59, 130, 246, .24); --qa-blue: rgba(59, 130, 246, .15); --qi-blue: #1D56B3;
+  --qc-purple: linear-gradient(135deg, rgba(242, 236, 255, .94), rgba(231, 221, 253, .82)); --ql-purple: rgba(124, 92, 204, .24); --qa-purple: rgba(124, 92, 204, .15); --qi-purple: #5B3E9E;
+  --qc-mint: linear-gradient(135deg, rgba(229, 247, 239, .94), rgba(212, 240, 228, .82)); --ql-mint: rgba(36, 138, 96, .24); --qa-mint: rgba(36, 138, 96, .15); --qi-mint: #1B6B4A;
+  --qc-peach: linear-gradient(135deg, rgba(254, 240, 234, .94), rgba(251, 227, 217, .82)); --ql-peach: rgba(217, 114, 78, .24); --qa-peach: rgba(217, 114, 78, .15); --qi-peach: #A64B2A;
+  --qc-sand: linear-gradient(135deg, rgba(252, 245, 228, .94), rgba(247, 235, 207, .82)); --ql-sand: rgba(180, 132, 44, .26); --qa-sand: rgba(180, 132, 44, .15); --qi-sand: #8A6118;
+  --qc-slate: linear-gradient(135deg, rgba(237, 240, 247, .94), rgba(225, 230, 241, .82)); --ql-slate: rgba(100, 116, 145, .24); --qa-slate: rgba(100, 116, 145, .15); --qi-slate: #42526E;
   color: var(--aq-ink);
   width: 100%;
   min-width: 0;
@@ -20,6 +21,7 @@
 
 .action-queue[data-theme='dark'] {
   --aq-surface: rgba(46, 39, 54, .55);
+  --aq-surface-fade: rgba(46, 39, 54, .92);
   --aq-surface-solid: rgba(44, 38, 52, .96);
   --aq-ink: #f0eaf4;
   --aq-ink-2: #a89db2;
@@ -41,10 +43,12 @@
   min-width: 0;
   overflow: hidden;
   padding: clamp(18px, 3vw, 30px);
-  border: 1px solid var(--aq-line);
+  border: 1px solid color-mix(in srgb, #ffffff 66%, var(--sugar-line, #e5d6dc));
   border-radius: 26px;
   background: var(--aq-surface);
-  box-shadow: 0 18px 50px rgba(90, 70, 100, .08);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 88%), 0 12px 32px -16px color-mix(in srgb, var(--sugar-ink, #1f181b) 12%, transparent);
 }
 
 /* On the desktop dashboard, preserve the original shared row height with the calendar. */
@@ -115,17 +119,18 @@
   font-weight: 500;
 }
 .action-queue-add {
-  border: 0;
+  border: 1px solid color-mix(in srgb, #ffffff 18%, var(--aq-brand));
   border-radius: 999px;
   padding: 8px 16px;
-  color: #fff;
-  background: linear-gradient(135deg, #e793a8, #d97b93);
-  box-shadow: 0 4px 14px rgba(217, 123, 147, .32);
+  color: var(--sugar-on-accent, #fff);
+  background: linear-gradient(180deg, color-mix(in srgb, #ffffff 14%, var(--aq-brand)) 0%, var(--aq-brand) 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 26%), 0 4px 12px -2px color-mix(in srgb, var(--aq-brand) 28%, transparent);
   font-size: 13px;
   font-weight: 600;
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
 }
 .action-queue-ghost:hover { border-color: var(--aq-brand); color: var(--aq-ink); }
-.action-queue-add:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(217, 123, 147, .45); }
+.action-queue-add:hover { transform: translateY(-1px); filter: brightness(1.05); box-shadow: inset 0 1px 0 rgb(255 255 255 / 32%), 0 6px 16px -2px color-mix(in srgb, var(--aq-brand) 36%, transparent); }
 
 .action-queue-mask {
   position: relative;
@@ -147,8 +152,8 @@
   pointer-events: none;
   /* Overlay fades are cheaper than masking every animated row each frame. */
 }
-.action-queue-mask::before { left: 0; background: linear-gradient(to right, var(--aq-surface), transparent); }
-.action-queue-mask::after { right: 0; background: linear-gradient(to left, var(--aq-surface), transparent); }
+.action-queue-mask::before { left: 0; background: linear-gradient(to right, var(--aq-surface-fade), transparent); }
+.action-queue-mask::after { right: 0; background: linear-gradient(to left, var(--aq-surface-fade), transparent); }
 .action-queue-row { width: 100%; min-width: 0; max-width: 100%; overflow: hidden; padding: 5px 0; scrollbar-width: thin; contain: paint; }
 .action-queue-row::-webkit-scrollbar { height: 6px; }
 .action-queue-row::-webkit-scrollbar-thumb { border-radius: 3px; background: var(--aq-line); }
@@ -180,14 +185,14 @@
   border-radius: 18px;
   color: var(--aq-ink);
   background: var(--aq-card-bg);
-  box-shadow: 0 2px 10px rgba(90, 70, 100, .06);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 72%), 0 2px 10px -2px color-mix(in srgb, var(--sugar-ink, #1f181b) 7%, transparent);
   /* Backdrop blur on every moving card forces costly repaints while scrolling.
      The soft translucent card colors retain the same visual hierarchy without it. */
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 button.action-queue-card { font: inherit; text-align: left; cursor: pointer; transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
-button.action-queue-card:hover { transform: translateY(-4px); border-color: var(--aq-card-ink); box-shadow: 0 10px 24px rgba(90, 70, 100, .14); }
+button.action-queue-card:hover { transform: translateY(-4px); border-color: var(--aq-card-ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / 85%), 0 10px 24px -6px color-mix(in srgb, var(--sugar-ink, #1f181b) 14%, transparent); }
 .action-queue-card--blue { --aq-card-bg: var(--qc-blue); --aq-card-line: var(--ql-blue); --aq-card-avatar: var(--qa-blue); --aq-card-ink: var(--qi-blue); }
 .action-queue-card--purple { --aq-card-bg: var(--qc-purple); --aq-card-line: var(--ql-purple); --aq-card-avatar: var(--qa-purple); --aq-card-ink: var(--qi-purple); }
 .action-queue-card--mint { --aq-card-bg: var(--qc-mint); --aq-card-line: var(--ql-mint); --aq-card-avatar: var(--qa-mint); --aq-card-ink: var(--qi-mint); }
@@ -268,8 +273,8 @@ button.action-queue-card:hover { transform: translateY(-4px); border-color: var(
 .action-queue-drawer__actions { display: flex; gap: 10px; margin-top: auto; }
 .action-queue-drawer__primary,
 .action-queue-drawer__secondary { flex: 1; border-radius: 14px; padding: 12px 0; font-size: 14px; }
-.action-queue-drawer__primary { border: 0; color: #fff; background: linear-gradient(135deg, #e793a8, #d97b93); box-shadow: 0 4px 14px rgba(217, 123, 147, .32); font-weight: 600; }
-.action-queue-drawer__primary:hover { box-shadow: 0 6px 18px rgba(217, 123, 147, .45); }
+.action-queue-drawer__primary { border: 1px solid color-mix(in srgb, #ffffff 18%, var(--aq-brand)); color: var(--sugar-on-accent, #fff); background: linear-gradient(180deg, color-mix(in srgb, #ffffff 14%, var(--aq-brand)) 0%, var(--aq-brand) 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 26%), 0 4px 12px -2px color-mix(in srgb, var(--aq-brand) 28%, transparent); font-weight: 600; }
+.action-queue-drawer__primary:hover { filter: brightness(1.05); box-shadow: inset 0 1px 0 rgb(255 255 255 / 32%), 0 6px 16px -2px color-mix(in srgb, var(--aq-brand) 36%, transparent); }
 .action-queue-drawer__secondary { border: 1px solid var(--aq-line); color: var(--aq-ink); background: transparent; font-weight: 500; }
 .action-queue-drawer__secondary:hover { border-color: var(--aq-brand); }
 
@@ -300,4 +305,12 @@ button.action-queue-card:hover { transform: translateY(-4px); border-color: var(
   .action-queue-mask::after { display: none; }
   .action-queue-drawer-backdrop,
   .action-queue-drawer { animation: none; }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .action-queue-panel {
+    background: var(--sugar-surface, #ffffff);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
