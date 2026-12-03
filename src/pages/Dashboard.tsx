@@ -122,16 +122,12 @@ export default function Dashboard() {
       <div className="do-greeting">
         <div>
           <h2>{greetFor('dashboard', name).title}</h2>
-          <p>
-            {stats.dueSoon > 0
-              ? <>今天有 <b>{stats.dueSoon}</b> 件事临近截止，先把它们处理掉</>
-              : '近 3 天没有临近截止的投递，按自己的节奏推进就好'}
-          </p>
+          {stats.dueSoon > 0 && <p>3 天内截止 <b>{stats.dueSoon}</b> 条投递</p>}
         </div>
         <div className="do-greeting-actions">
           <WebsiteLike />
           {apps.length > 0 && (
-            <AIChatDialog systemPrompt={aiSystemPrompt} placeholder="问我任何关于你的投递情况的问题…" buttonLabel="AI 投递分析" />
+            <AIChatDialog systemPrompt={aiSystemPrompt} placeholder="输入投递问题…" buttonLabel="AI 投递分析" />
           )}
         </div>
       </div>
@@ -176,8 +172,6 @@ export default function Dashboard() {
         />
       </div>
 
-      <div className="do-zone">今天 · 要做的事</div>
-
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] items-stretch gap-5">
         <ActionQueueOrbit
           apps={activeApps}
@@ -216,12 +210,10 @@ export default function Dashboard() {
           </div>
           <div className="do-cal-legend">
             <span><i className="is-today" />今天</span>
-            <span><i className="is-event" />有面试 · 可点</span>
+            <span><i className="is-event" />有面试</span>
           </div>
         </section>
       </div>
-
-      <div className="do-zone">整体 · 投递进展</div>
 
       {appsLoading ? (
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] gap-5" role="status" aria-label="正在加载投递数据">
@@ -236,7 +228,7 @@ export default function Dashboard() {
       ) : apps.length === 0 ? (
         <section className="do-card do-empty">
           <span className="do-empty-icon"><IconOverview size={24} /></span>
-          <p>还没有投递数据，先去「投递记录」添加几条，这里会自动生成图表。</p>
+          <p>暂无投递记录</p>
           <button type="button" className="do-primary btn-press" onClick={() => navigate('applications')}>去投递记录</button>
         </section>
       ) : (

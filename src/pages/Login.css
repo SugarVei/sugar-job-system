@@ -33,7 +33,6 @@
 .sugar-auth .auth-art-name { pointer-events:none; position:absolute; top:50%; left:50%; transform:translate(-50%, -50%);
   font-family:Poppins,sans-serif; font-weight:700; font-size:10cqw; line-height:1; letter-spacing:-.075em; color:var(--auth-ink); }
 .sugar-auth .auth-art-name span {color:var(--auth-accent)}
-.sugar-auth .auth-art-caption {padding-left:clamp(4px,1vw,16px);font-size:13px;font-weight:500;letter-spacing:.02em;color:var(--auth-muted)}
 .sugar-auth .auth-panel { position:relative; display:grid; place-items:center; min-width:0; padding:58px clamp(24px,4vw,66px); }
 .sugar-auth .auth-stage { width:min(100%,410px); min-width:0; animation:auth-stage-in .35s var(--auth-ease) both; }
 .sugar-auth header {margin-bottom:26px}

@@ -30,7 +30,7 @@ export default function ApplicationDistributionCard({ applications }: { applicat
   return (
     <section className="do-card do-dist-card" aria-label="投递分布">
       <header className="do-card-head">
-        <div><h3>投递分布</h3><p>看清你主要投向了哪里、什么岗位、从哪个渠道</p></div>
+        <h3>投递分布</h3>
       </header>
       <MotionTabs value={dimension} onChange={setDimension} options={DIMENSIONS} label="投递分布维度" className="do-tabs" />
       {rows.length === 0 ? (
@@ -53,7 +53,7 @@ export default function ApplicationDistributionCard({ applications }: { applicat
               </button>
             ))}
           </div>
-          <p className="do-dist-foot">前 {topCount} 个{label}占全部投递的 <b>{topShare}%</b> · 点击条目可筛选投递记录</p>
+          <p className="do-dist-foot">前 {topCount} 个{label}占全部投递的 <b>{topShare}%</b></p>
         </>
       )}
     </section>

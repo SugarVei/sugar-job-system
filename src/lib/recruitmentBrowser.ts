@@ -43,12 +43,6 @@ export function inSection(record: RecruitmentRecord, section: Exclude<Recruitmen
 }
 
 export const beijingDateTime = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23' });
-const sourceKinds = { campus: '校招', internship: '实习', directory: '单位名录' } as const;
-const sourceOrder: RecruitmentKind[] = ['campus','internship','directory'];
-export function recruitmentFailureLabel(statuses: RecruitmentStatus[]) {
-  const failures = sourceOrder.filter(kind => statuses.some(s => s.kind === kind && s.status === 'error'));
-  return failures.length ? failures.map(kind => sourceKinds[kind]).join('、')+'更新暂不可用' : '';
-}
 function workbookDate(value?: string | null) {
   return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined;
 }
@@ -64,40 +58,6 @@ export function recordDateLabel(row: RecruitmentRecord) {
   if (label.includes('录入')) return '来源录入';
   if (label.includes('更新')) return '来源更新';
   return row.id.startsWith('archive:20261104:internship:') && !row.fields.sourceExportDate ? '来源录入' : '来源更新';
-}
-export function recruitmentSourceSummary(statuses: RecruitmentStatus[], records?: RecruitmentRecord[]) {
-  const ready = new Map(statuses.filter(s => Number(s.revision) > 0).map(s => [s.kind,s]));
-  const labels = new Map<string,Set<RecruitmentKind>>();
-  const manual = (date?: string) => '飞书工作簿 · 手动导入 · '+(date ? '导出于 '+date : '导出日期未记录');
-  const api = new Map<RecruitmentKind,string>();
-  for (const status of ready.values()) {
-    const time = Date.parse(status.last_success_at || '');
-    if (Number.isFinite(time)) api.set(status.kind, '飞书 API · 最近同步 '+beijingDateTime.format(time)+'（北京时间）');
-  }
-  function add(kind: RecruitmentKind, label: string) {
-    const kinds = labels.get(label);
-    if (kinds) kinds.add(kind);
-    else labels.set(label,new Set([kind]));
-  }
-  if (records?.length) {
-    for (const row of records) {
-      const date = recordExportDate(row,ready.get(row.kind));
-      if (date) add(row.kind,manual(date));
-      else if (/^archive:\d{8}:/.test(row.id)) add(row.kind,manual());
-      else if (/^archive:(excel-20260818|internship-audit-202608|organization-20260813):/.test(row.id)) add(row.kind,'历史资料 · 站内 2026 年 8 月存档');
-      else if (row.id.startsWith('archive:')) add(row.kind,'历史资料 · 存档日期未记录');
-      else add(row.kind,api.get(row.kind) || '飞书来源 · 同步时间未记录');
-    }
-  } else {
-    for (const status of ready.values()) {
-      const date = workbookDate(status.source_export_date);
-      add(status.kind,date ? manual(date) : api.get(status.kind) || manual());
-    }
-  }
-  if (!labels.size) return '尚无来源记录';
-  if (labels.size === 1) return [...labels.keys()][0];
-  return [...labels].map(([label,kinds]) => sourceOrder.filter(kind => kinds.has(kind))
-    .map(kind => sourceKinds[kind]).join('、')+'：'+label).join('；');
 }
 const DAY = 86400000;
 export function parsedDeadline(raw?: string) {

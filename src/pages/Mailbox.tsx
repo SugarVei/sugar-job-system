@@ -28,7 +28,6 @@ type ProviderOption = {
   id: MailboxProvider;
   label: string;
   short: string;
-  hint: string;
   placeholder: string;
   secretLabel: string;
   guide: string;
@@ -41,7 +40,6 @@ const PROVIDERS: ProviderOption[] = [
     id: 'netease163',
     label: '网易邮箱',
     short: '163',
-    hint: '163 / 126 / yeah',
     placeholder: 'you@163.com',
     secretLabel: '客户端授权码',
     guide: '设置 → POP3/SMTP/IMAP → 开启 IMAP → 生成客户端授权码',
@@ -51,7 +49,6 @@ const PROVIDERS: ProviderOption[] = [
     id: 'qq',
     label: 'QQ 邮箱',
     short: 'QQ',
-    hint: 'qq.com / foxmail',
     placeholder: 'you@qq.com',
     secretLabel: '授权码',
     guide: '设置 → 账户 → 开启 IMAP/SMTP → 生成授权码',
@@ -61,7 +58,6 @@ const PROVIDERS: ProviderOption[] = [
     id: 'gmail',
     label: 'Gmail',
     short: 'Gmail',
-    hint: '需开启两步验证',
     placeholder: 'you@gmail.com',
     secretLabel: '应用专用密码',
     guide: 'Google 账号 → 安全性 → 两步验证 → 应用专用密码',
@@ -71,7 +67,6 @@ const PROVIDERS: ProviderOption[] = [
     id: 'outlook',
     label: 'Outlook',
     short: 'Outlook',
-    hint: 'outlook / hotmail',
     placeholder: 'you@outlook.com',
     secretLabel: '应用密码 / 授权码',
     guide: 'Microsoft 账号安全设置中生成应用密码，并开启 IMAP',
@@ -81,7 +76,6 @@ const PROVIDERS: ProviderOption[] = [
     id: 'custom',
     label: '学校/其他',
     short: '自定义',
-    hint: '自填 IMAP 主机',
     placeholder: 'name@university.edu.cn',
     secretLabel: '邮箱密码或授权码',
     guide: '向学校网信办索取 IMAP 服务器地址（一般 SSL 端口 993）',
@@ -420,10 +414,9 @@ export default function Mailbox() {
                 {account && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#2f7a45', fontSize: 12.5, fontWeight: 700 }}><span style={{ width: 8, height: 8, borderRadius: 99, background: '#2f9b50' }} />已连接</span>}
                 {account && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--sugar-ink-tertiary)', fontSize: 12 }}><IconClock size={14} />{account.last_synced_at ? `同步于 ${new Date(account.last_synced_at).toLocaleString('zh-CN')}` : '尚未同步'}</span>}
               </div>
-              <div style={{ marginTop: 3, color: 'var(--sugar-ink-tertiary)', fontSize: 12 }}>
-                {account ? account.email : '支持网易、QQ、Gmail、Outlook 与学校邮箱'}
-                {total > 0 && ` · 共 ${total} 封 · 未读 ${unseen}`}
-              </div>
+              {account && <div style={{ marginTop: 3, color: 'var(--sugar-ink-tertiary)', fontSize: 12 }}>
+                {account.email}{total > 0 && ` · 共 ${total} 封 · 未读 ${unseen}`}
+              </div>}
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -444,7 +437,6 @@ export default function Mailbox() {
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div>
               <div style={{ fontSize: 15, fontWeight: 800 }}>{addingNew || !account ? '绑定邮箱' : '邮箱设置'}</div>
-              <div style={{ fontSize: 12, color: 'var(--sugar-ink-tertiary)', marginTop: 3 }}>授权信息已加密保存。更新账号时留空可继续使用已保存的授权码。</div>
             </div>
             {providerMeta.guideUrl && <a href={providerMeta.guideUrl} target="_blank" rel="noreferrer" style={{ fontSize: 12.5, fontWeight: 700, color: theme.accent }}>如何获取授权码 →</a>}
           </div>
@@ -462,14 +454,14 @@ export default function Mailbox() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2" style={{ marginTop: 12 }}>
             {PROVIDERS.map((p) => {
               const active = provider === p.id;
-              return <button key={p.id} type="button" onClick={() => setProvider(p.id)} className="btn-press" style={{ textAlign: 'left', borderRadius: 12, border: active ? '1.5px solid #1b1a17' : '1px solid #e8e0d2', background: active ? '#1b1a17' : '#fffdf8', color: active ? '#f4f1ea' : '#4a463e', padding: '9px 11px', cursor: 'pointer' }}><div style={{ fontSize: 12.5, fontWeight: 800 }}>{p.label}</div><div style={{ fontSize: 10.5, opacity: 0.75, marginTop: 2 }}>{p.hint}</div></button>;
+              return <button key={p.id} type="button" aria-pressed={active} onClick={() => setProvider(p.id)} className="btn-press" style={{ textAlign: 'left', borderRadius: 12, border: active ? '1.5px solid #1b1a17' : '1px solid #e8e0d2', background: active ? '#1b1a17' : '#fffdf8', color: active ? '#f4f1ea' : '#4a463e', padding: '9px 11px', cursor: 'pointer' }}><div style={{ fontSize: 12.5, fontWeight: 800 }}>{p.label}</div></button>;
             })}
           </div>
           <div style={{ marginTop: 10, padding: '9px 11px', borderRadius: 10, background: '#faf7f0', fontSize: 12, color: '#5d584d' }}><strong>{providerMeta.label}：</strong>{providerMeta.guide}</div>
           <FormError message={formError} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3" style={{ marginTop: 8 }}>
             <Field label="邮箱地址"><TextInput id="mailbox-email" value={email} onChange={(e) => { setEmail(e.target.value); if (addingNew || !account) { const detected = providerOfEmail(e.target.value); if (detected !== 'custom') setProvider(detected); } }} placeholder={providerMeta.placeholder} autoComplete="username" /></Field>
-            <Field label={providerMeta.secretLabel}><div style={{ position: 'relative' }}><TextInput type={showCode ? 'text' : 'password'} value={authCode} onChange={(e) => setAuthCode(e.target.value)} placeholder={providerMeta.secretLabel} autoComplete="current-password" style={{ paddingRight: 44 }} /><button type="button" onClick={() => setShowCode((v) => !v)} aria-label={showCode ? '隐藏' : '显示'} style={eyeButton}>{showCode ? <IconEyeOff size={16} /> : <IconEye size={16} />}</button></div></Field>
+            <Field label={providerMeta.secretLabel}><div style={{ position: 'relative' }}><TextInput type={showCode ? 'text' : 'password'} value={authCode} onChange={(e) => setAuthCode(e.target.value)} placeholder={account && !addingNew ? "留空沿用原授权码" : undefined} autoComplete="current-password" style={{ paddingRight: 44 }} /><button type="button" onClick={() => setShowCode((v) => !v)} aria-label={showCode ? '隐藏' : '显示'} style={eyeButton}>{showCode ? <IconEyeOff size={16} /> : <IconEye size={16} />}</button></div></Field>
             {provider === 'custom' && <><Field label="IMAP 服务器"><TextInput value={imapHost} onChange={(e) => setImapHost(e.target.value)} placeholder="imap.xxx.edu.cn" /></Field><Field label="端口（SSL）"><TextInput value={imapPort} onChange={(e) => setImapPort(e.target.value)} placeholder="993" /></Field></>}
           </div>
           <div className="flex flex-wrap gap-2" style={{ marginTop: 6 }}>
@@ -510,7 +502,7 @@ export default function Mailbox() {
               <div style={{ padding: 24 }}><EmptyState text="加载账号中…" /></div>
             ) : messages.length === 0 ? (
               <div style={{ padding: 24 }}>
-                <EmptyState text="还没有同步邮件。绑定后点「同步最近邮件」。" actionLabel="同步邮件" onAction={() => void fetchMail()} />
+                <EmptyState text="暂无同步邮件" actionLabel="同步邮件" onAction={() => void fetchMail()} />
               </div>
             ) : filtered.length === 0 ? (
               <div style={{ padding: 24 }}><EmptyState text="没有匹配的邮件。" /></div>
@@ -602,9 +594,7 @@ export default function Mailbox() {
         >
           {!selected ? (
             <div style={{ margin: 'auto', padding: 32, textAlign: 'center', color: 'var(--sugar-ink-tertiary)', fontSize: 13.5, lineHeight: 1.7 }}>
-              从左侧选择一封邮件阅读
-              <br />
-              正文将按接近网页邮箱的版式展示
+              选择邮件
             </div>
           ) : detailLoading ? (
             <div style={{ padding: 28 }}><EmptyState text="正在加载正文…" /></div>
@@ -620,7 +610,7 @@ export default function Mailbox() {
                 </div>
                 <h2 style={{ margin: '14px 0 0', fontSize: 19, fontWeight: 800, lineHeight: 1.35, color: '#1b1a17' }}>{selected.subject}</h2>
                 {interviewDb.error && <FormError message={`面试记录读取失败，请刷新后重试：${interviewDb.error}`} />}
-                  {selected.hasAttachment && <div style={{ marginTop: 6, color: '#89631c', fontSize: 11.5 }}>含附件（请到原邮箱网页端下载）</div>}
+                  {selected.hasAttachment && <div style={{ marginTop: 6, color: '#89631c', fontSize: 11.5 }}>请在原邮箱下载附件</div>}
                   {selectedAutoStatus && <p className="mail-source-status">{selectedAutoStatus.status === 'review' ? '需要确认后才能更新日历' : selectedAutoStatus.status === 'suppressed' ? '这场面试已删除，不会自动重新添加' : selectedAutoStatus.analysis?.action === 'cancel' ? '面试已取消，历史记录保留' : selectedAutoStatus.analysis?.action === 'reschedule' ? '已自动更新日历安排' : '已自动加入面试日历'}</p>}
                 <div className="grid grid-cols-1 sm:grid-cols-[repeat(3,minmax(0,1fr))_auto] gap-0" style={{ marginTop: 16, padding: '14px 14px', border: '1px solid #e8e0d2', borderRadius: 14, background: '#faf7f0' }}>
                   <SummaryCell icon={<IconInterviews size={16} />} label="面试时间" value={selectedSummary?.interviewTime || '查看邮件'} />

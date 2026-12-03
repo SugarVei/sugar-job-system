@@ -31,7 +31,7 @@ export default function StatusDistributionCard({ applications, activeStatus, onS
   return (
     <section className="do-card do-status-card" aria-label="状态分布">
       <header className="do-card-head">
-        <div><h3>状态分布</h3><p>点击任一状态，下方展开对应投递</p></div>
+        <h3>状态分布</h3>
       </header>
       <div className="do-status-body">
         <div className="do-donut" style={{ background: donut }}>
@@ -47,7 +47,6 @@ export default function StatusDistributionCard({ applications, activeStatus, onS
           ))}
         </div>
       </div>
-      {!activeStatus && <p className="do-status-hint">选一个状态，这里会列出对应的投递</p>}
       {activeStatus && (
         <div className="do-status-list">
           <div className="do-status-list-head">

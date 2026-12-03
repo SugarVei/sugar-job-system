@@ -29,8 +29,6 @@ html[data-sugar-theme=custom] .do-root{--do-ink:var(--sugar-ink);--do-muted:var(
 .do-kpi.is-alert .do-kpi-sub b{color:var(--sugar-status-danger)}
 
 /* 分区标题 */
-.do-zone{display:flex;align-items:center;gap:12px;margin-top:6px;font-size:12px;font-weight:600;letter-spacing:1px;color:var(--do-muted)}
-.do-zone:after{content:"";flex:1;height:1px;background:var(--do-line)}
 
 /* 卡片 */
 .do-card{min-width:0;background:var(--do-surface);border:1px solid var(--do-line);border-radius:var(--sugar-radius-lg);padding:24px 26px;box-shadow:0 9px 25px #72553a06}
@@ -90,7 +88,6 @@ html[data-sugar-theme=custom] .do-root{--do-ink:var(--sugar-ink);--do-muted:var(
 .do-status-row em{flex:none;font-style:normal;font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px}
 .do-status-more{margin-top:8px;font-size:11.5px;color:var(--do-muted)}
 .do-status-card{display:flex;flex-direction:column}
-.do-status-hint{flex:1;display:grid;place-items:center;min-height:64px;margin-top:16px;padding:12px;border:1px dashed var(--do-line);border-radius:16px;font-size:12px;color:var(--do-muted);text-align:center}
 @media(max-width:520px){.do-status-body{flex-direction:column}.do-status-legend{width:100%}}
 
 /* 投递分布 */
@@ -116,7 +113,7 @@ html[data-sugar-theme=custom] .do-root{--do-ink:var(--sugar-ink);--do-muted:var(
 .do-root .do-folder .recent-interview-folder .rif-header h2{color:var(--do-ink)}
 .do-root .do-folder .recent-interview-folder .rif-link{color:var(--do-accent)}
 .do-root .do-folder .recent-interview-folder button:focus-visible{outline-color:var(--do-accent)}
-.do-root .do-folder .recent-interview-folder .rif-intro,.do-root .do-folder .recent-interview-folder .rif-summary-rule,.do-root .do-folder .recent-interview-folder .rif-caption-desc,.do-root .do-folder .recent-interview-folder .rif-pagination,.do-root .do-folder .recent-interview-folder .rif-empty-hint{color:var(--do-muted)}
+.do-root .do-folder .recent-interview-folder .rif-pagination,.do-root .do-folder .recent-interview-folder .rif-empty-hint{color:var(--do-muted)}
 .do-root .do-folder .recent-interview-folder .rif-summary-options{background:var(--do-tint);border-color:transparent}
 .do-root .do-folder .recent-interview-folder .rif-summary-options button{color:var(--do-muted)}
 .do-root .do-folder .recent-interview-folder .rif-summary-options button[aria-pressed=true]{background:var(--do-surface);color:var(--do-ink)}

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, BookOpen, Building2, ChevronLeft, ChevronRight, CircleAlert, Clock3, Filter, GraduationCap, Landmark, MapPin, RefreshCw, Search, X } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Building2, ChevronLeft, ChevronRight, CircleAlert, Filter, GraduationCap, Landmark, MapPin, RefreshCw, Search, X } from 'lucide-react';
 import { useAppShell } from '../contexts/AppShellContext';
 import { useRecruitmentFeed } from '../hooks/useRecruitmentFeed';
 import { archivedRecruitment } from '../lib/recruitmentArchive';
 import {
-  deadlineDisplay, facetValues, filters, inSection, queryRecords, recordDateLabel, recordExportDate, recruitmentFailureLabel, recruitmentSourceSummary, safeSourceLink, sourceDateText,
+  deadlineDisplay, facetValues, filters, inSection, queryRecords, recordDateLabel, recordExportDate, safeSourceLink, sourceDateText,
   type Facet, type RecruitmentRecord, type RecruitmentSection, type Selection,
 } from '../lib/recruitmentBrowser';
 import './RecruitmentBrowser.css';
@@ -92,7 +92,6 @@ function SourceList({section,units,initialCompany,recordId,feed}: BrowserProps &
   const loading = feed.loading && !hasData;
   const rows = hasData ? feed.snapshot.rows : archivedRecruitment;
   const records = useMemo(() => rows.filter(row => inSection(row,section,units)),[rows,section,units]);
-  const archived = records.length ? records.every(row => row.id.startsWith('archive:') || row.fields.sourceExportDate) : !hasData;
   const directoryCount = useMemo(() => section === 'public-sector' ? rows.filter(r=>inSection(r,section,true)).length : 0,[section,rows]);
   const options = useMemo(() => {
     return (Object.keys(filters) as Facet[]).map(key => {
@@ -121,18 +120,9 @@ function SourceList({section,units,initialCompany,recordId,feed}: BrowserProps &
     if (openedHere.current) { openedHere.current=false; window.history.back(); }
     else window.location.replace(routeFor(section)+(units?'/units':''));
   },[section,units]);
-  const directoryContributes = units || records.some(row => row.kind === 'directory');
-  const failureLabel = recruitmentFailureLabel(feed.health.filter(s => relevant(s.kind) && (s.kind !== 'directory' || directoryContributes)));
   const displayedStatuses = feed.pending ? feed.snapshot.statuses : feed.health;
-  const sourceSummary = useMemo(() => recruitmentSourceSummary(displayedStatuses.filter(s =>
-    section === 'campus' ? s.kind === 'campus' : units ? s.kind === 'directory' : s.kind !== 'directory' || directoryContributes
-  ),records),[section,units,directoryContributes,displayedStatuses,records]);
-  const title = sections.find(item=>item.key===section)!.label;
   const changePage = (next:number) => { setPage(next); scroll.current?.scrollTo({top:0}); };
   return <div className="jobs-scroll scrolly" ref={scroll}>
-    <header className="jobs-heading"><div><h2>{title}</h2>
-      <p>{section === 'campus' ? '按原公告浏览校园招聘岗位与批次。' : section === 'internships' ? '按公司、岗位和城市查找实习机会。' : '查看有来源的招聘公告，或查找单位与招聘平台。'}</p>
-    </div></header>
     {section === 'public-sector' && <div className="jobs-subnav" aria-label="资料类型">
       <button type="button" aria-pressed={!units} onClick={()=>switchView('jobs')}>招聘信息</button>
       <button type="button" aria-pressed={units} onClick={()=>switchView('units')}>单位名录{!loading && <span>{directoryCount.toLocaleString()}</span>}</button>
@@ -148,12 +138,8 @@ function SourceList({section,units,initialCompany,recordId,feed}: BrowserProps &
         </select></label>)}</div>}
       {hasFilters && <div className="jobs-chips">{company && <button type="button" onClick={()=>{removeCompany();setPage(0);}}>{company}<X size={13}/></button>}{selected.map(([k,v])=><button key={k} type="button" aria-label={'移除'+filters[k as Facet]+'筛选 '+v} onClick={()=>{setSelection({...selection,[k]:''});setPage(0);}}>{v}<X size={13}/></button>)}<button type="button" onClick={reset}>清空条件</button></div>}
     </section>
-    <div className="jobs-health" role="status">
-      {feed.error || failureLabel ? <CircleAlert size={15}/> : <Clock3 size={15}/>}
-      <span>{loading ? '正在读取站内数据…' : sourceSummary}
-      {!loading && (feed.error || failureLabel) && ' · '+(feed.error ? '站内数据读取暂不可用' : failureLabel)}{archived && !loading && ' · 当前状态以原公告为准'}</span>
-      {feed.pending ? <button type="button" onClick={()=>void feed.refresh()}>有新内容，更新结果</button> : feed.error && <button type="button" onClick={()=>void feed.refresh()}><RefreshCw size={13}/>重试</button>}
-    </div>
+    {feed.pending ? <div className="jobs-health" role="status"><button type="button" onClick={()=>void feed.refresh()}>更新结果</button></div> :
+      !loading && feed.error && <div className="jobs-health" role="status"><CircleAlert size={15} aria-hidden="true" />招聘资料加载失败<button type="button" onClick={()=>void feed.refresh()}><RefreshCw size={13} aria-hidden="true" />重试</button></div>}
     <div className="jobs-results-head"><div className="jobs-counts"><h3>{units ? '单位与平台' : showingCompanies ? '公司' : '招聘记录'} <span>{loading?'…':total.toLocaleString()}</span></h3>{!units && !loading && <button type="button" aria-pressed={showingCompanies} onClick={()=>{setGrouped(!grouped);setPage(0);}}>{showingCompanies ? '查看招聘记录' : '按公司浏览 · '+groups.length.toLocaleString()+' 家'}</button>}</div>
       <label className="jobs-sort"><span className="sr-only">结果排序</span><select aria-label="结果排序" value={activeSort} onChange={e=>{setSort(e.target.value);setPage(0);}}>
         {Object.entries(sortLabels).filter(([key])=>!units||key!=='deadline').map(([key,label])=><option key={key} value={key}>{label}</option>)}
@@ -230,18 +216,18 @@ function RecordDialog({row,exportDate,now,onClose}: {row?:RecruitmentRecord;expo
     ['企业性质',f.nature],['行业',f.industry],['工作地点',f.city],['学历',f.education],['届次',f.cohort],['批次',f.batch],
     ['截止信息',!unit && row ? deadlineDisplay(row,now).text : ''],['薪资',f.salary],['到岗时间',f.startDate],['每周天数',f.daysPerWeek],['转正机会',f.conversion],
     [row ? recordDateLabel(row) : '来源更新',sourceDateText(f.updatedDate)],['资料核查',sourceDateText(f.checkedDate)],['资料来源',f.sourceLabel],
-    ['工作簿导入',exportDate ? '手动导入 · 导出于 '+exportDate : ''],
+    ['工作簿导出日期',exportDate],
   ].filter(([,value])=>value);
   return <dialog className="jobs-dialog" ref={dialog} aria-labelledby="jobs-detail-title" onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===e.currentTarget) onClose();}}>
     <div className="jobs-dialog-inner"><header><h2 id="jobs-detail-title">{f.company || f.title || '未找到这条记录'}</h2><button type="button" aria-label="关闭详情并返回列表" onClick={onClose} autoFocus><X size={19}/></button></header>
     {row ? <><div className="jobs-dialog-body">
       {f.title && f.title!==f.company && <h3>{f.title}</h3>}{f.roles && <section><h3>招聘岗位</h3><p>{f.roles}</p></section>}
-      {unit && <p className="jobs-detail-note">此条为单位或招聘平台资料，暂无对应的可核实在招公告。</p>}
+      {unit && <p className="jobs-detail-note">暂无可核实的招聘公告</p>}
       {f.sourceNote && <p>{f.sourceNote}</p>}
       <dl>{details.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
       {f.linkState && <p className="jobs-detail-note">{f.linkState}</p>}
       {!unit && !safeSourceLink(f.applyUrl) && <p className="jobs-detail-note">投递方式请查阅原公告。</p>}
-      {unit && !safeSourceLink(f.officialUrl) && <p className="jobs-detail-note">资料未提供可打开的单位网站。</p>}
-    </div><footer><ExternalLink value={f.applyUrl}>投递入口</ExternalLink><ExternalLink value={f.officialUrl}>{unit?'单位网站':'公告或招聘入口'}</ExternalLink><ExternalLink value={f.sourceUrl}>资料来源</ExternalLink></footer></> : <p>这条资料可能已归档，或当前无权读取。</p>}
+      {unit && !safeSourceLink(f.officialUrl) && <p className="jobs-detail-note">暂无单位网站</p>}
+    </div><footer><ExternalLink value={f.applyUrl}>投递入口</ExternalLink><ExternalLink value={f.officialUrl}>{unit?'单位网站':'公告或招聘入口'}</ExternalLink><ExternalLink value={f.sourceUrl}>资料来源</ExternalLink></footer></> : <p>资料已归档或无权查看。</p>}
     </div></dialog>;
 }

@@ -271,16 +271,7 @@ export default function ResumeAssistant() {
           <>
             <section className="hero">
               <div className="hero-copy">
-                <h2>
-                  简历填一次，
-                  <br />
-                  网申轻松一点。
-                </h2>
-                <p>
-                  配置自己的标准简历和 API Key，即可辅助填写招聘网页，
-                  <br className="desktop-break" />
-                  填完后由你核对并提交。
-                </p>
+                <h2>用简历填写网申</h2>
                 <div className="hero-actions">
                   <button className="button outline" onClick={() => guide()}>
                     查看安装教程
@@ -289,7 +280,7 @@ export default function ResumeAssistant() {
                     className="text-button strong"
                     onClick={() => setTab("操作演示")}
                   >
-                    试试操作演示 <ArrowRight size={16} />
+                    操作演示 <ArrowRight size={16} />
                   </button>
                 </div>
               </div>
@@ -297,7 +288,7 @@ export default function ResumeAssistant() {
             </section>
             <section className="quick-start surface">
               <div className="section-header">
-                <h2>第一次使用，从这四步开始</h2>
+                <h2>快速开始</h2>
                 <button className="text-button" onClick={() => guide()}>
                   查看完整教程 <ArrowRight size={16} />
                 </button>
@@ -322,7 +313,7 @@ export default function ResumeAssistant() {
           <>
             <div className="view-heading">
               <div>
-                <h2>跟着步骤，装好就能用</h2>
+                <h2>安装与配置</h2>
               </div>
               <BrowserSwitch browser={browser} setBrowser={setBrowser} />
             </div>
@@ -525,7 +516,7 @@ export default function ResumeAssistant() {
           <>
             <div className="view-heading">
               <div>
-                <h2>打开网申表单，体验一次填写</h2>
+                <h2>网申填表示范</h2>
               </div>
               <button
                 className="text-button"
@@ -654,7 +645,7 @@ export default function ResumeAssistant() {
                       </>
                     )}
                   </button>
-                  <p>附件和验证码需要你自己处理，核对后再手动提交。</p>
+                  <p>自行上传附件、填写验证码并提交。</p>
                 </div>
               </section>
             </div>
@@ -664,7 +655,7 @@ export default function ResumeAssistant() {
           <>
             <div className="faq-heading">
               <div>
-                <h2>把疑问，留在开始之前</h2>
+                <h2>常见问题</h2>
               </div>
               <div className="faq-search">
                 <Search size={17} />
@@ -746,7 +737,6 @@ export default function ResumeAssistant() {
                   <div className="no-results">
                     <Search size={26} />
                     <h3>没有找到匹配的问题</h3>
-                    <p>试试「安装」「API」「附件」等关键词。</p>
                     <button
                       className="text-button"
                       onClick={() => {
@@ -814,7 +804,7 @@ export default function ResumeAssistant() {
             </div>
           ) : modal.kind === "copy" ? (
             <div className="modal-body">
-              <p>浏览器未开放剪贴板权限，请选中并复制下方地址：</p>
+              <p>请手动复制地址：</p>
               <input
                 className="fallback-copy"
                 readOnly

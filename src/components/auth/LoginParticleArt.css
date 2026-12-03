@@ -32,13 +32,6 @@ main.sugar-auth {
   color: var(--auth-ink);
   text-shadow: 0 0 6px var(--auth-panel), 0 0 12px var(--auth-panel);
 }
-.sugar-auth .auth-particle-shell .auth-art-caption {
-  width: fit-content;
-  border-radius: 99px;
-  padding: 4px 12px;
-  color: var(--auth-muted);
-  background: var(--auth-panel);
-}
 .sugar-auth .auth-particle-shell .auth-panel {
   align-self: center;
   min-height: min(680px, calc(100svh - 2 * var(--auth-page-y)));
@@ -65,7 +58,6 @@ main.sugar-auth {
     padding: 0 0 10px;
     grid-template-rows: minmax(0, 1fr);
   }
-  .sugar-auth .auth-particle-shell .auth-art-caption { display: none; }
   .sugar-auth .auth-particle-shell .auth-orbit--outer { --bean-size: 15%; }
   .sugar-auth .auth-particle-shell .auth-orbit--inner { --bean-size: 29%; }
   .sugar-auth .auth-particle-shell .auth-panel { min-height: 0; }

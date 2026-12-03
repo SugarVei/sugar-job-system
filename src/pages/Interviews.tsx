@@ -112,7 +112,7 @@ export default function Interviews() {
 
   useEffect(() => {
     setHeaderChrome({
-      title: activeModule === 'experience' ? '面试经验分享' : '面试日历',
+      title: '面试',
       searchPlaceholder: activeModule === 'calendar' ? '搜索公司、岗位…' : null,
       showAdd: activeModule === 'calendar',
       contentScroll: activeModule === 'experience' || !desktopCalendar,
@@ -320,7 +320,7 @@ export default function Interviews() {
                 {focusDay.month} 月 {focusDay.day} 日面试
               </div>
               <div style={{ fontSize: 12.5, color: 'var(--sugar-muted)', marginTop: 3 }}>
-                来自总览日历 · 共 {dayList?.length ?? 0} 场
+                共 {dayList?.length ?? 0} 场
               </div>
             </div>
             <div className="flex gap-2">
@@ -367,7 +367,7 @@ export default function Interviews() {
               })}
             </div>
           ) : (
-            <div style={{ fontSize: 13, color: 'var(--sugar-ink-tertiary)', marginTop: 10 }}>这天还没有面试安排。</div>
+            <div style={{ fontSize: 13, color: 'var(--sugar-ink-tertiary)', marginTop: 10 }}>当天暂无面试</div>
           )}
         </div>
         </Modal>

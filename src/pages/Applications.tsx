@@ -118,7 +118,7 @@ function errorText(error: unknown) {
 
 function filterLabel(filter: ApplicationsListFilter): string {
   if (filter === 'all') return '全部状态';
-  if (filter === 'active') return '进行中（未关闭）';
+  if (filter === 'active') return '进行中';
   return filter;
 }
 
@@ -345,16 +345,6 @@ export default function Applications() {
           {overdueCount > 0 && (
             <span style={{ color: '#a23d24', fontWeight: 700 }}>逾期 {overdueCount}</span>
           )}
-          {applicationsFilter !== 'all' && (
-            <button
-              type="button"
-              onClick={() => setApplicationsFilter('all')}
-              className="btn-press"
-              style={{ border: 'none', background: 'none', color: theme.accent, fontWeight: 700, cursor: 'pointer', fontSize: 13 }}
-            >
-              清除筛选
-            </button>
-          )}
         </div>
         <div className="applications-view-controls">
           <MotionTabs className="applications-view-switch" label="投递记录视图" value={viewMode} onChange={setViewMode} options={[{ value: 'overview', label: '数据概览' }, { value: 'list', label: '列表视图' }, { value: 'kanban', label: '看板视图' }]} />
@@ -424,7 +414,7 @@ export default function Applications() {
           }}
         >
           <span>
-            当前筛选：<strong>{filterLabel(applicationsFilter)}</strong>
+            <strong>{filterLabel(applicationsFilter)}</strong>
           </span>
           <button
             type="button"
@@ -720,7 +710,7 @@ export default function Applications() {
             <TextArea
               value={form.jd_text ?? ''}
               onChange={(event) => setForm({ ...form, jd_text: event.target.value })}
-              placeholder="粘贴岗位 JD 原文，方便后续复盘和 AI 分析"
+              placeholder="粘贴岗位描述"
             />
           </Field>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3">
@@ -753,9 +743,6 @@ export default function Applications() {
               placeholder="记录人工或 AI 分析结果"
             />
           </Field>
-          <div style={{ fontSize: 12, color: 'var(--sugar-ink-tertiary)', marginBottom: 14, lineHeight: 1.55 }}>
-            可在此粘贴 JD 原文与关键词，匹配分可手动填写；简历库中也可对照岗位优化版本。
-          </div>
         </div>
         <div
           style={{

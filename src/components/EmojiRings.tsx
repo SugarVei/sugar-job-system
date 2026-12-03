@@ -37,6 +37,5 @@ export default function EmojiRings() {
         <div className="auth-art-name">Sugar<span>.</span></div>
       </div>
     </div>
-    <div className="auth-art-caption">Sugar · 让求职更有节奏</div>
   </>;
 }

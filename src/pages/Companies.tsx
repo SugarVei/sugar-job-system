@@ -174,7 +174,7 @@ export default function Companies() {
           {companyRows.length > 0 && (
             <AIChatDialog
               systemPrompt={aiSystemPrompt}
-              placeholder="问我关于你的目标公司分析…"
+              placeholder="输入公司或问题…"
               buttonLabel="🤖 AI 分析"
             />
           )}
@@ -193,7 +193,7 @@ export default function Companies() {
         <EmptyState text="加载中..." />
       ) : filtered.length === 0 ? (
         <EmptyState
-          text={companyRows.length === 0 ? '还没有已投递公司，新增投递后会自动出现在这里' : '没有符合条件的公司'}
+          text={companyRows.length === 0 ? '暂无已投递公司' : '没有符合条件的公司'}
           actionLabel={companyRows.length === 0 ? '新增投递' : undefined}
           onAction={companyRows.length === 0 ? () => setScreen('applications') : undefined}
         />

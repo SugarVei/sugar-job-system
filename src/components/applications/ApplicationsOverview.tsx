@@ -79,23 +79,22 @@ export default function ApplicationsOverview({ applications, allApplications, in
   const rows = sorted.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
   const metrics = [
     { label: '累计投递', value: summary.applied, detail: `${summary.companies} 家公司`, title: '当前筛选中的投递记录，不含待投递；同公司多个岗位分别计数', icon: <IconResumes size={29} />, color: '#4c7b54', bg: '#e7f2e3' },
-    { label: '面试进行中', value: summary.interviewing, detail: 'AI面 · HR面 · 一面 · 二面', title: '当前处于 AI面、HR面、一面、二面的投递记录数', icon: <PeopleIcon />, color: '#3f75ed', bg: '#e5effc' },
-    { label: '获得 Offer', value: summary.offers, detail: '当前投递结果', title: '当前状态为 Offer 的投递记录数', icon: <IconTrophy size={29} />, color: '#397b21', bg: '#e6f4df' },
-    { label: '待跟进', value: summary.followUp, detail: '等待下一次推进', title: '当前状态为待跟进的投递记录数', icon: <IconClock size={29} />, color: '#ce6508', bg: '#fff0dc' },
+    { label: '面试进行中', value: summary.interviewing, title: '当前处于 AI面、HR面、一面、二面的投递记录数', icon: <PeopleIcon />, color: '#3f75ed', bg: '#e5effc' },
+    { label: '获得 Offer', value: summary.offers, title: '当前状态为 Offer 的投递记录数', icon: <IconTrophy size={29} />, color: '#397b21', bg: '#e6f4df' },
+    { label: '待跟进', value: summary.followUp, title: '当前状态为待跟进的投递记录数', icon: <IconClock size={29} />, color: '#ce6508', bg: '#fff0dc' },
   ];
 
   return <div className="applications-overview">
     <section className="ao-metrics" aria-label="投递统计">
       {metrics.map((metric, index) => <article className="ao-card ao-metric" key={metric.label} style={paletteCardStyle(index)} title={metric.title}>
         <div className="ao-metric-icon" style={{ color: paletteAccent(index, metric.color), background: paletteTint(index, metric.bg) }} aria-hidden="true">{metric.icon}</div>
-        <div className="ao-metric-copy"><h2>{metric.label}</h2><div className="ao-metric-value">{metric.value}<span>{metric.detail}</span></div></div>
+        <div className="ao-metric-copy"><h2>{metric.label}</h2><div className="ao-metric-value">{metric.value}{metric.detail && <span>{metric.detail}</span>}</div></div>
       </article>)}
     </section>
 
     <div className="ao-middle">
       <section className="ao-card ao-pipeline" aria-labelledby="ao-pipeline-title">
         <h2 id="ao-pipeline-title">投递进度</h2>
-        <p className="ao-subtitle">各阶段当前记录数，点击查看对应投递</p>
         <div className="ao-stages" aria-label="投递阶段分布">
           {summary.stages.map(({ status, count }, index) => <button type="button" key={status}
             className="ao-stage" style={{ '--stage-color': STAGE_COLORS[index] } as CSSProperties}
@@ -114,7 +113,7 @@ export default function ApplicationsOverview({ applications, allApplications, in
         <div className="ao-section-heading"><h2 id="ao-activity-title">面试动态</h2><button className="ao-text-button" type="button" onClick={() => navigate('interviews', { query: '', interviewDate: null })}>查看更多<IconChevronRight size={14} /></button></div>
         {interviewsLoading ? <p className="ao-inline-empty" role="status">正在加载面试安排…</p>
           : interviewsError ? <div className="ao-inline-empty" role="alert">面试安排加载失败<button type="button" className="ao-text-button" onClick={() => void onRefreshInterviews()}>重试</button></div>
-          : activity.length === 0 ? <p className="ao-inline-empty">暂无与当前投递匹配的面试安排</p>
+          : activity.length === 0 ? <p className="ao-inline-empty">暂无匹配的面试</p>
           : <ol className="ao-timeline">{activity.map((interview, index) => <li key={interview.id} style={{ '--event-color': paletteChart(interview.id, ['#5286f5', '#56babc', '#73b773'][index]) } as CSSProperties}>
             <button type="button" className="ao-event" onClick={() => navigate('interviews', { query: interview.company_name, interviewDate: null })}>
               <div className="ao-event-copy"><strong>{interview.company_name}{interview.position_name ? ` · ${interview.position_name}` : ''}</strong>
@@ -128,8 +127,7 @@ export default function ApplicationsOverview({ applications, allApplications, in
     <ApplicationTrend applications={applications} />
     <section className="ao-card ao-companies" aria-labelledby="ao-companies-title">
       <h2 id="ao-companies-title">公司与岗位进展</h2>
-      <p className="ao-subtitle">按公司和岗位查看投递进展</p>
-      {rows.length === 0 ? <div className="ao-empty"><p>{hasRecords ? '没有符合当前筛选条件的投递记录' : '还没有投递记录，添加第一家公司开始记录吧'}</p>{!hasRecords && <button type="button" className="ao-page-button" onClick={onCreate}>新增投递</button>}</div>
+      {rows.length === 0 ? <div className="ao-empty"><p>{hasRecords ? '暂无匹配的投递' : '暂无投递记录'}</p>{!hasRecords && <button type="button" className="ao-page-button" onClick={onCreate}>新增投递</button>}</div>
         : <>
           <div className="ao-table-scroll" tabIndex={0} role="region" aria-label="公司与岗位进展表格">
             <table className="ao-table"><thead><tr><th scope="col">公司</th><th scope="col">岗位</th><th scope="col">当前进度</th><th scope="col">下一步</th><th scope="col">最近更新</th></tr></thead>

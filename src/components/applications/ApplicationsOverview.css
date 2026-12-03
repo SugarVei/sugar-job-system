@@ -14,7 +14,6 @@
 .ao-middle { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr); gap: 18px; }
 .ao-pipeline, .ao-activity, .ao-companies { padding: 22px 24px; }
 .ao-pipeline h2, .ao-activity h2, .ao-companies h2 { font-size: 19px; line-height: 1.4; font-weight: 700; margin: 0; }
-.ao-subtitle { color: var(--ao-muted); font-size: 13px; line-height: 1.5; margin: 4px 0 0; }
 .ao-stages { display: flex; padding: 22px 0 0; }
 .ao-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 80px; padding: 12px 5px 12px 15px; border: 0; background: var(--stage-color); color: #252820; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 14px 50%); font-size: 12px; transition: filter .15s; }
 .ao-stage:first-child { padding-left: 5px; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 12px 50%); }
@@ -79,5 +78,5 @@
   .ao-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }.ao-metric { min-height: 106px; padding: 14px 12px; gap: 9px; }.ao-metric-icon { width: 36px; height: 36px; }.ao-metric-icon svg { width: 21px; height: 21px; }.ao-metric h2 { font-size: 12px; }.ao-metric-value { font-size: 27px; gap: 4px; }.ao-metric-value span { font-size: 10px; }
   .ao-card { border-radius: 18px; }.ao-pipeline, .ao-activity, .ao-companies { padding: 18px 16px; }.ao-middle { gap: 14px; }.ao-pipeline h2, .ao-activity h2, .ao-companies h2 { font-size: 17px; }
   .ao-stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px 0; }.ao-stage { height: 68px; font-size: 11px; gap: 6px; }.ao-stage strong { font-size: 17px; }.ao-other-stages { gap: 10px 13px; }
-  .ao-event-copy strong { font-size: 12px; }.ao-subtitle { font-size: 12px; }.ao-pagination { flex-wrap: wrap; }.ao-pagination > div { gap: 10px; }
+  .ao-event-copy strong { font-size: 12px; }.ao-pagination { flex-wrap: wrap; }.ao-pagination > div { gap: 10px; }
 }

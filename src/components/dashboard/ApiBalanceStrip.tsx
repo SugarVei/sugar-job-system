@@ -58,7 +58,7 @@ export default function ApiBalanceStrip() {
   const hhmm = (d: Date) => `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`;
 
   let detail;
-  if (!apiKey) detail = <span>请在侧边栏「⚙️ AI 设置」中配置 {provider.label} 的 API Key，即可在此查看余额</span>;
+  if (!apiKey) detail = <span>请在 AI 设置中添加 API Key</span>;
   else if (!provider.supportsBalance) detail = <span>该服务商不提供余额查询 API</span>;
   else if (error) detail = <span className="do-strip-error">{error}</span>;
   else if (balance) detail = <>

@@ -11,7 +11,7 @@ import './Login.css';
 
 type Screen = LoginRoute | 'choose' | 'signup' | 'forgot';
 type Status = 'idle' | 'busy' | 'success';
-const titles = { choose: '欢迎回来', qq: 'QQ 邮箱登录', gmail: 'Gmail 邮箱登录', '163': '163 邮箱登录', email: '邮箱登录', signup: '创建账号', forgot: '找回密码' };
+const titles = { choose: '登录 Sugar', qq: 'QQ 邮箱登录', gmail: 'Gmail 邮箱登录', '163': '163 邮箱登录', email: '邮箱登录', signup: '创建账号', forgot: '找回密码' };
 
 function currentScreen(): Screen {
   const value = new URLSearchParams(location.search).get('login');
@@ -192,18 +192,13 @@ export default function Login({ passwordRecovery = false, onVerifying }: LoginPr
 
   const choose = !passwordRecovery && screen === 'choose';
   const title = passwordRecovery ? '设置新密码' : titles[screen];
-  const description = passwordRecovery ? '为你的求职账号设置新密码。' : choose ? '登录 Sugar，继续你的求职记录。' :
-    screen === 'forgot' ? '输入注册邮箱，接收重置密码邮件。' : screen === 'signup' ? '使用邮箱和密码创建你的求职账号。' :
-    screen === 'qq' ? '输入 QQ 号或完整的 QQ 邮箱地址。' :
-    screen === '163' ? '输入 163 邮箱账号，或完整的 @163.com 地址。' :
-    screen === 'gmail' ? '使用在 Sugar 注册的 Gmail 邮箱登录。' : '使用注册邮箱接收验证码，或输入账号密码。';
   return <main className="sugar-auth">
     <LoginParticleArt>
       <section className="auth-panel" aria-label="账号登录">
         {!choose && !passwordRecovery && <button className="auth-back" type="button" disabled={locked}
           onClick={() => navigate(screen === 'forgot' ? 'email' : 'choose')}><ArrowLeft size={15} aria-hidden/> {screen === 'forgot' ? '返回邮箱登录' : '其他登录方式'}</button>}
         <div className="auth-stage" key={passwordRecovery ? 'recovery' : screen}>
-          <header><SugarMark size={42}/><h1>{title}</h1><p>{description}</p></header>
+          <header><SugarMark size={42}/><h1>{title}</h1></header>
           {choose ? <LoginChoices onRoute={navigate} onSignup={() => navigate('signup')}/> :
             <form ref={form} onSubmit={submit} noValidate>
               {!passwordRecovery && <EmailField value={email} valid={valid} onChange={updateEmail} qq={screen === 'qq'} netease={screen === '163'} disabled={locked}

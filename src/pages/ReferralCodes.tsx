@@ -264,17 +264,12 @@ export default function ReferralCodes() {
           <button key={value} onClick={() => setScope(value)} aria-pressed={scope === value} className="btn-press" style={pageTab(scope === value)}>{label}</button>
         ))}
       </div>
-      {scope !== 'private' && sharedCount > 0 ? (
-        <p style={{ margin: 0, color: '#77776f', fontSize: 13, lineHeight: 1.6 }}>
-          共享内推码由用户分享或公开资料整理，推荐人信息保密。适用岗位与有效期请以企业招聘系统为准。
-        </p>
-      ) : null}
 
       {loading ? (
         <EmptyState text="加载中..." />
       ) : filtered.length === 0 ? (
         <EmptyState
-          text={items.length === 0 ? '还没有保存内推码，先添加一条记录吧' : '没有符合条件的内推码'}
+          text={items.length === 0 ? '暂无内推码' : '没有符合条件的内推码'}
           actionLabel={items.length === 0 ? '新增内推码' : undefined}
           onAction={items.length === 0 ? openCreate : undefined}
         />
@@ -351,8 +346,8 @@ export default function ReferralCodes() {
         <Field label="可见范围">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" role="radiogroup" aria-label="内推码可见范围">
             {([
-              ['private', '只有自己可见'],
-              ['public', '全部用户都可以见'],
+              ['private', '仅我可见'],
+              ['public', '分享给登录用户'],
             ] as const).map(([value, label]) => (
               <label key={value} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 10px', borderRadius: 12, cursor: saving ? 'default' : 'pointer', border: `1px solid ${form.visibility === value ? theme.accent : '#e7e0d6'}`, background: form.visibility === value ? theme.accentSoft : '#fbfaf6', fontSize: 13, fontWeight: 600 }}>
                 <input type="radio" name="referral-visibility" value={value} checked={form.visibility === value} disabled={saving} onChange={() => setForm({ ...form, visibility: value })} style={{ accentColor: theme.accent }} />
@@ -361,13 +356,10 @@ export default function ReferralCodes() {
             ))}
           </div>
         </Field>
-        <p style={{ color: '#77776f', fontSize: 13, lineHeight: 1.6 }}>
-          {form.visibility === 'public' ? '公司和内推码将对所有登录用户可见。推荐人姓名仅你可见，其他用户看到的是“保密”。' : '此记录仅你可见，推荐人信息不会共享给其他用户。'}
-        </p>
         <Field label="公司名称 *">
           <TextInput ref={firstRequiredRef} value={form.company_name} onChange={(event) => setForm({ ...form, company_name: event.target.value })} aria-label="公司名称" />
         </Field>
-        <Field label="推荐人姓名 *（仅自己可见）">
+        <Field label="推荐人姓名 *（仅我可见）">
           <TextInput value={form.referrer_name} onChange={(event) => setForm({ ...form, referrer_name: event.target.value })} aria-label="推荐人姓名" />
         </Field>
         <Field label="内推码 *">

@@ -7,7 +7,6 @@
 /* Keep pagination outside the scroller so short and long results share one bottom edge. */
 .hc-page-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; padding-bottom: 20px; }
 .hc-pagination-footer { flex: none; }
-.hc-header-subtitle { font-size: 13px; font-weight: 400; color: var(--hc-muted); }
 .hot-companies-page button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hot-companies-page button:disabled { opacity: .4; cursor: default; }
 .hot-companies-page :focus-visible, .hc-panel-reopen:focus-visible { outline: 3px solid var(--hc-accent); outline-offset: 3px; }
@@ -126,7 +125,6 @@
 @media (max-width: 639px) {
   .hot-companies-layout .app-page-title { font-size: 26px; }
   .hot-companies-layout .app-content-header { padding-top: 10px; }
-  .hc-header-subtitle { font-size: 11px; }
   .hc-status-overview { padding-top: 14px; margin-bottom: 20px; gap: 15px 4px; }
   .hc-status-filter { min-height: 45px; gap: 6px; padding: 0 6px; }
   .hc-status-filter-label { font-size: 10px; gap: 5px; white-space: normal; }

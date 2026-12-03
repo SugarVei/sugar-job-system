@@ -273,7 +273,6 @@ export default function ActionQueueOrbit({ apps, onViewDetail, onViewAll, onAddA
               <h2 id="action-queue-heading">行动队列</h2>
               <span>{items.length} 条待推进</span>
             </div>
-            <p>集中查看当前需要继续推进的求职任务</p>
           </div>
           <div className="action-queue-header__actions">
             <label className="action-queue-speed">
@@ -295,7 +294,7 @@ export default function ActionQueueOrbit({ apps, onViewDetail, onViewAll, onAddA
             <div className="action-queue-edge action-queue-edge--right" aria-hidden="true" />
           </div>
         ) : (
-          <p className="action-queue-empty">暂无待推进的投递，去「投递记录」添加一条吧。</p>
+          <p className="action-queue-empty">暂无待办</p>
         )}
       </div>
 

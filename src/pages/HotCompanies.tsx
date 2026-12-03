@@ -29,8 +29,6 @@ import {
 } from '../hooks/useHotCompanyCatalog';
 import { EXCEL_CAMPUS_UPDATE_DATES } from '../data/excelCampusRecruitmentUpdateDates';
 import { recentCatalogUpdateDates } from '../lib/standardCompanyImport';
-import { useFeishuResource } from '../hooks/useFeishuResource';
-import FeishuSyncStatus from '../components/FeishuSyncStatus';
 
 const ALL = ALL_GROUP_NAME;
 const ALL_RECRUITMENT_STATUSES = 'all';
@@ -90,7 +88,6 @@ export default function HotCompanies() {
 }
 
 function CompanyDirectory() {
-  const { resource: syncResource, error: syncError } = useFeishuResource('company-catalog');
   const { setScreen, setQuery, setHeaderChrome } = useAppShell();
   const { user } = useAuth();
   const { requireActiveConfig } = useApiKeys();
@@ -143,7 +140,7 @@ function CompanyDirectory() {
   const closeDiscovery = useCallback(() => setDiscoveryOpen(false), []);
 
   useEffect(() => {
-    setHeaderChrome({ searchPlaceholder: null, showAdd: true, contentScroll: false, inlineContent: <span className="hc-header-subtitle">2027 届校招</span>, actions: !discoveryOpen ? <button type="button" className="hc-panel-reopen" onClick={() => setDiscoveryOpen(true)}><PanelRightOpen size={16} />发现公司</button> : undefined });
+    setHeaderChrome({ searchPlaceholder: null, showAdd: true, contentScroll: false, actions: !discoveryOpen ? <button type="button" className="hc-panel-reopen" onClick={() => setDiscoveryOpen(true)}><PanelRightOpen size={16} />发现公司</button> : undefined });
     return () => setHeaderChrome(null);
   }, [discoveryOpen, setHeaderChrome]);
 
@@ -442,7 +439,7 @@ function CompanyDirectory() {
         </button>)}
         <button type="button" className="hc-total-filter" aria-pressed={activeRecruitmentStatus === ALL_RECRUITMENT_STATUSES} title={`标准公司 ${standardCompanyCount} 家 · 我添加 ${accountOnlyCompanyCount} 家 · ${latestCheckLabel}`} onClick={() => { setActiveRecruitmentStatus(ALL_RECRUITMENT_STATUSES); setPageIndex(0); }}><Info size={20} /><span>历次核查<br />{loadingOverview ? '正在读取公司库…' : '共 '+recruitmentOverviewCompanyCount.toLocaleString()+' 家公司'}</span></button>
       </section>
-      <div className="hc-source-navigation"><RecruitmentNav section="directory" />{standardCatalogError ? <span role="status">公司库读取失败 · 显示已载入的历史资料 <button className="hc-text-button" type="button" onClick={() => void refreshStandardCatalog()}>重试</button></span> : <FeishuSyncStatus resource={syncResource} error={syncError} />}</div>
+      <div className="hc-source-navigation"><RecruitmentNav section="directory" />{standardCatalogError && <span role="status">公司库加载失败 <button className="hc-text-button" type="button" onClick={() => void refreshStandardCatalog()}>重试</button></span>}</div>
       <div className={`hc-workspace${discoveryOpen ? '' : ' hc-workspace-collapsed'}`}>
       <div className="hc-company-browser">
         <section className="hc-filters" aria-label="筛选公司">
@@ -467,28 +464,20 @@ function CompanyDirectory() {
                 recruitmentStatus={recruitmentStatusByCompany.get(normalizeCompanyName(company.name))} statusesLoading={statusesLoading}
                 onViewApplications={viewApplications} onDelete={groupName === AI_GROUP_NAME ? () => void deleteImported(company) : undefined} />)}
             </div>
-          </> : <div className="hc-empty"><Search size={28} strokeWidth={1.5} /><h2>没有找到匹配的公司</h2><p>试试其他关键词，或调整筛选条件。</p><button type="button" className="hc-text-button" onClick={clearFilters}>查看全部公司</button></div>}
+          </> : <div className="hc-empty"><Search size={28} strokeWidth={1.5} /><h2>没有找到匹配的公司</h2><button type="button" className="hc-text-button" onClick={clearFilters}>查看全部公司</button></div>}
         </section>
       </div>
 
       <CompanyDiscoveryPanel open={discoveryOpen} mode={discoveryMode} canManage={canManage} onModeChange={openDiscovery} onClose={closeDiscovery}>
         <div hidden={discoveryMode !== 'ai'}>      <section style={{ ...CARD, padding: 18, borderRadius: 22 }}>
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div>
-            <div style={{ fontFamily: 'Poppins', fontSize: 16, fontWeight: 700, color: '#1b1a17' }}>AI 找公司</div>
-            <div style={{ fontSize: 12.5, color: 'var(--sugar-ink-tertiary)', marginTop: 4 }}>
-              输入你的目标，AI 会整理候选公司。确认导入后可在本页搜索或删除。
-            </div>
-          </div>
-          <div style={{ fontSize: 12, color: 'var(--sugar-ink-tertiary)' }}>使用当前 AI 设置中的 API</div>
-        </div>
+        <h3 style={{ fontFamily: 'Poppins', fontSize: 16, fontWeight: 700, color: '#1b1a17' }}>AI 找公司</h3>
 
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-3" style={{ marginTop: 14 }}>
           <textarea
             value={aiPrompt}
             onChange={(event) => setAiPrompt(event.target.value)}
             onKeyDown={handleAIKeyDown}
-            placeholder="例如：帮我找一些适合机械专业的外企；推荐上海半导体校招公司"
+            aria-label="找公司需求" placeholder="如：上海半导体校招公司"
             rows={2}
             style={{
               width: '100%',

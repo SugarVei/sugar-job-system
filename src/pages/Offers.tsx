@@ -132,16 +132,16 @@ export default function Offers() {
   const selected = db.items.filter(o => compare.includes(o.id));
   const nearest = db.items.filter(o => o.reply_deadline).sort((a,b) => +new Date(a.reply_deadline!) - +new Date(b.reply_deadline!))[0];
   const stats = [
-    ['Offer 总数', db.items.length, '全部记录'], ['待回复', db.items.filter(x => ['待考虑','谈薪中'].includes(x.offer_status)).length, '需要处理'],
-    ['已接受', db.items.filter(x => x.offer_status === '已接受').length, '确认入职'], ['拒绝 / 过期', db.items.filter(x => ['已拒绝','已过期'].includes(x.offer_status)).length, '已结束'],
-    ['最高年包', money(Math.max(...db.items.map(x => x.annual_package ?? 0)) || null), '总包估算'], ['最近截止', nearest ? dt(nearest.reply_deadline) : '—', nearest?.company_name ?? '暂无'],
-  ];
+    ['Offer 总数', db.items.length], ['待回复', db.items.filter(x => ['待考虑','谈薪中'].includes(x.offer_status)).length],
+    ['已接受', db.items.filter(x => x.offer_status === '已接受').length], ['拒绝 / 过期', db.items.filter(x => ['已拒绝','已过期'].includes(x.offer_status)).length],
+    ['最高年包', money(Math.max(0, ...db.items.map(x => x.annual_package ?? 0)) || null)], ['最近截止', <OfferDate value={nearest?.reply_deadline ?? null} />, nearest?.company_name],
+  ] as const;
 
   return <div className="offers-page flex flex-col gap-[18px] animate-rise">
     {db.error && <div className="offer-error"><FormError message={db.error} /></div>}
-    <div className="offer-stats">{stats.map(([a,b,c],i) =>
-      <div className={`offer-stat${i === 5 ? ' offer-stat--deadline' : ''}`} key={String(a)} style={{ ...CARD, ...paletteCardStyle(i, ['#f9dfe7','#fbeec2','#dcebd5','#e6e2da','#dde8fb',theme.accentSoft][i]) }}>
-        <div className="offer-stat__label">{a}</div><div className="offer-stat__value">{i === 5 ? <OfferDate value={nearest?.reply_deadline ?? null} /> : b}</div><div className="offer-stat__hint">{c}</div>
+    <div className="offer-stats">{stats.map(([label,value,detail],i) =>
+      <div className={`offer-stat${i === 5 ? ' offer-stat--deadline' : ''}`} key={label} style={{ ...CARD, ...paletteCardStyle(i, ['#f9dfe7','#fbeec2','#dcebd5','#e6e2da','#dde8fb',theme.accentSoft][i]) }}>
+        <div className="offer-stat__label">{label}</div><div className="offer-stat__value">{value}</div>{detail && <div className="offer-stat__hint">{detail}</div>}
       </div>)}</div>
     <div className="module-toolbar offer-toolbar" style={{ ...CARD, borderRadius: 18 }}>
       <div className="segmented-control">
@@ -153,7 +153,7 @@ export default function Offers() {
       <PrimaryButton accent={theme.accent} onClick={openCreate} style={{ minWidth: 128, padding: '0 18px' }}>＋ 新增 Offer</PrimaryButton>
     </div>
     {db.loading ? <EmptyState text="正在加载 Offer…" /> : compareMode ? <Compare offers={selected} /> : list.length === 0 ?
-      <EmptyState text="还没有收到 Offer，可以先从投递记录中标记 Offer，或手动新增一个 Offer。" actionLabel="新增 Offer" onAction={openCreate} /> :
+      <EmptyState text="暂无 Offer" actionLabel="新增 Offer" onAction={openCreate} /> :
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">{list.map(o => {
         const urgent = o.reply_deadline && (+new Date(o.reply_deadline) - Date.now()) / 86400000 <= 4;
         return <article key={o.id} className="offer-card card-hover" style={{ ...CARD, ...paletteCardStyle(o.id) }}>
@@ -201,7 +201,7 @@ export default function Offers() {
       </div>
       <FormSection title="薪资结构（元）">
         <div className="offer-form-grid offer-form-grid--5">{(['base_salary','salary_months','bonus','subsidy','annual_package'] as const).map((k,i) => <Field key={k} label={['月薪','薪数','奖金','年度补贴','年包（可手填）'][i]}><TextInput type="number" value={form[k] ?? ''} onChange={e => patch(k,n(e.target.value))} /></Field>)}</div>
-        <div className="offer-form-hint">年包未手填时，将按“月薪 × 薪数 + 奖金 + 补贴”自动估算。</div>
+        <div className="offer-form-hint">年包留空时按月薪 × 薪数 + 奖金 + 补贴估算。</div>
       </FormSection>
       <FormSection title="谈薪、风险与备注">
         <div className="offer-form-grid offer-form-grid--2"><Field label="谈薪记录"><TextArea className="offer-compact-textarea" value={form.negotiation_notes ?? ''} onChange={e => patch('negotiation_notes',e.target.value)} /></Field><Field label="风险备注"><TextArea className="offer-compact-textarea" value={form.risk_notes ?? ''} onChange={e => patch('risk_notes',e.target.value)} /></Field></div>

@@ -325,16 +325,7 @@ export default function SmartInformationEntry() {
           <>
             <section className="hero">
               <div className="hero-copy">
-                <h2>
-                  投递之后，
-                  <br />
-                  记录自动到位。
-                </h2>
-                <p>
-                  在招聘网站识别岗位，勾选你已经投递的职位，
-                  <br className="desktop-break" />
-                  保存到自己的 Sugar 账号。
-                </p>
+                <h2>同步已投递岗位</h2>
                 <div className="hero-actions">
                   <button className="button outline" onClick={() => guide()}>
                     查看安装教程
@@ -343,7 +334,7 @@ export default function SmartInformationEntry() {
                     className="text-button strong"
                     onClick={() => go("操作演示")}
                   >
-                    试试操作演示 <ArrowRight size={16} />
+                    操作演示 <ArrowRight size={16} />
                   </button>
                 </div>
               </div>
@@ -351,7 +342,7 @@ export default function SmartInformationEntry() {
             </section>
             <section className="quick-start surface">
               <div className="section-header">
-                <h2>第一次使用，从这四步开始</h2>
+                <h2>快速开始</h2>
                 <button className="text-button" onClick={() => guide()}>
                   查看完整教程 <ArrowRight size={16} />
                 </button>
@@ -376,7 +367,7 @@ export default function SmartInformationEntry() {
           <>
             <div className="view-heading">
               <div>
-                <h2>跟着步骤，装好就能用</h2>
+                <h2>安装与配置</h2>
               </div>
               <BrowserSwitch browser={browser} setBrowser={setBrowser} />
             </div>
@@ -613,7 +604,7 @@ export default function SmartInformationEntry() {
           <>
             <div className="view-heading">
               <div>
-                <h2>选一个岗位，体验一次同步</h2>
+                <h2>同步岗位演示</h2>
               </div>
               <button
                 className="text-button"
@@ -842,7 +833,7 @@ export default function SmartInformationEntry() {
                       <div className="empty-records">
                         <FileText size={28} />
                         <h4>还没有演示记录</h4>
-                        <p>先去「本页岗位」勾选职位，再点击记录并同步。</p>
+                        <p>在「本页岗位」勾选后同步。</p>
                         <button
                           className="text-button"
                           onClick={() => setDemoView("page")}
@@ -871,7 +862,7 @@ export default function SmartInformationEntry() {
           <>
             <div className="faq-heading">
               <div>
-                <h2>把疑问，留在开始之前</h2>
+                <h2>常见问题</h2>
               </div>
               <div className="faq-search">
                 <Search size={17} />
@@ -953,7 +944,6 @@ export default function SmartInformationEntry() {
                   <div className="no-results">
                     <Search size={26} />
                     <h3>没有找到匹配的问题</h3>
-                    <p>试试「登录」「AI」「同步」等关键词。</p>
                     <button
                       className="text-button"
                       onClick={() => {
@@ -1016,7 +1006,7 @@ export default function SmartInformationEntry() {
             </div>
           ) : modal.kind === "copy" ? (
             <div className="modal-body">
-              <p>浏览器未开放剪贴板权限，请选中并复制下方地址：</p>
+              <p>请手动复制地址：</p>
               <input
                 className="fallback-copy"
                 readOnly
@@ -1029,7 +1019,7 @@ export default function SmartInformationEntry() {
               <div className="modal-illustration">
                 <ScanLine size={32} />
               </div>
-              <h3>先练习，再去招聘网页操作</h3>
+              <h3>演示操作</h3>
               <p>
                 操作演示使用虚构岗位，识别、选择与同步只改变当前页面的练习记录。真实岗位请在插件中登录网站同一账号、授权招聘网站，再确认保存。
               </p>

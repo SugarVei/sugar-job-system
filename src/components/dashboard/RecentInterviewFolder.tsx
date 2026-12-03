@@ -1,7 +1,7 @@
 import { paletteAccent, paletteTint } from '../../lib/customPalette';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, MousePointer2, X } from 'lucide-react';
+import { ArrowLeft, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { Interview } from '../../types';
 import { initialOf } from '../../lib/appHelpers';
 import { groupInterviewsByTime } from '../../lib/interviewSummary';
@@ -99,12 +99,10 @@ export default function RecentInterviewFolder({ interviews, onViewAll, onViewCal
         <h2>近期面试</h2>
         <button type="button" className="rif-link" onClick={onViewAll}>查看全部 <ChevronRight size={14} /></button>
       </header>
-      <p className="rif-intro">把每一次机会，认真收藏。</p>
       <div className="rif-summary-options" role="group" aria-label="面试汇总筛选">
         <button type="button" aria-pressed={isPast} onClick={() => changeMode('past')}>以往面试汇总 <span>{groups.past.length}</span></button>
         <button type="button" aria-pressed={!isPast} onClick={() => changeMode('upcoming')}>未面试汇总 <span>{groups.upcoming.length}</span></button>
       </div>
-      <p className="rif-summary-rule">按面试时间划分 · 时间待定计入未面试</p>
       <div ref={stageRef} className={`rif-stage${isOpen ? ' rif-open' : ''}${!hasCards ? ' rif-empty' : ''}`} aria-busy={loading}>
         <div className="rif-scene">
           <div className="rif-shadow" /><div className="rif-back" />
@@ -129,7 +127,7 @@ export default function RecentInterviewFolder({ interviews, onViewAll, onViewCal
               );
             })}
           </div>
-          {!hasCards && <p className="rif-empty-hint">{loading ? '正在整理面试安排…' : error ? '面试安排暂时未能加载' : isPast ? '暂时没有以往面试记录' : '新的机会，会在这里等你。'}</p>}
+          {!hasCards && <p className="rif-empty-hint">{loading ? '加载面试…' : error ? '面试安排暂时未能加载' : isPast ? '暂无以往面试' : '暂无待面试安排'}</p>}
           <button type="button" className="rif-front" disabled={loading}
             aria-label={hasCards ? isOpen ? '收起面试文件夹' : '展开面试文件夹' : '去面试日历添加'}
             aria-expanded={isOpen} aria-controls={cardsId}
@@ -140,20 +138,13 @@ export default function RecentInterviewFolder({ interviews, onViewAll, onViewCal
           </button>
         </div>
       </div>
-      <div className="rif-caption">
-        <p className="rif-caption-title">{isPast ? '每一次经历，都值得收藏' : hasCards ? '下一站，新的可能' : '给下一次机会，留一个位置'}</p>
-        <p className="rif-caption-desc" aria-live="polite">
-          {loading ? '正在加载面试安排…' : error ? <button type="button" className="rif-link" onClick={onRetry}>加载失败，点击重试</button> : hasCards
-            ? isOpen ? '选择一张卡片，查看面试详情' : `共 ${summary.length} 场${folderLabel}，点击展开${pageCount > 1 ? '本页面试' : '卡片'}`
-            : <>{isPast ? '暂无以往面试。' : '暂无未面试安排。'}<button type="button" className="rif-link" onClick={onViewAll}>去面试日历添加 <ChevronRight size={13} /></button></>}
-        </p>
-      </div>
+      {error && <div className="rif-caption"><button type="button" className="rif-link" onClick={onRetry}>重试</button></div>}
       {hasCards && <nav className="rif-pagination" aria-label="面试卡片分页">
         <button type="button" aria-label="上一页面试" disabled={pageIndex === 0} onClick={() => { setView({ ...view, page: pageIndex - 1 }); setSelection(null); }}><ChevronLeft size={15} />上一页</button>
         <span aria-live="polite">{pageIndex * 5 + 1}–{pageIndex * 5 + visible.length} / 共 {summary.length} 场<span className="rif-page-count">第 {pageIndex + 1} / {pageCount} 页</span></span>
         <button type="button" aria-label="下一页面试" disabled={pageIndex === pageCount - 1} onClick={() => { setView({ ...view, page: pageIndex + 1 }); setSelection(null); }}>下一页<ChevronRight size={15} /></button>
       </nav>}
-      {hasCards && <div className="rif-bottom"><span><MousePointer2 size={14} /><span className="rif-desktop-hint">展开文件夹 · 悬停选卡 · 点击放大</span><span className="rif-touch-hint">点击文件夹展开 · 轻点卡片放大</span></span><button type="button" onClick={() => setExpanded((value) => !value)}>{isOpen ? '收起卡片' : '展开卡片'}</button></div>}
+      {hasCards && <div className="rif-bottom"><button type="button" onClick={() => setExpanded((value) => !value)}>{isOpen ? '收起卡片' : '展开卡片'}</button></div>}
       {selection && visible.some((iv) => iv.id === selection.interview.id) && <InterviewDetail selection={selection} onClose={() => setSelection(null)} onViewCalendar={onViewCalendar} />}
     </section>
   );
