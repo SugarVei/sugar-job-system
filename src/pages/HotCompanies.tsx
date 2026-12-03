@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Filter, Info, MoreHorizontal, PanelRightOpen, Search, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Filter, Info, MapPin, MoreHorizontal, PanelRightOpen, Search, X } from 'lucide-react';
 import { CompanyDiscoveryPanel, type CompanyDiscoveryMode } from '../components/CompanyDiscovery';
 import './HotCompanies.css';
 import CompanyDirectoryIndex from '../components/CompanyDirectoryIndex';
 import { RecruitmentBrowser, RecruitmentNav, useRecruitmentRoute } from '../components/RecruitmentBrowser';
+import { compactCity } from '../lib/recruitmentBrowser';
 import { type HotCompany } from '../data/hotCompanies';
 import StandardCatalogImporter from '../components/StandardCatalogImporter';
 import {
@@ -35,12 +36,12 @@ const ALL_RECRUITMENT_STATUSES = 'all';
 const COMPANY_PAGE_SIZE = 48;
 
 const RECRUITMENT_STATUS_META = {
-  started: { label: '已开招', border: '#72a879', background: '#e6f3e7', color: '#2f7040' },
-  warmup: { label: '即将开招/预热', border: '#8ca6c7', background: '#eaf1fa', color: '#41658f' },
-  not_started: { label: '未开招', border: '#d7b56f', background: '#fff4d9', color: '#89631c' },
-  internship_only: { label: '仅社招/实习', border: '#c39aa0', background: '#f7e9ec', color: '#8b4d58' },
-  unknown: { label: '链接失效/无法判断', border: '#aaa39a', background: '#f1efeb', color: '#6f6961' },
-} satisfies Record<RecruitmentStatusKey, { label: string; border: string; background: string; color: string }>;
+  started: { label: '已开招', background: 'var(--sugar-status-success-bg)', color: 'var(--sugar-status-success)' },
+  warmup: { label: '即将开招/预热', background: 'var(--sugar-status-applied-bg)', color: 'var(--sugar-status-applied)' },
+  not_started: { label: '未开招', background: 'var(--sugar-status-warning-bg)', color: 'var(--sugar-status-warning)' },
+  internship_only: { label: '仅社招/实习', background: 'var(--sugar-status-interview-bg)', color: 'var(--sugar-status-interview)' },
+  unknown: { label: '链接失效/无法判断', background: 'var(--sugar-status-neutral-bg)', color: 'var(--sugar-status-neutral)' },
+} satisfies Record<RecruitmentStatusKey, { label: string; background: string; color: string }>;
 
 const RECRUITMENT_STATUS_FILTERS = (Object.keys(RECRUITMENT_STATUS_META) as RecruitmentStatusKey[]).map((key) => ({
   key,
@@ -433,7 +434,7 @@ function CompanyDirectory() {
       <button className="hc-overview-toggle" type="button" aria-expanded={overviewOpen} onClick={()=>setOverviewOpen(!overviewOpen)}>历史核查统计 · {loadingOverview ? '正在读取…' : recruitmentOverviewCompanyCount.toLocaleString()+' 家'}<ChevronDown size={15}/></button>
       <section hidden={!overviewOpen} aria-busy={loadingOverview} className="hc-status-overview" aria-label="历史校招核查总览">
         {recruitmentStatusFilters.map(status => <button key={status.key} type="button" aria-pressed={activeRecruitmentStatus === status.key} className="hc-status-filter"
-          style={{ '--status-color': ({ started: '#67a67c', warmup: '#f0bc3e', not_started: '#a4a6a8', internship_only: '#7e9ec5', unknown: '#cf9aa8' })[status.key] } as CSSProperties}
+          style={{ '--status-color': ({ started: 'var(--sugar-status-success)', warmup: 'var(--sugar-status-applied)', not_started: 'var(--sugar-status-warning)', internship_only: 'var(--sugar-status-interview)', unknown: 'var(--sugar-muted)' })[status.key] } as CSSProperties}
           onClick={() => { const active = activeRecruitmentStatus === status.key; setActiveRecruitmentStatus(active ? ALL_RECRUITMENT_STATUSES : status.key); setPageIndex(0); if (!active) { setActiveCompanyType(ALL); setActiveIndustry(ALL); } }}>
           <span className="hc-status-filter-label"><span className="hc-status-dot" />{status.label}</span><strong>{loadingOverview ? '…' : status.count.toLocaleString()}</strong>
         </button>)}
@@ -470,7 +471,7 @@ function CompanyDirectory() {
 
       <CompanyDiscoveryPanel open={discoveryOpen} mode={discoveryMode} canManage={canManage} onModeChange={openDiscovery} onClose={closeDiscovery}>
         <div hidden={discoveryMode !== 'ai'}>      <section style={{ ...CARD, padding: 18, borderRadius: 22 }}>
-        <h3 style={{ fontFamily: 'Poppins', fontSize: 16, fontWeight: 700, color: '#1b1a17' }}>AI 找公司</h3>
+        <h3 style={{ fontFamily: 'Poppins', fontSize: 16, fontWeight: 700, color: 'var(--sugar-ink)' }}>AI 找公司</h3>
 
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-3" style={{ marginTop: 14 }}>
           <textarea
@@ -484,10 +485,10 @@ function CompanyDirectory() {
               resize: 'vertical',
               minHeight: 58,
               maxHeight: 130,
-              border: '1.5px solid #e0d8c9',
+              border: '1.5px solid var(--sugar-line)',
               borderRadius: 16,
-              background: '#fffdf8',
-              color: '#1b1a17',
+              background: 'var(--sugar-surface)',
+              color: 'var(--sugar-ink)',
               padding: '12px 14px',
               outline: 'none',
               fontSize: 13.5,
@@ -505,8 +506,8 @@ function CompanyDirectory() {
               minWidth: 132,
               border: 'none',
               borderRadius: 16,
-              background: !aiPrompt.trim() || aiLoading ? '#d8d0c2' : '#1b1a17',
-              color: '#f4f1ea',
+              background: !aiPrompt.trim() || aiLoading ? 'var(--sugar-surface-muted)' : 'var(--sugar-ink)',
+              color: !aiPrompt.trim() || aiLoading ? 'var(--sugar-muted)' : 'var(--sugar-on-ink)',
               fontSize: 13.5,
               fontWeight: 700,
               cursor: !aiPrompt.trim() || aiLoading ? 'not-allowed' : 'pointer',
@@ -518,7 +519,7 @@ function CompanyDirectory() {
         </div>
 
         {(aiError || importMessage) && (
-          <div style={{ marginTop: 12, fontSize: 12.5, color: aiError ? '#a23d24' : '#4f7a56', lineHeight: 1.6 }}>
+          <div style={{ marginTop: 12, fontSize: 12.5, color: aiError ? 'var(--sugar-status-danger)' : 'var(--sugar-status-success)', lineHeight: 1.6 }}>
             {aiError || importMessage}
           </div>
         )}
@@ -528,19 +529,19 @@ function CompanyDirectory() {
             {aiResults.map((candidate) => {
               const imported = existingNames.has(candidate.name);
               return (
-                <article className="hc-discovery-result" key={`${candidate.name}-${candidate.url}`} style={{ border: '1px solid #e0d8c9', background: '#fffdf8', borderRadius: 16, padding: 14, minWidth: 0 }}>
+                <article className="hc-discovery-result" key={`${candidate.name}-${candidate.url}`} style={{ border: '1px solid var(--sugar-line)', background: 'var(--sugar-surface)', borderRadius: 16, padding: 14, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                     <div style={{ width: 38, height: 38, borderRadius: 11, background: 'var(--hc-selected)', color: 'var(--hc-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, flex: 'none' }}>
                       {initialOf(candidate.name)}
                     </div>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: '#4a463e', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{candidate.name}</div>
+                      <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--sugar-ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{candidate.name}</div>
                       <div style={{ fontSize: 11.5, color: 'var(--sugar-ink-tertiary)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {[candidate.industry, candidate.city, candidate.regionType].filter(Boolean).join(' · ')}
                       </div>
                     </div>
                   </div>
-                  <p style={{ minHeight: 42, margin: '12px 0 10px', fontSize: 12.5, color: '#6b665c', lineHeight: 1.55 }}>{candidate.reason || candidate.sourceNote}</p>
+                  <p style={{ minHeight: 42, margin: '12px 0 10px', fontSize: 12.5, color: 'var(--sugar-muted)', lineHeight: 1.55 }}>{candidate.reason || candidate.sourceNote}</p>
                   <div style={{ display: 'flex', gap: 8 }}>
                     {candidate.url && (
                       <a href={candidate.url} target="_blank" rel="noopener noreferrer" className="btn-press" style={{ ...secondaryButton, textDecoration: 'none', flex: 1 }}>
@@ -599,74 +600,54 @@ function CompanyEntry({ company, applied, recruitmentStatus, statusesLoading, re
   const entryUrl = suggestedEntryUrl || company.applyUrl || company.url;
   const evidenceUrl = preferCatalogAudit(company, recruitmentStatus) ? suggestedEntryUrl || company.url : recruitmentStatus?.evidence_url;
   const industries = (company.industryTags?.length ? company.industryTags : [company.industry]).filter(Boolean).join(' · ');
+  const industryText = [company.companyType, industries].filter(Boolean).join(' · ');
+  const cityText = compactCity(company.city);
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const updateDate = updateDateForCompany(company);
   const activityLabel = [updateDate ? `来源更新 ${updateDate}` : '', recruitmentCheckLabel(recruitmentStatus, company)].filter(Boolean).join(' · ');
   const statusLabel = recruitment.label.replace(/^27校招/u, '').replace('已开始', '已开招').replace('未开始', '未开招').replace('即将开招/预热', '即将开招');
+  const displayStatusLabel = ['已开招', '未开招', '即将开招', '已公布'].includes(statusLabel) ? `核查时${statusLabel}` : statusLabel;
+  const statusStyle = {
+    '--status-color': recruitment.style.color,
+    '--status-bg': recruitment.style.background,
+    '--status-dot': recruitment.variant === 'neutral' ? 'var(--sugar-muted)' : recruitment.style.color,
+  } as CSSProperties;
+  const isEntryDegraded = recruitment.variant === 'neutral' || recruitment.variant === 'error';
 
-  const nameRef = useFittedCompanyName(company.name,statusLabel);
-  const statusColors = statusLabel === '已开招'
-    ? { '--status-color': 'var(--sugar-status-success)', '--status-dot': 'var(--sugar-status-success)' }
-    : statusLabel === '未开招'
-      ? { '--status-color': 'var(--sugar-status-applied)', '--status-dot': 'var(--sugar-status-applied)' }
-      : { '--status-color': recruitment.style.color, '--status-dot': recruitment.style.color };
-  return <article className={`hc-company-entry${applied ? ' hc-company-applied' : ''}`} data-company-name={company.name} aria-label={company.name}>
-    <div className="hc-company-top">
-      <h2 ref={nameRef} title={company.name}>{company.name}</h2>
-      <span className="hc-recruitment-label" style={statusColors as CSSProperties} title={recruitment.title}><span className="hc-status-dot" /><span>{['已开招','未开招','即将开招','已公布'].includes(statusLabel) ? '核查时'+statusLabel : statusLabel}</span></span>
+  return <article className={`hc-company-entry${applied ? ' hc-company-applied' : ''}`} data-company-name={company.name} data-status-variant={recruitment.variant} aria-label={company.name}>
+    <header className="hc-company-top">
+      <div className="hc-company-head-main">
+        <h2 title={company.name}>{company.name}</h2>
+        {industryText && <p className="hc-company-industry" title={industryText}>{industryText}</p>}
+      </div>
+      <span className="hc-recruitment-label" style={statusStyle} title={recruitment.title}>
+        {recruitment.variant !== 'neutral' && <span className="hc-status-dot" aria-hidden="true" />}
+        <span>{displayStatusLabel}</span>
+      </span>
+    </header>
+    <div className="hc-company-body">
+      <p className="hc-company-cities" title={company.city || undefined}>
+        <MapPin size={13} strokeWidth={1.6} aria-hidden="true" />
+        <span>{cityText || '招聘城市待补充'}</span>
+      </p>
     </div>
-    <div className="hc-company-industry">{[company.companyType, industries].filter(Boolean).join(' · ') || '公司信息待补充'}</div>
-    <div className="hc-company-cities">{company.city || '招聘城市待补充'}</div>
-    <div className="hc-check-label">{activityLabel}</div>
-    <div className="hc-company-footer">
-      {isHttpUrl(entryUrl) ? <a className="hc-company-website" href={entryUrl} target="_blank" rel="noopener noreferrer" aria-label={`${company.name}招聘入口`}>招聘入口<ArrowUpRight size={14} /></a> : <span className="hc-link-unavailable">暂无招聘入口</span>}
-      <details ref={detailsRef} className="hc-row-actions" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) event.currentTarget.open = false; }} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus(); } }}>
-        <summary aria-label={`${company.name}更多操作`}><MoreHorizontal size={19} /></summary><div className="hc-row-menu">
-          <p>{recruitment.title}</p>{suggestedEntry && !suggestedEntryUrl && <p>建议入口：{suggestedEntry}</p>}{company.deadlineText && <p>截止：{company.deadlineText}</p>}
-          {isHttpUrl(evidenceUrl) && <a href={evidenceUrl} target="_blank" rel="noopener noreferrer">查看核查依据<ArrowUpRight size={14} /></a>}
-          {applied && <button type="button" onClick={() => onViewApplications(company)}>查看投递记录</button>}
-          {removable && onDelete && <button type="button" className="hc-delete-action" disabled={deleting} onClick={() => { if (detailsRef.current) detailsRef.current.open = false; onDelete(); }}>{deleting ? '正在删除…' : '删除私有公司'}</button>}
-        </div>
-      </details>
-    </div>
+    <footer className="hc-company-footer">
+      <small className="hc-check-label" title={activityLabel}>{activityLabel}</small>
+      <div className="hc-company-actions">
+        <details ref={detailsRef} className="hc-row-actions" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) event.currentTarget.open = false; }} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus(); } }}>
+          <summary aria-label={`${company.name}更多操作`}><MoreHorizontal size={15} strokeWidth={1.6} aria-hidden="true" /></summary><div className="hc-row-menu">
+            <p>{recruitment.title}</p>{suggestedEntry && !suggestedEntryUrl && <p>建议入口：{suggestedEntry}</p>}{company.deadlineText && <p>截止：{company.deadlineText}</p>}
+            {isHttpUrl(evidenceUrl) && <a href={evidenceUrl} target="_blank" rel="noopener noreferrer">查看核查依据<ArrowUpRight size={13} strokeWidth={1.6} aria-hidden="true" /></a>}
+            {applied && <button type="button" onClick={() => onViewApplications(company)}>查看投递记录</button>}
+            {removable && onDelete && <button type="button" className="hc-delete-action" disabled={deleting} onClick={() => { if (detailsRef.current) detailsRef.current.open = false; onDelete(); }}>{deleting ? '正在删除…' : '删除私有公司'}</button>}
+          </div>
+        </details>
+        {isHttpUrl(entryUrl)
+          ? <a className={`hc-company-website${isEntryDegraded ? ' is-degraded' : ''}`} href={entryUrl} target="_blank" rel="noopener noreferrer" aria-label={`${company.name}招聘入口`}><span>招聘入口</span><ArrowUpRight size={13} strokeWidth={1.6} aria-hidden="true" /></a>
+          : <span className="hc-link-unavailable">暂无入口</span>}
+      </div>
+    </footer>
   </article>;
-}
-
-/** Refit on card/panel/viewport changes and after fonts load, including a larger width. */
-function useFittedCompanyName(name: string, status: string) {
-  const ref = useRef<HTMLHeadingElement>(null);
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    let disposed = false;
-    let frame = 0;
-    const fit = () => {
-      if (disposed || !element.clientWidth) return;
-      element.style.fontSize = '22px';
-      if (element.scrollWidth <= element.clientWidth) return;
-      // Binary search half-pixel steps; 15px still falls back to CSS ellipsis.
-      let low = 0;
-      let high = 13;
-      let best = 15;
-      while (low <= high) {
-        const middle = Math.floor((low + high) / 2);
-        const size = 15 + middle * .5;
-        element.style.fontSize = `${size}px`;
-        if (element.scrollWidth <= element.clientWidth) {
-          best = size;
-          low = middle + 1;
-        } else high = middle - 1;
-      }
-      element.style.fontSize = `${best}px`;
-    };
-    fit();
-    const scheduleFit = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fit); };
-    const observer = new ResizeObserver(scheduleFit);
-    observer.observe(element);
-    void document.fonts.ready.then(() => { if (!disposed) scheduleFit(); });
-    return () => { disposed = true; observer.disconnect(); cancelAnimationFrame(frame); };
-  }, [name, status]);
-  return ref;
 }
 
 const primaryLink: CSSProperties = {
@@ -677,8 +658,8 @@ const primaryLink: CSSProperties = {
   justifyContent: 'center',
   gap: 6,
   borderRadius: 13,
-  background: '#1b1a17',
-  color: '#f4f1ea',
+  background: 'var(--sugar-ink)',
+  color: 'var(--sugar-on-ink)',
   fontSize: 13,
   fontWeight: 700,
   textDecoration: 'none',
@@ -693,9 +674,9 @@ const secondaryButton: CSSProperties = {
   gap: 4,
   padding: '0 12px',
   borderRadius: 13,
-  border: '1px solid #e0d8c9',
-  background: '#fffdf8',
-  color: '#6b665c',
+  border: '1px solid var(--sugar-line)',
+  background: 'var(--sugar-surface)',
+  color: 'var(--sugar-ink-secondary)',
   fontSize: 12.5,
   fontWeight: 700,
   cursor: 'pointer',
@@ -715,25 +696,28 @@ function recruitmentStatusPresentation(
   if (company.recruitment && preferCatalogAudit(company, status)) {
     const meta = RECRUITMENT_STATUS_META[company.recruitment.status];
     return {
+      variant: company.recruitment.status === 'unknown' ? 'neutral' : company.recruitment.status,
       label: meta.label,
       title: company.recruitment.evidence,
-      style: { borderColor: meta.border, background: meta.background, color: meta.color },
+      style: { background: meta.background, color: meta.color },
     };
   }
 
   if (loading && !status) {
     return {
+      variant: 'neutral',
       label: '27校招查询中',
       title: '正在读取每日同步结果',
-      style: { borderColor: '#d8d0c2', background: '#f3efe6', color: 'var(--sugar-ink-tertiary)' },
+      style: { background: 'var(--sugar-surface-muted)', color: 'var(--sugar-muted)' },
     };
   }
 
   if (status?.status === 'started') {
     return {
+      variant: 'started',
       label: '27校招已开始',
       title: status.evidence_text || '官网已发现 2027 届校园招聘信息；该公司已停止每日检查。',
-      style: { borderColor: '#72a879', background: '#e6f3e7', color: '#2f7040' },
+      style: { background: 'var(--sugar-status-success-bg)', color: 'var(--sugar-status-success)' },
     };
   }
 
@@ -741,32 +725,36 @@ function recruitmentStatusPresentation(
     const announced = status.evidence_text?.startsWith('【豆包调查：已公布但尚未开始');
     if (announced) {
       return {
-          label: '27校招已公布',
-          title: status.evidence_text || '官方已公布 2027 届校招安排，但目前尚未开放投递。',
-          style: { borderColor: '#8ca6c7', background: '#eaf1fa', color: '#41658f' },
+        variant: 'warmup',
+        label: '27校招已公布',
+        title: status.evidence_text || '官方已公布 2027 届校招安排，但目前尚未开放投递。',
+        style: { background: 'var(--sugar-status-applied-bg)', color: 'var(--sugar-status-applied)' },
       };
     }
     return {
+      variant: 'not_started',
       label: '27校招未开始',
       title: status.last_checked_at
         ? `官网暂未发现明确的 2027 校招信息。最近检查：${new Date(status.last_checked_at).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}`
         : '官网暂未发现明确的 2027 校招信息。',
-      style: { borderColor: '#d7b56f', background: '#fff4d9', color: '#89631c' },
+      style: { background: 'var(--sugar-status-warning-bg)', color: 'var(--sugar-status-warning)' },
     };
   }
 
   if (status?.status === 'error') {
     return {
+      variant: 'error',
       label: '27校招待复查',
       title: `本次官网检查失败，将自动重试。${status.error_message ? ` ${status.error_message}` : ''}`,
-      style: { borderColor: '#d8a19a', background: '#fbe9e7', color: '#a14b40' },
+      style: { background: 'var(--sugar-status-danger-bg)', color: 'var(--sugar-status-danger)' },
     };
   }
 
   return {
+    variant: 'neutral',
     label: '27校招待确认',
     title: '暂无可核实的校招状态，请以公司公告为准。',
-    style: { borderColor: '#d8d0c2', background: '#f3efe6', color: '#756f65' },
+    style: { background: 'var(--sugar-surface-muted)', color: 'var(--sugar-muted)' },
   };
 }
 

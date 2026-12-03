@@ -1,23 +1,23 @@
 .app-fullscreen-root{padding:0}
 .app-fullscreen-surface{border-radius:0;box-shadow:none}
-.app-sidebar{width:64px;flex:none;flex-direction:column;padding:16px 10px 12px;border-right:1px solid rgba(120,105,80,.1);min-height:0;overflow:hidden;height:100%;transition:width .26s cubic-bezier(.22,.8,.26,1)}
+.app-sidebar{width:64px;flex:none;flex-direction:column;padding:16px 10px 12px;border-right:1px solid color-mix(in srgb,var(--sugar-line) 75%,transparent);min-height:0;overflow:hidden;height:100%;transition:width .26s cubic-bezier(.22,.8,.26,1)}
 .app-sidebar.expanded{width:248px;padding:17px 13px 12px}
 .app-sidebar-top{display:flex;align-items:center;flex-direction:column;gap:10px;padding-bottom:13px;flex:none}
 .app-sidebar-brand{width:44px;height:36px;border:0;padding:0 9px;background:transparent;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer}
 .app-sidebar-brand>span{display:none;white-space:nowrap;font-family:Poppins,sans-serif;font-weight:600;font-size:17px}
 .app-sidebar-toggle{width:42px;height:35px;border:0;background:transparent;color:var(--sugar-muted);border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.app-sidebar-toggle:hover{background:rgba(120,105,80,.07)}
+.app-sidebar-toggle:hover{background:color-mix(in srgb,var(--sugar-ink) 5%,transparent)}
 .app-sidebar-nav{flex:1;min-height:0;display:flex;flex-direction:column;gap:5px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 .app-sidebar-nav::-webkit-scrollbar{display:none}
 .app-sidebar-nav-button{width:42px;min-height:41px;flex:none;padding:0;display:flex;align-items:center;justify-content:center;gap:11px;font-size:14.5px;font-weight:600;border:0;border-radius:10px;background:transparent;color:var(--sugar-muted);cursor:pointer;white-space:nowrap;text-align:left}
 .app-sidebar-nav-button>span{display:none}
 .app-sidebar-nav-button.active{background:var(--sugar-ink);color:var(--sugar-on-ink)}
-.app-sidebar-nav-button:hover:not(.active){background:rgba(120,105,80,.07)}
+.app-sidebar-nav-button:hover:not(.active){background:color-mix(in srgb,var(--sugar-ink) 5%,transparent)}
 .app-sidebar-nav-button svg{flex:none}
-.app-sidebar-bottom{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;border-top:1px solid rgba(120,105,80,.12);padding-top:11px;margin-top:13px}
+.app-sidebar-bottom{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;border-top:1px solid color-mix(in srgb,var(--sugar-line) 75%,transparent);padding-top:11px;margin-top:13px}
 .app-sidebar-account-button{width:44px;height:64px;display:flex;align-items:center;justify-content:center;gap:12px;border:0;background:transparent;border-radius:10px;text-align:left;padding:0;margin-top:2px;cursor:pointer}
-.app-sidebar-account-button:hover{background:rgba(120,105,80,.07)}
-.app-sidebar-avatar{height:40px;width:40px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;border:2px solid var(--sugar-surface);background:var(--sugar-surface-sunken);color:var(--sugar-muted);box-shadow:0 3px 8px rgba(60,50,35,.1)}
+.app-sidebar-account-button:hover{background:color-mix(in srgb,var(--sugar-ink) 5%,transparent)}
+.app-sidebar-avatar{height:40px;width:40px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;border:2px solid var(--sugar-surface);background:var(--sugar-surface-sunken);color:var(--sugar-muted);box-shadow:0 3px 8px color-mix(in srgb,var(--sugar-ink) 10%,transparent)}
 .app-sidebar-avatar>svg{width:23px;height:23px}
 .app-sidebar-avatar img{height:100%;width:100%;object-fit:cover}
 .app-sidebar-account-name,.app-sidebar-account-chevron{display:none}
@@ -33,9 +33,9 @@
 .app-sidebar.expanded .app-sidebar-account-button{width:100%;justify-content:flex-start;padding:0 8px}
 .app-sidebar.expanded .app-sidebar-avatar{width:44px;height:44px}
 .app-sidebar-account-chevron{color:var(--sugar-ink-tertiary);margin-left:auto;flex:none}
-.app-sidebar-tooltip{position:fixed;z-index:160;background:var(--sugar-ink);color:var(--sugar-surface);padding:8px 12px;border-radius:9px;box-shadow:0 5px 18px rgba(27,26,23,.16);font-size:12px;line-height:1.4;transform:translateY(-50%);pointer-events:none;white-space:nowrap}
+.app-sidebar-tooltip{position:fixed;z-index:160;background:var(--sugar-ink);color:var(--sugar-surface);padding:8px 12px;border-radius:9px;box-shadow:0 5px 18px color-mix(in srgb,var(--sugar-ink) 16%,transparent);font-size:12px;line-height:1.4;transform:translateY(-50%);pointer-events:none;white-space:nowrap}
 .app-sidebar-account-dismiss{position:fixed;inset:0;z-index:130;border:0;background:transparent}
-.app-sidebar-account-menu{position:fixed;bottom:18px;z-index:131;width:270px;border:1px solid var(--sugar-line-control);border-radius:17px;padding:20px;background:var(--sugar-surface);box-shadow:0 12px 34px rgba(60,50,35,.17);display:flex;flex-direction:column;gap:13px}
+.app-sidebar-account-menu{position:fixed;bottom:18px;z-index:131;width:270px;border:1px solid var(--sugar-line-control);border-radius:17px;padding:20px;background:var(--sugar-surface);box-shadow:var(--sugar-shadow-raised);display:flex;flex-direction:column;gap:13px}
 .app-sidebar-account-menu>strong{font-size:14px}
 .app-sidebar-account-menu label{display:flex;flex-direction:column;gap:7px;font-size:11px;color:var(--sugar-ink-tertiary)}
 .app-sidebar-account-menu input{border:1px solid var(--sugar-line-control);background:var(--sugar-surface-muted);border-radius:9px;padding:9px 11px;color:var(--sugar-ink);font-size:13px;min-width:0}

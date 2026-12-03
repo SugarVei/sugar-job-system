@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { THEMES, THEME_ORDER, type ThemeDef, type ThemeKey, type PresetThemeKey } from '../styles/theme';
+import { presetThemeTokens, THEMES, THEME_ORDER, type ThemeDef, type ThemeKey, type PresetThemeKey } from '../styles/theme';
 import { buildPaletteTheme, CUSTOM_PALETTE_STORAGE_KEY, isPaletteColors, readCustomPalette, type CustomPalette, type PaletteColors } from '../lib/customPalette';
 
 interface ThemeContextValue {
@@ -43,12 +43,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.sugarTheme = themeKey;
-    const tokens: Record<string, string> = themeKey === 'custom' && custom ? custom.tokens : {};
+    const tokens: Record<string, string> = themeKey === 'custom' && custom
+      ? custom.tokens
+      : presetThemeTokens(THEMES[themeKey === 'custom' ? 'pink' : themeKey]);
     Object.entries(tokens).forEach(([key, value]) => root.style.setProperty(key, value));
-    root.style.setProperty('--sugar-accent', theme.accent);
-    root.style.setProperty('--sugar-accent-soft', theme.accentSoft);
-    // 地址栏颜色与页面底色一致，不随预设强调色变化
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tokens['--sugar-background'] ?? '#f5f1ea');
+    // 地址栏颜色与当前主题页面底色同步
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tokens['--sugar-background'] ?? THEMES.pink.background);
     return () => { Object.keys(tokens).forEach(key => root.style.removeProperty(key)); delete root.dataset.sugarTheme; };
   }, [themeKey, theme, custom]);
   return <ThemeContext.Provider value={{ autoCycle, setAutoCycle, themeKey, theme, setThemeKey, customPalette, applyCustomPalette }}>{children}</ThemeContext.Provider>;

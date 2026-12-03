@@ -1,68 +1,66 @@
-/* Warm glass surfaces for navigation, the company workspace and the interview calendar. */
+/* Neutral optical glass surfaces for navigation, the company workspace and the interview calendar. */
 
 /* 控件与底栏实底兜底（不支持 backdrop-filter 时依然清晰） */
 .app-header-search {
-  background: var(--sugar-surface, #fffdf8);
-  box-shadow: 0 4px 14px rgba(60, 50, 35, 0.05);
+  background: var(--sugar-surface);
+  box-shadow: var(--sugar-shadow-card);
 }
 
 .app-mobile-icon-btn {
-  border: 1px solid #e0d8c9;
-  background: var(--sugar-surface, #fffdf8);
+  border: 1px solid var(--sugar-line);
+  background: var(--sugar-surface);
 }
 
 .app-mobile-bottom-nav {
-  background: rgba(255, 253, 250, 0.94);
-  box-shadow: 0 12px 30px rgba(60, 50, 35, 0.18);
+  background: color-mix(in srgb, var(--sugar-surface) 94%, transparent);
+  box-shadow: var(--sugar-shadow-raised);
 }
 
 @supports ((backdrop-filter: blur(6px)) or (-webkit-backdrop-filter: blur(6px))) {
   :root {
     --sugar-glass-card-bg: var(--sugar-glass-bg);
-    --sugar-glass-card-border: 1px solid var(--sugar-glass-rim);
+    --sugar-glass-card-border: 1px solid color-mix(in srgb, #ffffff 62%, var(--sugar-line));
     --sugar-glass-card-shadow: var(--sugar-glass-shadow);
-    --sugar-glass-filter: blur(var(--sugar-glass-blur)) saturate(1.12);
-    --sugar-glass-reading-bg: rgb(255 253 248 / 92%);
-    --sugar-glass-reading-filter: blur(12px) saturate(1.08);
-    --sugar-glass-tint-opacity: 72%;
+    --sugar-glass-filter: blur(16px) saturate(1.55);
+    --sugar-glass-reading-bg: color-mix(in srgb, var(--sugar-surface) 92%, transparent);
+    --sugar-glass-reading-filter: blur(14px) saturate(1.3);
+    --sugar-glass-tint-opacity: 76%;
   }
 
   /* 自定义配色主题：磨砂材质跟随配色工作室生成的表面与 5 个卡片槽位颜色 */
   html[data-sugar-theme='custom'] {
     --sugar-glass-bg: linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--sugar-surface, #fffdf8) 76%, transparent),
-      color-mix(in srgb, var(--sugar-surface, #fffdf8) 60%, transparent) 55%,
-      color-mix(in srgb, var(--sugar-background, #faf8f4) 68%, transparent)
+      138deg,
+      color-mix(in srgb, var(--sugar-surface) 84%, transparent) 0%,
+      color-mix(in srgb, var(--sugar-surface) 64%, transparent) 55%,
+      color-mix(in srgb, var(--sugar-surface) 74%, var(--sugar-accent-soft)) 100%
     );
     --sugar-glass-chrome-bg: linear-gradient(
-      150deg,
-      color-mix(in srgb, var(--sugar-surface, #fffdf8) 70%, transparent),
-      color-mix(in srgb, var(--sugar-surface, #fffdf8) 54%, transparent) 60%,
-      color-mix(in srgb, var(--sugar-background, #faf8f4) 62%, transparent)
+      145deg,
+      color-mix(in srgb, var(--sugar-surface) 74%, transparent) 0%,
+      color-mix(in srgb, var(--sugar-surface) 56%, transparent) 100%
     );
-    --sugar-glass-rim: color-mix(in srgb, #ffffff 80%, var(--sugar-surface, #fffdf8));
-    --sugar-glass-edge: color-mix(in srgb, var(--sugar-line, #d8cfc2) 55%, transparent);
-    --sugar-glass-reading-bg: color-mix(in srgb, var(--sugar-surface, #fffdf8) 92%, transparent);
-    --sugar-card-0-glass: color-mix(in srgb, var(--sugar-card-0-bg) 70%, transparent);
-    --sugar-card-1-glass: color-mix(in srgb, var(--sugar-card-1-bg) 70%, transparent);
-    --sugar-card-2-glass: color-mix(in srgb, var(--sugar-card-2-bg) 70%, transparent);
-    --sugar-card-3-glass: color-mix(in srgb, var(--sugar-card-3-bg) 70%, transparent);
-    --sugar-card-4-glass: color-mix(in srgb, var(--sugar-card-4-bg) 70%, transparent);
+    --sugar-glass-rim: rgb(255 255 255 / 88%);
+    --sugar-glass-edge: color-mix(in srgb, #ffffff 68%, var(--sugar-line));
+    --sugar-glass-reading-bg: color-mix(in srgb, var(--sugar-surface) 92%, transparent);
+    --sugar-card-0-glass: color-mix(in srgb, var(--sugar-card-0-bg) 72%, transparent);
+    --sugar-card-1-glass: color-mix(in srgb, var(--sugar-card-1-bg) 72%, transparent);
+    --sugar-card-2-glass: color-mix(in srgb, var(--sugar-card-2-bg) 72%, transparent);
+    --sugar-card-3-glass: color-mix(in srgb, var(--sugar-card-3-bg) 72%, transparent);
+    --sugar-card-4-glass: color-mix(in srgb, var(--sugar-card-4-bg) 72%, transparent);
   }
 
   /* ------------------------------------------------------------
-     1. 外壳与全局控件：侧边栏、顶栏搜索、主题切换、快捷键、分段标签、移动端底栏
+     1. L1 外壳与全局控件：侧边栏、顶栏搜索、主题切换、快捷键、分段标签、移动端底栏
      ------------------------------------------------------------ */
   .app-fullscreen-surface .app-sidebar {
     background: var(--sugar-glass-chrome-bg);
-    border-right: 1px solid var(--sugar-glass-rim);
+    border-right: 1px solid color-mix(in srgb, #ffffff 68%, var(--sugar-line));
     box-shadow:
-      inset -1px 0 0 var(--sugar-glass-rim),
-      1px 0 0 var(--sugar-glass-edge),
-      12px 0 32px -24px rgb(58 45 36 / 18%);
-    -webkit-backdrop-filter: var(--sugar-glass-filter);
-    backdrop-filter: var(--sugar-glass-filter);
+      inset -1px 0 0 rgb(255 255 255 / 78%),
+      8px 0 28px -20px color-mix(in srgb, var(--sugar-ink) 12%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.55);
+    backdrop-filter: blur(16px) saturate(1.55);
   }
 
   .app-fullscreen-surface .app-header-search,
@@ -70,33 +68,35 @@
   .app-fullscreen-surface .sugar-command-trigger,
   .app-fullscreen-surface .app-mobile-icon-btn {
     background: var(--sugar-glass-chrome-bg);
-    border: 1px solid var(--sugar-glass-rim);
+    border: 1px solid color-mix(in srgb, #ffffff 68%, var(--sugar-line));
     box-shadow:
-      inset 0 1px 0 var(--sugar-glass-rim),
-      0 0 0 1px var(--sugar-glass-edge),
-      0 10px 24px -16px rgb(58 45 36 / 18%);
-    -webkit-backdrop-filter: var(--sugar-glass-filter);
-    backdrop-filter: var(--sugar-glass-filter);
+      inset 0 1px 0 rgb(255 255 255 / 78%),
+      0 2px 10px -4px color-mix(in srgb, var(--sugar-ink) 7%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.55);
+    backdrop-filter: blur(16px) saturate(1.55);
   }
 
   .app-fullscreen-surface .sugar-motion-tabs {
-    background: color-mix(in srgb, var(--sugar-surface-sunken, #f5f0e7) 64%, transparent);
-    border: 1px solid var(--sugar-glass-rim);
-    box-shadow: inset 0 1px 0 var(--sugar-glass-rim), 0 0 0 1px var(--sugar-glass-edge);
-    -webkit-backdrop-filter: var(--sugar-glass-filter);
-    backdrop-filter: var(--sugar-glass-filter);
+    background: color-mix(in srgb, var(--sugar-surface-sunken) 66%, transparent);
+    border: 1px solid color-mix(in srgb, #ffffff 68%, var(--sugar-line));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 72%), 0 2px 10px -4px color-mix(in srgb, var(--sugar-ink) 6%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.55);
+    backdrop-filter: blur(16px) saturate(1.55);
   }
 
   .app-fullscreen-surface .sugar-tab-indicator {
-    background: rgb(255 253 249 / 88%);
+    background: color-mix(in srgb, var(--sugar-surface) 92%, transparent);
+    box-shadow: 0 2px 7px color-mix(in srgb, var(--sugar-ink) 8%, transparent);
   }
 
   .app-fullscreen-root .app-mobile-bottom-nav {
     background: var(--sugar-glass-chrome-bg);
-    border: 1px solid var(--sugar-glass-rim);
-    box-shadow: var(--sugar-glass-shadow);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+    border: 1px solid color-mix(in srgb, #ffffff 68%, var(--sugar-line));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 82%),
+      0 10px 30px -12px color-mix(in srgb, var(--sugar-ink) 16%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.65);
+    backdrop-filter: blur(18px) saturate(1.65);
   }
 
   .app-fullscreen-surface .card-hover:hover {
@@ -104,40 +104,32 @@
   }
 
   /* ------------------------------------------------------------
-     4. 热门企业（HotCompanies）：与登录页/全站统一轻磨砂 blur(6px)
+     4. 热门企业（HotCompanies）：L1 控制层光学磨砂玻璃
      ------------------------------------------------------------ */
   .app-fullscreen-surface .hot-companies-page .hc-status-overview {
     padding: 14px 16px;
-    border: 1px solid var(--sugar-glass-rim);
-    border-radius: 20px;
-    background: var(--sugar-glass-bg);
-    box-shadow: var(--sugar-glass-shadow);
-    -webkit-backdrop-filter: var(--sugar-glass-filter);
-    backdrop-filter: var(--sugar-glass-filter);
-  }
-
-  .app-fullscreen-surface .hot-companies-page .hc-company-entry {
-    background: var(--sugar-glass-bg);
-    border-color: var(--sugar-glass-rim);
-    box-shadow: var(--sugar-glass-shadow);
-    -webkit-backdrop-filter: var(--sugar-glass-filter);
-    backdrop-filter: var(--sugar-glass-filter);
-  }
-
-  .app-fullscreen-surface .hot-companies-page .hc-company-entry:hover {
-    box-shadow: var(--sugar-glass-shadow-hover);
+    border: 1px solid color-mix(in srgb, #ffffff 68%, var(--sugar-line));
+    border-radius: 18px;
+    background: var(--sugar-glass-chrome-bg);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 78%),
+      0 2px 10px -4px color-mix(in srgb, var(--sugar-ink) 7%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.55);
+    backdrop-filter: blur(16px) saturate(1.55);
   }
 
   .app-fullscreen-surface .hot-companies-page .hc-discovery-panel {
     background: linear-gradient(
-      155deg,
-      color-mix(in srgb, var(--hc-surface, #fffdf8) 70%, transparent),
-      color-mix(in srgb, var(--hc-tint, #f5ebe4) 56%, transparent)
+      148deg,
+      color-mix(in srgb, var(--sugar-surface) 76%, transparent) 0%,
+      color-mix(in srgb, var(--sugar-surface) 58%, var(--sugar-accent-soft)) 100%
     );
-    border-color: var(--sugar-glass-rim);
-    box-shadow: var(--sugar-glass-shadow);
-    -webkit-backdrop-filter: var(--sugar-glass-filter);
-    backdrop-filter: var(--sugar-glass-filter);
+    border-color: color-mix(in srgb, #ffffff 68%, var(--sugar-line));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 82%),
+      0 10px 28px -14px color-mix(in srgb, var(--sugar-ink) 10%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
   }
 
   .app-fullscreen-surface .hot-companies-page .hc-search,
@@ -146,19 +138,19 @@
   .app-fullscreen-surface .hot-companies-page .hc-panel-reopen,
   .app-fullscreen-surface .hot-companies-page .hc-discovery-tabs {
     background: var(--sugar-glass-chrome-bg);
-    border-color: var(--sugar-glass-rim);
+    border-color: color-mix(in srgb, #ffffff 68%, var(--sugar-line));
     box-shadow:
-      inset 0 1px 0 var(--sugar-glass-rim),
-      0 0 0 1px var(--sugar-glass-edge),
-      0 8px 20px -16px rgb(58 45 36 / 16%);
-    -webkit-backdrop-filter: var(--sugar-glass-filter);
-    backdrop-filter: var(--sugar-glass-filter);
+      inset 0 1px 0 rgb(255 255 255 / 78%),
+      0 2px 10px -4px color-mix(in srgb, var(--sugar-ink) 7%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.55);
+    backdrop-filter: blur(16px) saturate(1.55);
   }
 
   .app-fullscreen-surface .hot-companies-page .hc-row-menu {
-    background: rgb(255 253 248 / 94%);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+    background: color-mix(in srgb, var(--sugar-surface) 92%, transparent);
+    border-color: color-mix(in srgb, #ffffff 70%, var(--sugar-line));
+    -webkit-backdrop-filter: blur(22px) saturate(1.7);
+    backdrop-filter: blur(22px) saturate(1.7);
   }
 
   /* ------------------------------------------------------------
@@ -167,16 +159,16 @@
   .app-fullscreen-surface .interview-side-card,
   .app-fullscreen-surface .interview-schedule {
     background: var(--sugar-glass-bg);
-    border-color: var(--sugar-glass-rim);
+    border-color: color-mix(in srgb, #ffffff 62%, var(--sugar-line));
     box-shadow: var(--sugar-glass-shadow);
-    -webkit-backdrop-filter: var(--sugar-glass-filter);
-    backdrop-filter: var(--sugar-glass-filter);
+    -webkit-backdrop-filter: blur(20px) saturate(1.65);
+    backdrop-filter: blur(20px) saturate(1.65);
   }
 
   .app-fullscreen-surface .interview-timezone,
   .app-fullscreen-surface .interview-day-chip:not(.is-today) {
-    background: rgb(255 253 249 / 56%);
-    border-color: var(--sugar-glass-edge);
+    background: color-mix(in srgb, var(--sugar-surface) 60%, transparent);
+    border-color: color-mix(in srgb, var(--sugar-line) 75%, transparent);
   }
 
 }
@@ -198,9 +190,28 @@
     --sugar-glass-reading-filter: none;
     --sugar-glass-tint-opacity: 100%;
   }
+  .app-fullscreen-surface .hot-companies-page .hc-status-overview,
   .app-fullscreen-surface .hot-companies-page .hc-discovery-panel,
+  .app-fullscreen-surface .hot-companies-page .hc-search,
+  .app-fullscreen-surface .hot-companies-page .hc-filter-toggle,
+  .app-fullscreen-surface .hot-companies-page .hc-filter,
+  .app-fullscreen-surface .hot-companies-page .hc-panel-reopen,
+  .app-fullscreen-surface .hot-companies-page .hc-discovery-tabs,
+  .app-fullscreen-surface .hot-companies-page .hc-row-menu,
+  .app-fullscreen-surface .app-sidebar,
+  .app-fullscreen-surface .app-header-search,
+  .app-fullscreen-surface .appearance-bar,
+  .app-fullscreen-surface .sugar-command-trigger,
+  .app-fullscreen-surface .app-mobile-icon-btn,
+  .app-fullscreen-surface .sugar-motion-tabs,
+  .app-fullscreen-surface .interview-side-card,
+  .app-fullscreen-surface .interview-schedule,
   .app-fullscreen-root .app-mobile-bottom-nav {
-    background: var(--sugar-surface); backdrop-filter: none;
+    background: var(--sugar-surface);
+    border-color: var(--sugar-line);
+    box-shadow: var(--sugar-shadow-card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 .appearance { position: relative; font-family: var(--sugar-font-sans); }
@@ -220,7 +231,7 @@
     padding: 0; border: 0; border-radius: 8px; background: transparent; cursor: pointer;
   }
   .appearance-swatches button span {
-    width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgb(30 25 20 / 20%);
+    width: 18px; height: 18px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--sugar-ink) 20%, transparent);
   }
   .appearance-swatches button[aria-pressed=true] span {
     outline: 2px solid var(--sugar-ink); outline-offset: 2px;

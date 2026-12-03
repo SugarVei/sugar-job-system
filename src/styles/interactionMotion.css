@@ -6,12 +6,12 @@
 .sugar-motion-tabs{position:relative;display:flex;background:var(--sugar-surface-muted);border:1px solid var(--sugar-line);border-radius:12px;padding:3px;height:44px;isolation:isolate;flex:none}
 .sugar-motion-tabs button{position:relative;z-index:1;border:0;border-radius:9px;padding:0 13px;background:transparent;color:var(--sugar-ink-tertiary);font-size:13px;font-weight:700;cursor:pointer}
 .sugar-motion-tabs button[aria-pressed=true]{color:var(--sugar-ink)}
-.sugar-tab-indicator{position:absolute;top:3px;height:36px;border-radius:9px;background:var(--sugar-surface);box-shadow:0 2px 7px rgba(60,50,35,.08);z-index:0;pointer-events:none}
+.sugar-tab-indicator{position:absolute;top:3px;height:36px;border-radius:9px;background:var(--sugar-surface);box-shadow:0 2px 7px color-mix(in srgb,var(--sugar-ink) 8%,transparent);z-index:0;pointer-events:none}
 .sugar-status-success{background:var(--sugar-status-success-bg)!important;color:var(--sugar-status-success)!important;border-color:var(--sugar-status-success)!important}
-.sugar-motion-tabs button:focus-visible,.sugar-command-trigger:focus-visible{outline:2px solid var(--sugar-accent,#b1844b);outline-offset:2px}
+.sugar-motion-tabs button:focus-visible,.sugar-command-trigger:focus-visible{outline:2px solid var(--sugar-accent);outline-offset:2px}
 .sugar-command-trigger{border:1px solid var(--sugar-line);border-radius:9px;background:var(--sugar-surface);color:var(--sugar-muted);min-height:36px;padding:0 9px;font-size:11px;cursor:pointer}
-.sugar-command-overlay{position:fixed;inset:0;background:rgba(40,30,25,.32);backdrop-filter:blur(4px);z-index:600;padding:14vh 16px 60px;display:flex;justify-content:center;align-items:flex-start}
-.sugar-command{background:var(--sugar-surface);border:1px solid var(--sugar-line);border-radius:22px;width:100%;max-width:580px;overflow:hidden;box-shadow:0 25px 80px #30231520}
+.sugar-command-overlay{position:fixed;inset:0;background:var(--sugar-scrim);backdrop-filter:blur(4px);z-index:600;padding:14vh 16px 60px;display:flex;justify-content:center;align-items:flex-start}
+.sugar-command{background:var(--sugar-surface);border:1px solid var(--sugar-line);border-radius:22px;width:100%;max-width:580px;overflow:hidden;box-shadow:var(--sugar-shadow-overlay)}
 .sugar-command-search{display:flex;align-items:center;gap:12px;padding:18px;border-bottom:1px solid var(--sugar-line)}
 .sugar-command-search input{border:0;outline:none;background:none;flex:1;min-width:0;font:inherit;font-size:15px}
 .sugar-command-search button{border:1px solid var(--sugar-line);border-radius:6px;background:none;color:var(--sugar-ink-tertiary);font-size:11px;padding:4px;cursor:pointer}
@@ -22,7 +22,7 @@
 .sugar-command-footer{padding:12px 18px;border-top:1px solid var(--sugar-line);font-size:11px;color:var(--sugar-ink-tertiary)}
 .sugar-task-capsule{margin-top:16px;padding:14px 16px;border:1px solid #d9cdeb;border-radius:16px;background:var(--sugar-status-interview-bg);display:flex;align-items:center;gap:12px}
 .sugar-task-capsule strong{font-size:13px;color:var(--sugar-status-interview)}.sugar-task-capsule small{display:block;font-size:11px;margin-top:5px;color:var(--sugar-muted)}
-.sugar-task-tray{position:fixed;right:18px;bottom:28px;z-index:210;max-width:calc(100vw - 36px);border:1px solid #d9cdeb;background:var(--sugar-status-interview-bg);color:var(--sugar-status-interview);border-radius:16px;padding:13px 16px;box-shadow:0 8px 25px #30231512;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:12px}
+.sugar-task-tray{position:fixed;right:18px;bottom:28px;z-index:210;max-width:calc(100vw - 36px);border:1px solid color-mix(in srgb,var(--sugar-status-interview) 22%,transparent);background:var(--sugar-status-interview-bg);color:var(--sugar-status-interview);border-radius:16px;padding:13px 16px;box-shadow:var(--sugar-shadow-raised);cursor:pointer;display:flex;align-items:center;gap:10px;font-size:12px}
 .sugar-task-stages{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}.sugar-task-stages span{padding:6px 9px;border-radius:8px;background:#ece7f3;color:#9b93a9;font-size:11px}.sugar-task-stages .is-done{background:#e1ecdc;color:#457b56}.sugar-task-stages .is-current{background:#dcd0ef;color:#5f467e}
 .sugar-mail-draft{margin-top:16px;border:1px solid var(--sugar-line);border-radius:16px;padding:18px;background:var(--sugar-surface-muted)}
 .sugar-mail-draft-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}.sugar-mail-draft label{display:flex;flex-direction:column;gap:7px;color:var(--sugar-ink-tertiary);font-size:11px}.sugar-mail-draft input,.sugar-mail-draft select{border:1px solid var(--sugar-line);background:var(--sugar-surface);border-radius:10px;min-width:0;padding:10px;width:100%;color:var(--sugar-ink);font:inherit;font-size:12px}

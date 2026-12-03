@@ -1,19 +1,19 @@
 /* ============================================================
-   应用主站背景：纯净浅暖底色 + 多层主题柔光晕（无点阵）
+   L0 空气光晕画布：主题底色 + 四层大尺度柔光晕（无点阵）
    纯 CSS 静态渐变，零 JS/GPU 持续开销；
-   切换 6 套预设主题或自定义配色时，柔光晕与磨砂玻璃卡片同步联动。
+   7 套预设通过 --sugar-ambient-1/2/3 驱动，自定义配色通过 var(..., fallback) 自动推导。
    ============================================================ */
 .sugar-app-backdrop {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-color: var(--sugar-background, #f5f1ea);
+  background-color: var(--sugar-background);
   background-image:
-    radial-gradient(64% 56% at 80% 10%, color-mix(in srgb, var(--sugar-accent-soft, #f5e4e1) 96%, transparent) 0%, transparent 72%),
-    radial-gradient(54% 50% at 12% 84%, color-mix(in srgb, var(--sugar-accent-soft, #f5e4e1) 82%, transparent) 0%, transparent 74%),
-    radial-gradient(46% 42% at 54% 48%, color-mix(in srgb, var(--sugar-accent, #9a5b62) 13%, transparent) 0%, transparent 72%),
-    radial-gradient(42% 38% at 18% 18%, rgb(255 253 249 / 86%) 0%, transparent 70%);
+    radial-gradient(65% 58% at 84% 8%, color-mix(in srgb, var(--sugar-ambient-1, var(--sugar-accent-soft)) 92%, transparent) 0%, transparent 70%),
+    radial-gradient(58% 52% at 10% 88%, color-mix(in srgb, var(--sugar-ambient-2, color-mix(in srgb, var(--sugar-accent) 16%, var(--sugar-surface))) 85%, transparent) 0%, transparent 72%),
+    radial-gradient(48% 44% at 22% 16%, color-mix(in srgb, var(--sugar-ambient-3, var(--sugar-surface)) 86%, transparent) 0%, transparent 68%),
+    radial-gradient(40% 36% at 52% 48%, color-mix(in srgb, var(--sugar-accent) 7%, transparent) 0%, transparent 70%);
 }
 
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {

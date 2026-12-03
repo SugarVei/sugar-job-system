@@ -89,7 +89,7 @@ export default function AppLayout({ children, onShowUsageNotes }: { children: Re
         minHeight: 0,
         width: '100%',
         display: 'flex',
-        color: 'var(--sugar-ink, #1b1a17)',
+        color: 'var(--sugar-ink)',
         overflow: 'hidden',
       }}
       className={`app-fullscreen-root${screen === 'hotCompanies' ? ' hot-companies-layout' : ''}`}
@@ -222,7 +222,7 @@ export default function AppLayout({ children, onShowUsageNotes }: { children: Re
             position: 'fixed',
             inset: 0,
             zIndex: 60,
-            background: 'rgba(40, 32, 24, 0.28)',
+            background: 'var(--sugar-scrim)',
             backdropFilter: 'blur(4px)',
           }}
           onClick={() => setMobileMoreOpen(false)}
@@ -236,7 +236,7 @@ export default function AppLayout({ children, onShowUsageNotes }: { children: Re
               bottom: 84,
               background: 'var(--sugar-surface)',
               borderRadius: 22,
-              boxShadow: '0 18px 40px rgba(60,50,35,.2)',
+              boxShadow: 'var(--sugar-shadow-overlay)',
               padding: '16px 14px 14px',
               maxHeight: 'min(62vh, 420px)',
               overflowY: 'auto',
@@ -248,7 +248,7 @@ export default function AppLayout({ children, onShowUsageNotes }: { children: Re
                 type="button"
                 aria-label="关闭"
                 onClick={() => setMobileMoreOpen(false)}
-                style={{ width: 44, height: 44, borderRadius: 10, border: '1px solid var(--sugar-line-control)', background: 'var(--sugar-surface, #fffdf8)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                style={{ width: 44, height: 44, borderRadius: 10, border: '1px solid var(--sugar-line-control)', background: 'var(--sugar-surface)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
               >
                 <IconClose size={16} />
               </button>
@@ -401,7 +401,7 @@ const mobileIconBtn: React.CSSProperties = {
   width: 40,
   height: 40,
   borderRadius: 12,
-  color: '#4a463e',
+  color: 'var(--sugar-ink-secondary)',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',

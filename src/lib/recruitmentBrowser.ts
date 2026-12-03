@@ -80,15 +80,105 @@ export function sourceDateText(raw?: string) {
   return parsed.timed ? beijingDateTime.format(new Date(parsed.instant))+'（北京时间）' : parsed.dayKey;
 }
 
-export function deadlineDisplay(record: RecruitmentRecord, now: number) {
-  if (record.kind === 'directory' && record.fields.recordType !== 'announcement') return { text:'单位资料', tone:'neutral' };
-  if (record.fields.recordType === 'historical-lead') return { text:'历史核查 · 当前状态待确认', tone:'neutral' };
+export function splitCardTokens(raw?: string): string[] {
+  if (!raw) return [];
+  return [...new Set(raw.split(/[、，,；;\n]+/u).map(part => part.trim()).filter(Boolean))];
+}
+
+export interface RoleSummary {
+  kind: 'none' | 'chips' | 'text';
+  chips: string[];
+  overflowCount: number;
+  text: string;
+  fullText: string;
+}
+
+export function extractRoleSummary(raw?: string): RoleSummary {
+  const tokens = splitCardTokens(raw);
+  if (!tokens.length) return { kind: 'none', chips: [], overflowCount: 0, text: '', fullText: '' };
+  if (tokens.length === 1 && Array.from(tokens[0]).length > 16) {
+    return { kind: 'text', chips: [], overflowCount: 0, text: tokens[0], fullText: tokens[0] };
+  }
+  const maxChips = tokens.slice(0, 2).some(token => Array.from(token).length > 12) ? 2 : 3;
+  const chips = tokens.slice(0, maxChips);
+  return {
+    kind: 'chips',
+    chips,
+    overflowCount: Math.max(0, tokens.length - chips.length),
+    text: '',
+    fullText: tokens.join('、'),
+  };
+}
+
+export function compactCity(raw?: string): string {
+  const cities = splitCardTokens(raw);
+  if (!cities.length) return '';
+  if (cities.length <= 2) return cities.join('、');
+  return `${cities[0]}、${cities[1]} 等 ${cities.length} 城`;
+}
+
+const eduKeyword = /^(?:大专|专科|本科|硕士|研究生|博士|不限|中专|高中)$/u;
+export function compactEducation(raw?: string): string {
+  let tokens = splitCardTokens(raw);
+  if (!tokens.length) return '';
+  if (tokens.length === 1 && tokens[0].includes('/')) {
+    const slashParts = tokens[0].split('/').map(p => p.trim()).filter(Boolean);
+    if (slashParts.length > 1 && slashParts.every(part => eduKeyword.test(part))) {
+      tokens = [...new Set(slashParts)];
+    }
+  }
+  const hasCollege = tokens.some(t => /^(?:大专|专科)$/u.test(t));
+  const hasBachelor = tokens.some(t => /^本科$/u.test(t));
+  const hasMaster = tokens.some(t => /^(?:硕士|研究生)$/u.test(t));
+  const hasDoctor = tokens.some(t => /^博士$/u.test(t));
+  if (hasCollege && hasBachelor) return '大专及以上';
+  if (!hasCollege && hasBachelor && (hasMaster || hasDoctor)) return '本科及以上';
+  if (!hasCollege && !hasBachelor && hasMaster && hasDoctor) return '硕博';
+  return tokens.slice(0, 2).join('/');
+}
+
+export function compactCohort(raw?: string): string {
+  const tokens = splitCardTokens(raw).map(part => (/^20\d{2}届?$/u.test(part) ? part.substring(0, 4) + '届' : part));
+  const unique = [...new Set(tokens)];
+  if (!unique.length) return '';
+  if (unique.length <= 2) return unique.join('、');
+  return `${unique[0]}、${unique[1]} 等`;
+}
+
+export type DeadlineState = 'open' | 'urgent' | 'expired' | 'neutral';
+export interface DeadlinePresentation {
+  text: string;
+  tone: 'neutral' | 'attention';
+  state: DeadlineState;
+}
+
+export function deadlineDisplay(record: RecruitmentRecord, now: number): DeadlinePresentation {
+  if (record.kind === 'directory' && record.fields.recordType !== 'announcement') return { text:'单位资料', tone:'neutral', state:'neutral' };
+  if (record.fields.recordType === 'historical-lead') return { text:'历史核查 · 当前状态待确认', tone:'neutral', state:'neutral' };
   const raw = record.fields.deadline;
   const parsed = parsedDeadline(raw);
-  if (!parsed) return { text:raw || '未注明截止时间', tone:'neutral' };
-  if (parsed.instant < now) return { text:'已截止 · '+sourceDateText(raw), tone:'neutral' };
-  if (parsed.instant - now < 7*DAY) return { text:'即将截止 · '+sourceDateText(raw), tone:'attention' };
-  return { text:'截止 '+sourceDateText(raw), tone:'neutral' };
+  if (!parsed) {
+    const clean = raw?.trim();
+    const isOpen = Boolean(clean && /(?:尽快|长期|常年|招满|滚动|持续|随时|热招|正常|开放|进行中)/u.test(clean));
+    return { text: clean || '未注明截止时间', tone: 'neutral', state: isOpen ? 'open' : 'neutral' };
+  }
+  if (parsed.instant < now) return { text:'已截止 · '+sourceDateText(raw), tone:'neutral', state:'expired' };
+  if (parsed.instant - now < 7*DAY) return { text:'即将截止 · '+sourceDateText(raw), tone:'attention', state:'urgent' };
+  return { text:'截止 '+sourceDateText(raw), tone:'neutral', state:'open' };
+}
+
+export function deadlineBadgeText(record: RecruitmentRecord, status: DeadlinePresentation): string {
+  if (record.kind === 'directory' && record.fields.recordType !== 'announcement') return '单位资料';
+  if (record.fields.recordType === 'historical-lead') return '状态待确认';
+  const parsed = parsedDeadline(record.fields.deadline);
+  if (parsed) {
+    const shortDate = parsed.dayKey.slice(5);
+    if (status.state === 'expired') return `已截止 · ${shortDate}`;
+    if (status.state === 'urgent') return `即将截止 · ${shortDate}`;
+    return `截止 ${shortDate}`;
+  }
+  if (status.text === '未注明截止时间') return '未注明';
+  return status.text;
 }
 
 export function queryRecords(rows: RecruitmentRecord[], query: string, selected: Selection, sort: string) {

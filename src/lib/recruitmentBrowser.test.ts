@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { deadlineDisplay, inSection, parsedDeadline, queryRecords, recordDateLabel, recordExportDate, safeSourceLink, sourceDateText, type RecruitmentRecord, type RecruitmentStatus } from './recruitmentBrowser';
+import {
+  compactCity, compactCohort, compactEducation, deadlineBadgeText, deadlineDisplay,
+  extractRoleSummary, inSection, parsedDeadline, queryRecords, recordDateLabel,
+  recordExportDate, safeSourceLink, sourceDateText, splitCardTokens,
+  type RecruitmentRecord, type RecruitmentStatus,
+} from './recruitmentBrowser';
 
 const posting: RecruitmentRecord = {
   id: 'feishu:tbl-test:rec-a',
@@ -53,4 +58,70 @@ test('reimported rows retain their original identity but use the new workbook da
   assert.equal(recordDateLabel({...updated,fields:{...updated.fields,sourceDateLabel:'录入日期'}}),'来源录入');
   assert.equal(recordExportDate(legacy, manual), '2026-12-01');
   assert.equal(recordExportDate(updated, {...manual, source_export_date: '2026-12-02'}), '2026-12-01');
+});
+
+test('extractRoleSummary splits by list separators, preserves slashes, and caps chips cleanly', () => {
+  assert.deepEqual(splitCardTokens('机器视觉/AI算法类、Java开发、产品经理、Java开发'), [
+    '机器视觉/AI算法类',
+    'Java开发',
+    '产品经理',
+  ]);
+  const singleShort = extractRoleSummary('机器视觉/AI算法类');
+  assert.equal(singleShort.kind, 'chips');
+  assert.deepEqual(singleShort.chips, ['机器视觉/AI算法类']);
+  assert.equal(singleShort.overflowCount, 0);
+
+  const singleLong = extractRoleSummary('光明食品集团2027届全球管培生及总部职能校招专场公告');
+  assert.equal(singleLong.kind, 'text');
+  assert.equal(singleLong.chips.length, 0);
+  assert.equal(singleLong.overflowCount, 0);
+
+  const threeShort = extractRoleSummary('财务管理、市场营销、人力资源、法务合规、供应链');
+  assert.equal(threeShort.kind, 'chips');
+  assert.deepEqual(threeShort.chips, ['财务管理', '市场营销', '人力资源']);
+  assert.equal(threeShort.overflowCount, 2);
+
+  const longFirstTwo = extractRoleSummary('财务管理与资金分析管培生岗位、市场营销策划、供应链管理、法务合规');
+  assert.equal(longFirstTwo.kind, 'chips');
+  assert.deepEqual(longFirstTwo.chips, ['财务管理与资金分析管培生岗位', '市场营销策划']);
+  assert.equal(longFirstTwo.overflowCount, 2);
+});
+
+test('compactCity, compactEducation, and compactCohort compress dense metadata', () => {
+  assert.equal(compactCity('上海、北京、上海'), '上海、北京');
+  assert.equal(compactCity('上海、北京、广州、深圳、杭州'), '上海、北京 等 5 城');
+  assert.equal(compactEducation('本科、硕士、博士'), '本科及以上');
+  assert.equal(compactEducation('大专、本科、硕士'), '大专及以上');
+  assert.equal(compactEducation('硕士、博士'), '硕博');
+  assert.equal(compactEducation('本科/硕士/博士'), '本科及以上');
+  assert.equal(compactEducation('本科'), '本科');
+  assert.equal(compactCohort('2026、2027届'), '2026届、2027届');
+  assert.equal(compactCohort('2025、2026、2027'), '2025届、2026届 等');
+});
+
+test('deadlineDisplay exposes semantic states while keeping legacy text and tone', () => {
+  const dated = { ...posting, fields: { ...posting.fields, deadline: '2026-11-30' } };
+  const urgent = deadlineDisplay(dated, Date.parse('2026-11-28T00:00:00Z'));
+  assert.equal(urgent.state, 'urgent');
+  assert.equal(urgent.tone, 'attention');
+  assert.equal(deadlineBadgeText(dated, urgent), '即将截止 · 11-30');
+
+  const open = deadlineDisplay(dated, Date.parse('2026-11-15T00:00:00Z'));
+  assert.equal(open.state, 'open');
+  assert.equal(open.tone, 'neutral');
+  assert.equal(deadlineBadgeText(dated, open), '截止 11-30');
+
+  const expired = deadlineDisplay(dated, Date.parse('2026-12-01T00:00:00Z'));
+  assert.equal(expired.state, 'expired');
+  assert.equal(expired.tone, 'neutral');
+  assert.equal(deadlineBadgeText(dated, expired), '已截止 · 11-30');
+
+  const openText = deadlineDisplay(posting, Date.now());
+  assert.equal(openText.state, 'open');
+  assert.equal(deadlineBadgeText(posting, openText), '尽快投递');
+
+  const unknown = deadlineDisplay({ ...posting, fields: {} }, Date.now());
+  assert.equal(unknown.state, 'neutral');
+  assert.equal(unknown.text, '未注明截止时间');
+  assert.equal(deadlineBadgeText({ ...posting, fields: {} }, unknown), '未注明');
 });

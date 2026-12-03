@@ -1,12 +1,12 @@
 /* Lucian UX/UI Prompt #066 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#066 */
 .sugar-auth {
-  --auth-ink: var(--sugar-ink, #241e1c);
-  --auth-muted: var(--sugar-muted, #655b56);
-  --auth-surface: var(--sugar-surface, #fffdfa);
-  --auth-soft: var(--sugar-surface-muted, #f7f2eb);
+  --auth-ink: var(--sugar-ink);
+  --auth-muted: var(--sugar-muted);
+  --auth-surface: var(--sugar-surface);
+  --auth-soft: var(--sugar-surface-muted);
   --auth-line: var(--sugar-line-control);
-  --auth-accent: var(--sugar-accent, #aa536f);
-  --auth-panel: var(--sugar-surface, #fffcf9);
+  --auth-accent: var(--sugar-accent);
+  --auth-panel: var(--sugar-surface);
   --auth-ease: cubic-bezier(.2,.8,.2,1);
   color-scheme: light;
   width: 100%; min-height: 100vh; min-height: 100svh; display: grid; place-items: center;
@@ -24,11 +24,11 @@
   background:var(--auth-soft); }
 .sugar-auth .auth-orbit-frame {position:relative; min-width:0; min-height:0; container-type:size; display:grid; place-items:center}
 .sugar-auth .auth-orbits {position:relative; width:min(100cqw,100cqh); aspect-ratio:1; container-type:inline-size}
-.sugar-auth .auth-orbit {position:absolute; border:1px solid rgba(80,66,40,.09); border-radius:50%; animation:spin var(--orbit-period) linear infinite}
+.sugar-auth .auth-orbit {position:absolute; border:1px solid color-mix(in srgb,var(--auth-ink) 9%,transparent); border-radius:50%; animation:spin var(--orbit-period) linear infinite}
 .sugar-auth .auth-orbit--outer {inset:7%; --orbit-period:82s; --bean-size:9.333%}
 .sugar-auth .auth-orbit--inner {inset:28.5%; --orbit-period:56s; --bean-size:20%; animation-direction:reverse}
 .sugar-auth .auth-bean {position:absolute; width:var(--bean-size); aspect-ratio:1; transform:translate(-50%,-50%)}
-.sugar-auth .auth-bean svg {display:block; width:100%; height:100%; animation:spin var(--orbit-period) linear infinite reverse; filter:drop-shadow(0 5px 6px #3c32231c)}
+.sugar-auth .auth-bean svg {display:block; width:100%; height:100%; animation:spin var(--orbit-period) linear infinite reverse; filter:drop-shadow(0 5px 6px color-mix(in srgb,var(--auth-ink) 12%,transparent))}
 .sugar-auth .auth-orbit--inner .auth-bean svg {animation-direction:normal}
 .sugar-auth .auth-art-name { pointer-events:none; position:absolute; top:50%; left:50%; transform:translate(-50%, -50%);
   font-family:Poppins,sans-serif; font-weight:700; font-size:10cqw; line-height:1; letter-spacing:-.075em; color:var(--auth-ink); }
@@ -66,7 +66,7 @@
 .sugar-auth .auth-back {position:absolute;top:20px;left:max(clamp(24px,4vw,66px),calc((100% - 410px)/2));display:flex;align-items:center;gap:6px;color:var(--auth-muted)}
 .sugar-auth .auth-methods {display:flex;gap:4px;padding:4px;background:var(--auth-soft);border-radius:12px;margin:0 0 22px}
 .sugar-auth .auth-methods button {border:0;border-radius:9px;flex:1;padding:9px 4px;font-size:13px;font-weight:600;background:transparent;color:var(--auth-muted)}
-.sugar-auth .auth-methods button[aria-pressed=true] {background:var(--auth-surface);color:var(--auth-ink);box-shadow:0 1px 4px #38251318}
+.sugar-auth .auth-methods button[aria-pressed=true] {background:var(--auth-surface);color:var(--auth-ink);box-shadow:0 1px 4px color-mix(in srgb,var(--auth-ink) 10%,transparent)}
 .sugar-auth .auth-password {margin-bottom:18px}
 .sugar-auth .auth-password label {display:block;font-size:13px;font-weight:600;margin:0 0 8px 2px}
 .sugar-auth .auth-password > div {display:flex;align-items:center;border:1px solid var(--auth-line);border-radius:14px;background:var(--auth-surface);height:52px;padding:0 12px 0 16px}

@@ -83,11 +83,25 @@ export default function CompanyDirectoryIndex() {
     {loading ? <div className="jobs-empty" aria-busy="true">正在读取公司目录…</div> : (error && !records.length) || !isSupabaseConfigured ? <div className="jobs-empty"><h3>招聘公司目录暂不可用</h3><button onClick={()=>setLoad(load+1)}>重新读取</button><a href="#/hot-companies">返回公司核查</a></div> : !records.length ? <div className="jobs-empty"><h3>{query?'没有找到匹配公司':'暂无已同步的招聘公司'}</h3>{query && <button onClick={()=>setSearch('')}>清除搜索</button>}</div> :
       <div className="jobs-results jobs-cards">{records.map(group=>
         <article key={group.company} className="jobs-company-summary jobs-card">
-          <header className="jobs-card-name"><h4>{group.company}</h4></header>
-          <p className="jobs-summary-count">{group.announcement_count} 条招聘记录</p>
-          <footer className="jobs-card-actions">
-            {group.campus_count>0 && <a href={'#/hot-companies/campus/company/'+encodeURIComponent(group.company)}>校招公告 {group.campus_count}<ArrowRight size={14} aria-hidden="true"/></a>}
-            {group.internship_count>0 && <a href={'#/hot-companies/internships/company/'+encodeURIComponent(group.company)}>实习记录 {group.internship_count}<ArrowRight size={14} aria-hidden="true"/></a>}
+          <header className="jobs-card-head">
+            <div className="jobs-card-head-main">
+              <h4 className="jobs-summary-title" title={group.company}>{group.company}</h4>
+            </div>
+            <span className="jobs-status-badge is-neutral">{group.announcement_count} 条</span>
+          </header>
+          <div className="jobs-card-body">
+            <p className="jobs-summary-count">
+              {[
+                group.campus_count>0 ? `校招公告 ${group.campus_count} 条` : '',
+                group.internship_count>0 ? `实习记录 ${group.internship_count} 条` : '',
+              ].filter(Boolean).join(' · ') || `${group.announcement_count} 条招聘记录`}
+            </p>
+          </div>
+          <footer className="jobs-row-end jobs-row-end-right">
+            <div className="jobs-card-actions">
+              {group.campus_count>0 && <a className="jobs-btn-directory" href={'#/hot-companies/campus/company/'+encodeURIComponent(group.company)}><span>校招公告 {group.campus_count}</span><ArrowRight size={13} strokeWidth={1.6} aria-hidden="true"/></a>}
+              {group.internship_count>0 && <a className="jobs-btn-directory" href={'#/hot-companies/internships/company/'+encodeURIComponent(group.company)}><span>实习记录 {group.internship_count}</span><ArrowRight size={13} strokeWidth={1.6} aria-hidden="true"/></a>}
+            </div>
           </footer>
         </article>)}</div>}
     {!loading && pages>1 && <nav className="jobs-pages" aria-label="招聘公司分页"><button disabled={!page} onClick={()=>changePage(page-1)} aria-label="上一页"><ChevronLeft size={16}/>上一页</button>

@@ -4,7 +4,9 @@ import { useAppShell } from '../contexts/AppShellContext';
 import { useRecruitmentFeed } from '../hooks/useRecruitmentFeed';
 import { archivedRecruitment } from '../lib/recruitmentArchive';
 import {
-  deadlineDisplay, facetValues, filters, inSection, queryRecords, recordDateLabel, recordExportDate, safeSourceLink, sourceDateText,
+  compactCity, compactCohort, compactEducation, deadlineBadgeText, deadlineDisplay,
+  extractRoleSummary, facetValues, filters, inSection, queryRecords, recordDateLabel,
+  recordExportDate, safeSourceLink, sourceDateText,
   type Facet, type RecruitmentRecord, type RecruitmentSection, type Selection,
 } from '../lib/recruitmentBrowser';
 import './RecruitmentBrowser.css';
@@ -148,8 +150,8 @@ function SourceList({section,units,initialCompany,recordId,feed}: BrowserProps &
       showingCompanies ? <div className="jobs-results jobs-cards">
         {groups.slice(index*PAGE,(index+1)*PAGE).map(([name,count])=>
           <button className="jobs-card jobs-company-group" type="button" key={name} onClick={()=>{setCompany(name);setGrouped(false);setPage(0);}}>
-            <span className="jobs-card-name"><strong>{name}</strong></span>
-            <span className="jobs-group-count">{count} 条招聘记录<ChevronRight size={15} aria-hidden="true"/></span>
+            <span className="jobs-card-name" title={name}><strong>{name}</strong></span>
+            <span className="jobs-group-count">{count} 条招聘记录<ChevronRight size={15} strokeWidth={1.6} aria-hidden="true"/></span>
           </button>)}
       </div> : <div className="jobs-results jobs-cards">{pageRows.map(row=>
         <ResultRow key={row.id} row={row} section={section} now={now} onOpen={()=>{openedHere.current=true;}}/>)}</div>}
@@ -162,46 +164,61 @@ function SourceList({section,units,initialCompany,recordId,feed}: BrowserProps &
   </div>;
 }
 
-function ExternalLink({value,children}: {value?:string;children:string}) {
+function ExternalLink({value,children,className='jobs-external'}: {value?:string;children:string;className?:string}) {
   const href=safeSourceLink(value);
-  return href ? <a className="jobs-external" href={href} target="_blank" rel="noopener noreferrer">{children}<ArrowUpRight size={14} aria-hidden="true"/></a> : null;
-}
-// A notice can contain a full paragraph or dozens of roles. Keep a readable excerpt
-// on the card; the linked detail always carries the complete original field.
-function cardExcerpt(text: string, limit: number) {
-  const characters = Array.from(text);
-  if (characters.length <= limit) return text;
-  return characters.slice(0,limit).join('').trimEnd()+'…';
+  return href ? <a className={className} href={href} target="_blank" rel="noopener noreferrer"><span>{children}</span><ArrowUpRight size={13} strokeWidth={1.6} aria-hidden="true"/></a> : null;
 }
 
 function ResultRow({row,section,now,onOpen}: {row:RecruitmentRecord;section:Section;now:number;onOpen:()=>void}) {
   const f=row.fields, unit=row.kind==='directory' && f.recordType!=='announcement';
   const status=deadlineDisplay(row,now);
+  const badgeLabel=deadlineBadgeText(row,status);
   const heading=f.company || f.title || '单位资料';
   const role=f.roles || (f.title !== heading ? f.title : '');
+  const roleSummary=extractRoleSummary(role);
   const href=routeFor(section)+(section==='public-sector' && unit?'/units':'')+'/record/'+encodeURIComponent(row.id);
   const industry=[f.nature,f.industry].filter(Boolean).join(' · ');
-  const audience=[f.education,f.cohort,f.batch].filter(Boolean).join(' · ');
+  const cityText=compactCity(f.city);
+  const internshipBrief=section==='internships' ? [f.salary,f.daysPerWeek].find(Boolean) : undefined;
+  const requirementParts=[compactEducation(f.education),compactCohort(f.cohort),f.batch,internshipBrief].filter(Boolean);
+  const requirementText=requirementParts.join(' · ');
+  const requirementTitle=[f.education,f.cohort,f.batch,f.salary,f.daysPerWeek].filter(Boolean).join(' · ');
   const date=sourceDateText(f.updatedDate || f.checkedDate);
+  const dateText=date ? `${f.updatedDate?recordDateLabel(row):'资料核查'} ${date}` : '';
   const application=safeSourceLink(f.applyUrl);
   const external=unit || !application ? f.officialUrl : application;
-  return <article className={'jobs-row jobs-card '+(unit?'jobs-unit':'jobs-announcement')} data-record-id={row.id}>
-    <header><a className="jobs-card-name jobs-detail-link" href={href} onClick={onOpen}>
-      <h4>{heading}</h4>
-    </a></header>
-    {!unit && <div className="jobs-card-body">
-      {role && <p className="jobs-role" title={role}>{cardExcerpt(role,80)}</p>}
-      {industry && <p>{industry}</p>}
-      {f.city && <p className="jobs-card-city"><MapPin size={14} aria-hidden="true"/><span title={f.city}>{cardExcerpt(f.city,48)}</span></p>}
-      {audience && <p title={audience}>{cardExcerpt(audience,64)}</p>}
-      <p className={'jobs-deadline '+status.tone}>{status.text}</p>
+  const primaryClass=`jobs-btn-primary${status.state==='expired'?' is-expired':''}`;
+  const showBadgeDot=status.state!=='neutral';
+  return <article className={'jobs-row jobs-card '+(unit?'jobs-unit':'jobs-announcement')} data-record-id={row.id} data-deadline-state={status.state}>
+    <header className="jobs-card-head">
+      <div className="jobs-card-head-main">
+        <a className="jobs-card-name jobs-detail-link" href={href} onClick={onOpen} title={heading}>
+          <h4>{heading}</h4>
+        </a>
+        {industry && <p className="jobs-card-sub" title={industry}>{industry}</p>}
+      </div>
+      <span className={`jobs-status-badge is-${status.state}`} title={status.text}>
+        {showBadgeDot && <span className="jobs-status-dot" aria-hidden="true" />}
+        <span>{badgeLabel}</span>
+      </span>
+    </header>
+    {!unit && (roleSummary.kind!=='none' || cityText || requirementText) && <div className="jobs-card-body">
+      {roleSummary.kind==='chips' && <div className="jobs-role-chips" title={roleSummary.fullText}>
+        {roleSummary.chips.map(chip=><span className="jobs-role-chip" key={chip} title={chip}>{chip}</span>)}
+        {roleSummary.overflowCount>0 && <a className="jobs-role-chip jobs-role-overflow" href={href} onClick={onOpen} title={`全部 ${roleSummary.chips.length+roleSummary.overflowCount} 个岗位：${roleSummary.fullText}`}>+{roleSummary.overflowCount}</a>}
+      </div>}
+      {roleSummary.kind==='text' && <p className="jobs-role-excerpt" title={roleSummary.fullText}>{roleSummary.text}</p>}
+      {(cityText || requirementText) && <div className="jobs-meta-lines">
+        {cityText && <p className="jobs-meta-line" title={f.city}><MapPin size={13} strokeWidth={1.6} aria-hidden="true"/><span>{cityText}</span></p>}
+        {requirementText && <p className="jobs-meta-line" title={requirementTitle || requirementText}><GraduationCap size={13} strokeWidth={1.6} aria-hidden="true"/><span>{requirementText}</span></p>}
+      </div>}
     </div>}
-    {unit && role && <p className="jobs-unit-category">{role}</p>}
+    {unit && role && <div className="jobs-card-body"><p className="jobs-role-excerpt" title={role}>{role}</p></div>}
     <footer className="jobs-row-end">
-      {!unit && date && <small>{f.updatedDate?recordDateLabel(row):'资料核查'} {date}</small>}
+      <small className="jobs-card-date" title={dateText || undefined}>{unit ? (dateText || '官方名录') : dateText}</small>
       <div className="jobs-card-actions">
-        <ExternalLink value={external}>{unit?'单位链接':application?'投递入口':'公告入口'}</ExternalLink>
-        <a href={href} onClick={onOpen} aria-label={'查看'+heading+'详情'}>详情<ChevronRight size={14} aria-hidden="true"/></a>
+        <a className="jobs-btn-secondary" href={href} onClick={onOpen} aria-label={'查看'+heading+'详情'}>详情</a>
+        <ExternalLink value={external} className={primaryClass}>{unit?'单位链接':application?'投递入口':'公告入口'}</ExternalLink>
       </div>
     </footer>
   </article>;
