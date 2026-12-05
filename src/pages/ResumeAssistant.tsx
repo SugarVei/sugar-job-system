@@ -272,6 +272,7 @@ export default function ResumeAssistant() {
             <section className="hero">
               <div className="hero-copy">
                 <h2>用简历填写网申</h2>
+                <p>利用插件自动存储你的信息，自动帮你填写网申信息</p>
                 <div className="hero-actions">
                   <button className="button outline" onClick={() => guide()}>
                     查看安装教程

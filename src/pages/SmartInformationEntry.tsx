@@ -326,6 +326,7 @@ export default function SmartInformationEntry() {
             <section className="hero">
               <div className="hero-copy">
                 <h2>同步已投递岗位</h2>
+                <p>利用插件自动将你投递过的岗位存入简历网站中</p>
                 <div className="hero-actions">
                   <button className="button outline" onClick={() => guide()}>
                     查看安装教程
