@@ -2,7 +2,10 @@
    Sugar Copilot Side Panel & Editor — Apple × Sugar Design Language
    ========================================================================== */
 
+html,
 body {
+  max-width: 100%;
+  overflow-x: hidden;
   font-family: var(--sugar-font-sans);
   background:
     radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--sugar-ambient-1) 42%, transparent), transparent 48%),
@@ -11,9 +14,25 @@ body {
   color: var(--sugar-ink);
 }
 
+.app {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.app-header {
+  padding: 10px 12px;
+  gap: 6px;
+}
+
+.brand {
+  min-width: 0;
+  gap: 6px;
+}
+
 .app-content {
-  padding: 14px 16px 24px;
-  gap: 16px;
+  padding: 12px 12px 24px;
+  gap: 14px;
+  min-width: 0;
 }
 
 /* Brand Mark & Cloud Sync Pill */
@@ -93,12 +112,14 @@ body {
 
 .tab {
   border-radius: var(--sugar-radius-full);
-  font-size: 12.5px;
-  padding: 7px 10px;
+  font-size: 12px;
+  padding: 7px 6px;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 4px;
+  min-width: 0;
 }
 
 .tab.active {
@@ -119,6 +140,10 @@ body {
   font-weight: 700;
   background: var(--sugar-accent-soft);
   color: var(--sugar-accent);
+}
+
+.tab-badge[hidden] {
+  display: none !important;
 }
 
 /* Dynamic Agent Task Capsule */

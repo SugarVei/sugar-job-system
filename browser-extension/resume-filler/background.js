@@ -65,14 +65,17 @@ async function handleSugarCloudAction(action, request) {
   }
 
   if (action === "sugarCloud:pushProfile") {
-    const profileToPush = request.profile || (await resumeStorage.loadResumeData()).profile;
+    const rawProfile = request.profile || (await resumeStorage.loadResumeData()).profile;
+    const cloudFormatted = cloud.extensionSchemaToCloudProfile
+      ? cloud.extensionSchemaToCloudProfile(rawProfile)
+      : rawProfile;
     const result = await cloud.apiFetch(
       conn.origin,
       "/api/extension-profile",
       {
         method: "PUT",
         body: JSON.stringify({
-          profile: profileToPush,
+          profile: cloudFormatted,
           sync_scope: request.syncScope || {},
         }),
       },
@@ -188,8 +191,11 @@ async function syncCloudContextInternal(conn) {
   const cloudProfile = context?.autofillProfile?.profile;
   if (cloudProfile && resumeStorage?.isMeaningfulProfile(cloudProfile)) {
     const local = await resumeStorage.loadResumeData();
+    const adaptedCloud = cloud.cloudProfileToExtensionSchema
+      ? cloud.cloudProfileToExtensionSchema(cloudProfile)
+      : cloudProfile;
     // Preserve sensitive local-only fields that cloud intentionally strips
-    const merged = mergePreservingLocalSensitive(local.profile, cloudProfile);
+    const merged = mergePreservingLocalSensitive(local.profile, adaptedCloud);
     await resumeStorage.saveResumeProfile(merged, local.schemaVersion || 4);
   }
 

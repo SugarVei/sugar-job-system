@@ -51,3 +51,27 @@ test("background supports open_question_answer and cloud AI fallback", () => {
   assert.match(bgSource, /sugarCloud:huntJobs/);
   assert.match(bgSource, /sugarCloud:recordApplication/);
 });
+
+
+test("SugarCloud converts Sugar cloud autofill_profiles schema to extension ResumeSchema and back", () => {
+  const cloudSample = {
+    personal: { name: "唐维", gender: "男", currentResidence: "上海" },
+    contact: { phone: "18190199757", email: "tang@example.com", wechat: "sugarv" },
+    preferences: { targetRoles: ["前端开发", "AI Agent"], preferredCities: ["上海", "杭州"] },
+    education: [{ school: "中国矿业大学", degree: "本科", major: "工业工程", college: "经管学院" }],
+    skills: { programming: ["TypeScript", "React"], software: ["Figma"], englishLevel: "CET-6", englishScore: "560" },
+  };
+  const ext = SugarCloud.cloudProfileToExtensionSchema(cloudSample);
+  assert.equal(ext.personal.fullName, "唐维");
+  assert.equal(ext.personal.phoneNumber, "18190199757");
+  assert.equal(ext.personal.email, "tang@example.com");
+  assert.equal(ext.jobPreferences.targetRole, "前端开发");
+  assert.equal(ext.educations[0].school, "中国矿业大学");
+  assert.equal(ext.educations[0].faculty, "经管学院");
+  assert.equal(ext.languages[0].score, "560");
+
+  const roundtrip = SugarCloud.extensionSchemaToCloudProfile(ext);
+  assert.equal(roundtrip.personal.name, "唐维");
+  assert.equal(roundtrip.contact.phone, "18190199757");
+  assert.equal(roundtrip.education[0].school, "中国矿业大学");
+});

@@ -327,6 +327,7 @@
 
       await bridge.reloadResumeProfile();
       await refreshConnectionUi();
+      prefillHuntInputsFromProfile();
       bridge.addLog("success", `已成功连接 Sugar 云端 (${payload.origin}) 并同步最新资料与主题！`);
     } catch (error) {
       bridge.addLog("error", `连接提示：${error.message}`);
@@ -633,6 +634,17 @@
       return cachedPdfPayload;
     } finally {
       stopTaskCapsule();
+    }
+  }
+
+  function prefillHuntInputsFromProfile() {
+    const p = bridge.getResumeProfile?.();
+    if (!p) return;
+    if (!huntKeywordsInput.value.trim() && p.jobPreferences?.targetRole) {
+      huntKeywordsInput.value = p.jobPreferences.targetRole;
+    }
+    if (!huntCitiesInput.value.trim() && (p.jobPreferences?.preferredLocations || p.jobPreferences?.expectedCity)) {
+      huntCitiesInput.value = p.jobPreferences.preferredLocations || p.jobPreferences.expectedCity;
     }
   }
 
