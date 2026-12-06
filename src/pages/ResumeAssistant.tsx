@@ -32,19 +32,20 @@ import {
   ModuleTabs,
   type BrowserKind,
 } from "../components/guide/GuideKit";
+import { CopilotWorkspace } from "../components/resume-assistant/CopilotWorkspace";
 // 与「智能信息录入」共用同一套简约样式，这里只补充填表助手专用的元素
 import "./SmartInformationEntry.css";
 import "./ResumeAssistantGuide.css";
 
-type GuideTab = "功能概览" | "安装与配置" | "操作演示" | "常见问题";
+type GuideTab = "AI 搜岗与云同步" | "功能概览" | "安装与配置" | "操作演示" | "常见问题";
 type GuideDialog =
   | { kind: "download" }
   | { kind: "copy"; value: string }
   | { kind: "shot"; step: number };
 type DemoField = { id: string; label: string; value: string | null; manual?: string };
 
-const DOWNLOAD = "/downloads/Sugar-Resume-Assistant-1.2.0.zip";
-const TABS: GuideTab[] = ["功能概览", "安装与配置", "操作演示", "常见问题"];
+const DOWNLOAD = "/downloads/Sugar-Resume-Assistant-1.3.0.zip";
+const TABS: GuideTab[] = ["AI 搜岗与云同步", "功能概览", "安装与配置", "操作演示", "常见问题"];
 const STEPS = [
   { title: "下载并解压", short: "下载并解压", image: "" },
   { title: "安装到浏览器", short: "安装到浏览器", image: "install.png" },
@@ -162,7 +163,7 @@ function FillerPreview() {
 
 export default function ResumeAssistant() {
   const { setHeaderChrome } = useAppShell();
-  const [tab, setTab] = useState<GuideTab>("功能概览"),
+  const [tab, setTab] = useState<GuideTab>("AI 搜岗与云同步"),
     [step, setStep] = useState(0),
     [browser, setBrowser] = useState<BrowserKind>("Chrome"),
     [completed, setCompleted] = useState(new Set<number>());
@@ -267,6 +268,7 @@ export default function ResumeAssistant() {
         role="tabpanel"
         aria-labelledby={`filler-tab-${TABS.indexOf(tab)}`}
       >
+        {tab === "AI 搜岗与云同步" && <CopilotWorkspace onToast={toast} />}
         {tab === "功能概览" && (
           <>
             <section className="hero">
@@ -780,14 +782,14 @@ export default function ResumeAssistant() {
                 <span className="badge neutral">ZIP 安装包</span>
               </div>
               <p>
-                v1.2.0，适用于电脑端 Chrome / Edge
-                114+。下载后先解压，再到浏览器扩展管理页加载。
+                v1.3.0（Sugar Copilot 联动版），适用于电脑端 Chrome / Edge
+                114+。支持一键云端同步、全网搜岗队列、主观问答定制与投递回写。下载后先解压，再到浏览器扩展管理页加载。
               </p>
               <BrowserSwitch browser={browser} setBrowser={setBrowser} />
               <a
                 className="button primary full"
                 href={DOWNLOAD}
-                download="Sugar-Resume-Assistant-1.2.0.zip"
+                download="Sugar-Resume-Assistant-1.3.0.zip"
                 onClick={() => toast("插件 ZIP 已开始下载，下载后请解压")}
               >
                 <Download size={16} />

@@ -11,7 +11,14 @@ export function getCorsHeaders(request: Request) {
   ]);
   if (process.env.ALLOWED_ORIGIN) allowed.add(process.env.ALLOWED_ORIGIN);
   if (process.env.VERCEL_URL) allowed.add(`https://${process.env.VERCEL_URL}`);
-  return { ...(allowed.has(origin) ? { 'Access-Control-Allow-Origin': origin } : {}), 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Device-Token', 'Access-Control-Expose-Headers': 'X-Device-Token', Vary: 'Origin' };
+  const isExtensionOrigin = /^(?:chrome-extension|moz-extension):\/\/[a-z0-9-]{16,64}$/i.test(origin);
+  return {
+    ...(allowed.has(origin) || isExtensionOrigin ? { 'Access-Control-Allow-Origin': origin } : {}),
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Device-Token',
+    'Access-Control-Expose-Headers': 'X-Device-Token',
+    Vary: 'Origin',
+  };
 }
 export function handleOptions(request: Request) { return new Response(null, { status: 204, headers: getCorsHeaders(request) }); }
 export function json(request: Request, body: unknown, status = 200) { return new Response(JSON.stringify(body), { status, headers: { ...getCorsHeaders(request), 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } }); }

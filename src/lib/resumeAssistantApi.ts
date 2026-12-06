@@ -47,4 +47,49 @@ export const resumeAssistantApi = {
   testAiCredential: () => apiFetch<{ ok: true }>('/api/ai-credentials-test', { method: 'POST' }),
   parseResumePdf: (file_name: string, file_data: string) => apiFetch<{ text: string }>('/api/profile-resume-parse', { method: 'POST', body: JSON.stringify({ file_name, file_data }) }),
   analyzeResumeProfile: (resume_text: string) => apiFetch<{ profile: ResumeProfile }>('/api/profile-ai-analyze', { method: 'POST', body: JSON.stringify({ resume_text }) }),
+  getCopilotContext: () => apiFetch<{
+    queuedJobs: Array<{
+      id: string;
+      company_name: string;
+      position_name: string;
+      city: string | null;
+      channel: string | null;
+      job_url: string | null;
+      match_score: number | null;
+      match_summary: string | null;
+      notes: string | null;
+      updated_at: string;
+    }>;
+    cloudAi: { configured: boolean; provider: string | null; model: string | null };
+    cloudSearch: { tavilyConfigured: boolean; serperConfigured: boolean };
+  }>('/api/extension-copilot-context'),
+  huntJobs: (payload: {
+    keywords: string;
+    cities: string;
+    route: 'all' | 'campus' | 'internship' | 'social';
+    searchProvider: 'auto' | 'tavily' | 'serper';
+    searchApiKey?: string;
+    saveToQueue?: boolean;
+  }) => apiFetch<{
+    success: boolean;
+    sources: string[];
+    warnings: string[];
+    leads: Array<{
+      companyName: string;
+      positionName: string;
+      city: string;
+      channel: string;
+      jobUrl: string;
+      matchScore: number;
+      highlights: string[];
+      gaps: string[];
+      tailoredGreeting: string;
+      matchedReferralCode: string | null;
+      queuedApplicationId: string | null;
+    }>;
+  }>('/api/extension-job-hunt', { method: 'POST', body: JSON.stringify(payload) }),
+  dismissQueuedLead: (applicationId: string) => apiFetch<{ ok: true }>('/api/extension-applications', {
+    method: 'POST',
+    body: JSON.stringify({ action: 'dismiss_lead', applicationId, hardDelete: true }),
+  }),
 };

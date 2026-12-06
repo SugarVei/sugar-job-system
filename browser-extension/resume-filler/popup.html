@@ -1,63 +1,170 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-sugar-theme="pink">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sugar 智能填表助手</title>
+    <title>Sugar · 求职 Copilot</title>
     <link rel="stylesheet" href="popup.css" />
+    <link rel="stylesheet" href="sugar-copilot.css" />
   </head>
   <body>
     <div class="app">
       <header class="app-header">
         <div class="brand">
-          <img class="logo-icon" src="icons/icon128.png" alt="Sugar 智能填表助手图标" />
-          <span class="title">简历自动填表</span>
-          <div class="status-badge">
-            <span class="status-dot" id="statusDot"></span>
-            <span class="status-text" id="statusText">等待开始</span>
+          <span class="sugar-brand-mark" aria-hidden="true">S</span>
+          <div class="brand-title-stack">
+            <div class="brand-title-row">
+              <span class="title">Sugar Copilot</span>
+              <div class="status-badge">
+                <span class="status-dot" id="statusDot"></span>
+                <span class="status-text" id="statusText">就绪</span>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="header-actions">
-          <button class="icon-btn" id="openSettingsBtn" title="API 设置" aria-label="API 设置">
-            <svg
-              width="20"
-              height="20"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-              />
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-              />
+        <div class="header-actions" style="align-items:center; gap:6px;">
+          <button class="sugar-sync-pill" id="headerSyncPill" title="点击管理 Sugar 云端同步">
+            <span class="sugar-sync-dot"></span>
+            <span id="headerSyncLabel">连接云端</span>
+          </button>
+          <button class="icon-btn" id="openSettingsBtn" title="模型与 API 设置">
+            <svg width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
           </button>
         </div>
       </header>
 
       <main class="app-content">
-        <div class="tabs" id="tabs">
-          <button class="tab active" data-tab="fill">自动填充</button>
-          <button class="tab" data-tab="resume">标准简历</button>
+        <div class="sugar-task-capsule" id="sugarTaskCapsule" hidden>
+          <canvas class="sugar-orbit-canvas" id="sugarOrbitCanvas" width="44" height="44"></canvas>
+          <span class="sugar-task-text" id="sugarTaskText">AI Agent 正在执行...</span>
         </div>
 
+        <div class="tabs" id="tabs">
+          <button class="tab" data-tab="hunt">
+            <span>寻岗 · 队列</span>
+            <span class="tab-badge" id="queueCountBadge" hidden>0</span>
+          </button>
+          <button class="tab active" data-tab="fill">
+            <span>填表 · 助手</span>
+          </button>
+          <button class="tab" data-tab="resume">
+            <span>简历 · 云同步</span>
+          </button>
+        </div>
+
+        <!-- ==================== TAB 1: AI 搜岗与待投队列 ==================== -->
+        <section class="tab-panel" id="tab-hunt">
+          <div class="sugar-card">
+            <div class="sugar-card-head">
+              <div class="sugar-card-title">AI 全网搜岗猎手</div>
+              <span class="sugar-pill-badge applied" id="huntSourceTag">实时搜索 + 校招库</span>
+            </div>
+            <div class="sugar-field-grid">
+              <div class="sugar-field full">
+                <label for="huntKeywordsInput">目标岗位关键词（空格或逗号分隔）</label>
+                <input
+                  id="huntKeywordsInput"
+                  class="sugar-input"
+                  type="text"
+                  placeholder="例如：前端开发, AI Agent, 产品经理"
+                />
+              </div>
+              <div class="sugar-field">
+                <label for="huntCitiesInput">意向城市</label>
+                <input
+                  id="huntCitiesInput"
+                  class="sugar-input"
+                  type="text"
+                  placeholder="上海, 深圳, 杭州"
+                />
+              </div>
+              <div class="sugar-field">
+                <label for="huntSearchProvider">外部搜索源</label>
+                <select id="huntSearchProvider" class="sugar-select">
+                  <option value="auto">自动优选 (Tavily/Serper)</option>
+                  <option value="tavily">Tavily Search API</option>
+                  <option value="serper">Serper (Google)</option>
+                </select>
+              </div>
+              <div class="sugar-field full">
+                <label for="huntSearchApiKey">搜索 API Key（选填，留空则使用云端默认配置）</label>
+                <input
+                  id="huntSearchApiKey"
+                  class="sugar-input"
+                  type="password"
+                  placeholder="tvly-... 或 Serper API Key"
+                />
+              </div>
+            </div>
+
+            <div class="sugar-chip-row" id="huntRouteChips">
+              <button type="button" class="sugar-chip active" data-route="all">全部类型</button>
+              <button type="button" class="sugar-chip" data-route="campus">应届校招</button>
+              <button type="button" class="sugar-chip" data-route="internship">日常/暑期实习</button>
+              <button type="button" class="sugar-chip" data-route="social">社招直投</button>
+            </div>
+
+            <div class="action-row" style="gap:8px;">
+              <button class="btn btn-primary btn-lg" id="runJobHuntBtn">
+                <span id="runJobHuntBtnText">AI 搜寻匹配公司与岗位</span>
+              </button>
+            </div>
+            <div class="sugar-card-sub" id="huntResultHint" hidden></div>
+          </div>
+
+          <div class="sugar-card">
+            <div class="sugar-card-head">
+              <div class="sugar-card-title">待投递高契合队列</div>
+              <button class="btn-text" id="refreshQueueBtn">刷新队列</button>
+            </div>
+            <div class="lead-queue-list" id="leadQueueList">
+              <div class="empty-state-box">
+                连接 Sugar 云端后点击上方「AI 搜寻匹配公司与岗位」，系统会自动检索飞书/Moka/北森等网申入口、匹配你的简历并自动附上内推码。
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: 智能填表与回写助手 ==================== -->
         <section class="tab-panel active" id="tab-fill">
-          <div class="stats-grid stats-grid-3">
+          <div class="copilot-banner captcha" id="captchaAlertBanner" hidden>
+            <div class="copilot-banner-row">
+              <strong>检测到页面安全验证 / 登录门禁</strong>
+              <button class="btn btn-outline btn-sm" id="recheckPageGateBtn">已验证，重新检测</button>
+            </div>
+            <span>为保护求职账号安全，插件已自动挂起。请先在网页中手动完成验证或登录，再继续填表。</span>
+          </div>
+
+          <div class="copilot-banner warning" id="duplicateAlertBanner" hidden>
+            <strong id="duplicateAlertTitle">防重投提醒</strong>
+            <span id="duplicateAlertDesc"></span>
+          </div>
+
+          <div class="copilot-banner referral" id="referralMatchBanner" hidden>
+            <div class="copilot-banner-row">
+              <span>命中内推码：<strong class="lead-referral-code" id="matchedReferralCodeText"></strong></span>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-outline btn-sm" id="copyReferralBtn">复制</button>
+                <button class="btn btn-primary btn-sm" id="fillReferralNowBtn">填入页面</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-grid-4">
             <div class="stat-card">
               <span class="stat-value" id="fieldCount">0</span>
               <span class="stat-label">识别字段</span>
             </div>
             <div class="stat-card">
               <span class="stat-value" id="mappedCount">0</span>
-              <span class="stat-label">已映射</span>
+              <span class="stat-label">精准映射</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-value" id="qaCount">0</span>
+              <span class="stat-label">AI 问答</span>
             </div>
             <div class="stat-card">
               <span class="stat-value" id="filledCount">0</span>
@@ -65,53 +172,134 @@
             </div>
           </div>
 
-          <div class="steps-area">
+          <div class="steps-area" style="gap:10px;">
             <button class="btn btn-primary btn-lg" id="startFillBtn">
-              <svg
-                width="20"
-                height="20"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M9 12h6m2 10H7a2 2 0 01-2-2V6a2 2 0 012-2h7l5 5v11a2 2 0 01-2 2z"
-                />
+              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m2 10H7a2 2 0 01-2-2V6a2 2 0 012-2h7l5 5v11a2 2 0 01-2 2z" />
               </svg>
-              <span id="startFillBtnText">开始填充</span>
+              <span id="startFillBtnText">一键智能填表</span>
             </button>
-            <button class="btn btn-outline btn-lg" id="startIncrementalFillBtn">
-              <span id="startIncrementalFillBtnText">增量填入</span>
-            </button>
-            <button class="btn btn-outline btn-lg" id="startSelectionFillBtn">
-              <span id="startSelectionFillBtnText">选区填入</span>
-            </button>
-            <button class="btn btn-outline btn-lg" id="clearMappingCacheBtn">
-              清理映射缓存
-            </button>
+            <div class="secondary-fill-row">
+              <button class="btn btn-outline btn-sm" id="startIncrementalFillBtn">
+                <span id="startIncrementalFillBtnText">增量填入</span>
+              </button>
+              <button class="btn btn-outline btn-sm" id="startSelectionFillBtn">
+                <span id="startSelectionFillBtnText">选区填入</span>
+              </button>
+              <button class="btn btn-outline btn-sm" id="clearMappingCacheBtn">
+                清缓存
+              </button>
+            </div>
             <div class="tip" id="fillTip" hidden></div>
+          </div>
+
+          <!-- 开放性主观题 AI 定制与审阅区 -->
+          <div class="sugar-card" id="subjectiveQaCard">
+            <div class="sugar-card-head">
+              <div class="sugar-card-title">
+                <span>开放问答 AI 定制</span>
+                <span class="sugar-pill-badge interview">结合 JD</span>
+              </div>
+              <button class="btn btn-outline btn-sm" id="generateSubjectiveBtn">扫描并生成回答</button>
+            </div>
+            <div class="sugar-card-sub" id="subjectiveEmptyHint">
+              网申遇到“为什么选择我们 / 个人优势 / 项目难点”等主观题时，可自动结合当前页面 JD 与你的真实经历生成草稿并填入。
+            </div>
+            <div class="qa-list" id="subjectiveQaList" hidden></div>
+          </div>
+
+          <!-- 云端 PDF 简历附件挂载区 -->
+          <div class="sugar-card">
+            <div class="sugar-card-head">
+              <div class="sugar-card-title">简历附件快捷挂载</div>
+              <select id="cloudResumeSelect" class="sugar-select" style="height:28px; font-size:11.5px; max-width:155px;">
+                <option value="">选择云端简历版本</option>
+              </select>
+            </div>
+            <div class="pdf-drop-capsule" id="pdfDropCapsule" draggable="true" title="支持拖入网页上传框，或点击右侧自动挂载">
+              <div class="pdf-file-meta">
+                <div class="pdf-file-name" id="pdfCapsuleName">连接 Sugar 后可拉取云端 PDF 简历</div>
+                <div class="pdf-file-hint" id="pdfCapsuleHint">人工核验附件无误后再在网页点击提交</div>
+              </div>
+              <button class="btn btn-outline btn-sm" id="mountPdfToPageBtn">挂载到页面</button>
+            </div>
+          </div>
+
+          <!-- 人工提交后一键记入投递看板 -->
+          <div class="sugar-card">
+            <div class="sugar-card-head">
+              <div class="sugar-card-title">人工提交后 · 记入投递看板</div>
+              <span class="sugar-pill-badge success" id="writebackSavedBadge" hidden>已记录</span>
+            </div>
+            <div class="sugar-field-grid">
+              <div class="sugar-field">
+                <label for="wbCompanyInput">公司名称</label>
+                <input id="wbCompanyInput" class="sugar-input" type="text" placeholder="自动识别或手动输入" />
+              </div>
+              <div class="sugar-field">
+                <label for="wbPositionInput">投递岗位</label>
+                <input id="wbPositionInput" class="sugar-input" type="text" placeholder="例如：前端开发工程师" />
+              </div>
+            </div>
+            <button class="btn btn-primary" id="recordAppliedBtn" style="height:38px;">
+              我已在网页点提交 · 同步为「已投递」
+            </button>
           </div>
         </section>
 
+        <!-- ==================== TAB 3: 标准简历与 Sugar 云同步 ==================== -->
         <section class="tab-panel" id="tab-resume">
+          <div class="sugar-card">
+            <div class="sugar-card-head">
+              <div class="sugar-card-title">Sugar · 求职系统云端连接</div>
+              <span class="sugar-pill-badge neutral" id="cloudConnBadge">未连接</span>
+            </div>
+            <div class="sugar-card-sub" id="cloudConnDesc">
+              保持浏览器已登录 <code>sugarv.mom</code>，点击下方「一键自动连接」即可免输码同步简历、AI 密钥、内推码与主题配色。
+            </div>
+            <div class="action-row" style="gap:8px;">
+              <button class="btn btn-primary btn-sm" id="autoConnectSugarBtn">一键自动连接 Sugar</button>
+              <button class="btn btn-outline btn-sm" id="syncCloudNowBtn">立即双向同步</button>
+            </div>
+            <details style="font-size:12px; color:var(--sugar-muted);">
+              <summary style="cursor:pointer; user-select:none;">使用 6 位配对码手动连接 / 自定义域名</summary>
+              <div class="sugar-field-grid" style="margin-top:8px;">
+                <div class="sugar-field full">
+                  <label for="sugarOriginInput">服务端地址</label>
+                  <input id="sugarOriginInput" class="sugar-input" type="url" value="https://www.sugarv.mom" />
+                </div>
+                <div class="sugar-field">
+                  <label for="manualPairCodeInput">6 位配对码</label>
+                  <input id="manualPairCodeInput" class="sugar-input" type="text" maxlength="6" placeholder="123456" />
+                </div>
+                <div class="sugar-field" style="justify-content:flex-end;">
+                  <button class="btn btn-outline" id="manualPairBtn" style="height:36px;">配对绑定</button>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div class="sugar-card">
+            <div class="sugar-card-head">
+              <div class="sugar-card-title">界面主题（与主站同源 7 色）</div>
+              <span class="sugar-card-sub" id="activeThemeLabel">暖玫瑰</span>
+            </div>
+            <div class="sugar-theme-swatches" id="themeSwatchRow"></div>
+          </div>
+
           <div class="section-block">
             <div class="section-header section-header-normal">
-              <span>简历配置</span>
-            </div>
-            <div class="tip">
-              简历字段较多，推荐在独立网页里编辑。新页面会复用当前扩展里的同一份标准简历数据。
+              <span>标准简历配置</span>
+              <button class="btn-text" id="pushProfileToCloudBtn" title="将本地修改推送保存至 Sugar 云端">上传至云端</button>
             </div>
             <div class="resume-launch-card">
               <div class="resume-launch-copy">
-                <div class="resume-launch-title">在宽页面里配置个人简历</div>
+                <div class="resume-launch-title">在宽页面里编辑标准简历</div>
                 <div class="resume-launch-desc">
-                  更适合填写长文本、工作经历、教育经历和项目说明，保存后会立即同步到自动填充流程。
+                  覆盖教育、实习、工作、项目、校园经历与求职偏好，保存后自动同步给填表与云端。
                 </div>
               </div>
-              <button class="btn btn-primary" id="openResumeEditorBtn">打开简历配置页</button>
+              <button class="btn btn-primary" id="openResumeEditorBtn">打开配置页</button>
             </div>
             <div class="resume-summary-grid" id="resumeSummaryGrid"></div>
           </div>
@@ -124,9 +312,6 @@
                   <button class="btn-text" id="reloadResumeBtn">重新加载</button>
                 </div>
               </div>
-              <div class="tip">
-                主流程以这份标准简历为准。请尽量填写完整，尤其是基本信息、工作经历、教育经历和求职偏好。
-              </div>
               <div class="resume-editor-layout">
                 <aside class="resume-nav" id="resumeNav"></aside>
                 <div class="resume-form-host" id="resumeFormHost"></div>
@@ -137,19 +322,9 @@
             </div>
 
             <div class="section-block">
-              <div class="section-header section-header-normal">
-                <span>导入辅助（可选）</span>
-              </div>
-              <div class="tip">
-                你仍然可以粘贴原始简历文本或上传 PDF，用 AI 预填上面的标准字段；导入后请自行检查并保存。
-              </div>
               <div class="form-group">
                 <label for="resumeImportText">原始简历文本</label>
-                <textarea
-                  id="resumeImportText"
-                  class="textarea"
-                  placeholder="粘贴原始简历文本，或上传 PDF 后自动填入这里。"
-                ></textarea>
+                <textarea id="resumeImportText" class="textarea"></textarea>
               </div>
               <div class="action-row">
                 <button class="btn btn-primary" id="importResumeBtn">AI 导入到标准简历</button>
@@ -168,14 +343,12 @@
               <button class="btn-text" id="clearLog">清空</button>
             </div>
           </div>
-          <div class="tip" id="logExportStatus">
-            未配置自动导出。点击“选择项目目录”后，填充诊断日志会自动保存到所选目录下的 debug-logs/。
-          </div>
+          <div class="tip" id="logExportStatus" hidden></div>
           <div class="log-container" id="logContent">
             <div class="log-item log-info">
               <span class="log-time">--:--</span>
               <span class="log-msg">
-                先在“标准简历”里填写或导入资料，再到“自动填充”执行映射和填表。
+                连接 Sugar 云端或在「简历 · 云同步」配置资料后，即可体验自动搜岗、一键填表与投递回写。
               </span>
             </div>
           </div>
@@ -186,42 +359,23 @@
         <div class="modal-backdrop" id="closeSettingsBackdrop"></div>
         <div class="modal-content">
           <div class="modal-header">
-            <h3>API 设置</h3>
+            <h3>模型与云端 AI 设置</h3>
             <button class="icon-btn" id="closeSettingsBtn">
-              <svg
-                width="20"
-                height="20"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M6 18L18 6M6 6l12 12"
-                />
+              <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
           <div class="modal-body">
+            <div class="tip" id="cloudAiModalHint">
+              已配对连接 Sugar 账号时，若已在主站保存过 AI 密钥，插件会自动复用云端 AI，无需重复填写本地 Key。
+            </div>
             <div class="model-list" id="modelList"></div>
             <button class="btn btn-outline btn-block" id="addModelBtn">
-              <svg
-                width="16"
-                height="16"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 4v16m8-8H4"
-                />
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
               </svg>
-              <span>添加 API 厂商</span>
+              <span>添加本地备用 API 厂商</span>
             </button>
           </div>
         </div>
@@ -233,19 +387,8 @@
           <div class="modal-header">
             <h3 id="editModalTitle">添加模型</h3>
             <button class="icon-btn" id="closeEditBtn">
-              <svg
-                width="20"
-                height="20"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M6 18L18 6M6 6l12 12"
-                />
+              <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
@@ -260,30 +403,13 @@
               <div class="input-wrapper">
                 <input type="password" id="editApiKey" placeholder="sk-..." />
                 <button class="toggle-visibility" id="toggleEditApiKey">
-                  <svg
-                    width="16"
-                    height="16"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                    />
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                    />
+                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                   </svg>
                 </button>
               </div>
             </div>
-
             <p class="tip">密钥仅保存在当前浏览器。使用 AI 时，相关字段或导入的简历会发送给你选择的厂商。</p>
             <div class="config-status" id="editStatus" role="status"></div>
           </div>
@@ -294,6 +420,8 @@
       </div>
     </div>
     <script src="libs/pdfjs/pdf.min.js"></script>
+    <script src="shared/sugar-theme.js"></script>
+    <script src="shared/sugar-cloud.js"></script>
     <script src="shared/resume-schema.js"></script>
     <script src="shared/resume-storage.js"></script>
     <script src="shared/model-storage.js"></script>
@@ -304,5 +432,6 @@
     <script src="shared/log-visibility.js"></script>
     <script src="shared/content-bridge.js"></script>
     <script src="popup.js"></script>
+    <script src="copilot-panel.js"></script>
   </body>
 </html>

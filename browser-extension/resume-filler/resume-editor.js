@@ -545,10 +545,25 @@ async function persistResumeProfile({ silent = false } = {}) {
     });
 
     isResumeDirty = false;
-    updatePageStatus("success", "标准简历已保存，侧边栏自动填充会立即使用这份数据。");
+    let cloudSyncNote = "";
+    if (window.SugarCloud) {
+      const conn = await window.SugarCloud.getConnection().catch(() => null);
+      if (conn?.device_token) {
+        const pushRes = await new Promise((resolve) => {
+          chrome.runtime.sendMessage(
+            { action: "sugarCloud:pushProfile", profile: nextProfile },
+            (r) => resolve(r)
+          );
+        });
+        if (pushRes?.success) {
+          cloudSyncNote = "（已同步上传至 Sugar 云端）";
+        }
+      }
+    }
+    updatePageStatus("success", `标准简历已保存，侧边栏自动填充会立即使用这份数据${cloudSyncNote}。`);
 
     if (!silent) {
-      document.title = "简历配置 - AI 简历填表助手";
+      document.title = "简历配置 - Sugar 求职 Copilot";
     }
   } catch (error) {
     console.error("[resume-editor] 保存标准简历失败:", error);
@@ -624,8 +639,9 @@ async function importResumeToSchema(rawText) {
   }
 
   const activeModel = await getActiveModel();
-  if (!isModelConfigured(activeModel)) {
-    updatePageStatus("error", "请先在侧边栏的模型设置中配置可用模型。");
+  const cloudReady = Boolean(await window.SugarCloud?.getConnection?.());
+  if (!isModelConfigured(activeModel) && !cloudReady) {
+    updatePageStatus("error", "请先连接已配置 AI 的 Sugar 云端账号，或在侧边栏模型设置中配置可用模型。");
     return;
   }
 

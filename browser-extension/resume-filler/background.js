@@ -1,7 +1,12 @@
 // Background Service Worker
-// 统一代理调用 OpenAI 兼容接口（如 DeepSeek），避免侧边栏/内容脚本的 CORS 问题。
+// 统一代理调用 OpenAI 兼容接口或 Sugar 云端 AI 网关，并处理 Sugar 云端同步、搜岗与投递回写。
 
-importScripts("shared/model-storage.js", "shared/provider-presets.js");
+importScripts(
+  "shared/model-storage.js",
+  "shared/provider-presets.js",
+  "shared/resume-storage.js",
+  "shared/sugar-cloud.js"
+);
 
 // 初始化：点击扩展图标时打开侧边栏
 chrome.runtime.onInstalled.addListener(() => {
@@ -14,36 +19,230 @@ chrome.action.onClicked.addListener((tab) => {
 });
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  if (request?.action !== "callAI") return;
   if (sender?.id && sender.id !== chrome.runtime.id) return;
+  const action = request?.action;
+  if (!action) return;
 
-  const mode = request.mode || "resume_import";
-  callAI(request.modelId, request.prompt, mode)
-    .then((response) => sendResponse({ success: true, data: response }))
-    .catch((error) =>
-      sendResponse({ success: false, error: error?.message || String(error) })
-    );
+  if (action === "callAI") {
+    const mode = request.mode || "resume_import";
+    callAI(request.modelId, request.prompt, mode)
+      .then((response) => sendResponse({ success: true, data: response }))
+      .catch((error) =>
+        sendResponse({ success: false, error: error?.message || String(error) })
+      );
+    return true;
+  }
 
-  return true; // 保持消息通道，用于异步响应
+  if (action.startsWith("sugarCloud:")) {
+    handleSugarCloudAction(action, request)
+      .then((data) => sendResponse({ success: true, data }))
+      .catch((error) =>
+        sendResponse({ success: false, error: error?.message || String(error) })
+      );
+    return true;
+  }
 });
+
+async function handleSugarCloudAction(action, request) {
+  const cloud = globalThis.SugarCloud;
+  const resumeStorage = globalThis.ResumeStorage;
+  if (!cloud) throw new Error("SugarCloud 模块未加载");
+
+  if (action === "sugarCloud:pair") {
+    const conn = await cloud.pairWithCode(request.pairCode, request.origin);
+    const context = await syncCloudContextInternal(conn);
+    return { connection: conn, context };
+  }
+
+  const conn = await cloud.getConnection();
+  if (!conn?.device_token) {
+    throw new Error("尚未连接 Sugar 云端账号，请先在「简历 · 云同步」一键连接");
+  }
+
+  if (action === "sugarCloud:sync") {
+    const context = await syncCloudContextInternal(conn);
+    return { connection: conn, context };
+  }
+
+  if (action === "sugarCloud:pushProfile") {
+    const profileToPush = request.profile || (await resumeStorage.loadResumeData()).profile;
+    const result = await cloud.apiFetch(
+      conn.origin,
+      "/api/extension-profile",
+      {
+        method: "PUT",
+        body: JSON.stringify({
+          profile: profileToPush,
+          sync_scope: request.syncScope || {},
+        }),
+      },
+      conn.device_token
+    );
+    await cloud.saveConnection({ ...conn, synced_at: new Date().toISOString() });
+    return result;
+  }
+
+  if (action === "sugarCloud:huntJobs") {
+    const localAiOverride = await getOptionalLocalAiOverride();
+    const result = await cloud.apiFetch(
+      conn.origin,
+      "/api/extension-job-hunt",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          keywords: request.keywords,
+          cities: request.cities,
+          route: request.route || "all",
+          searchProvider: request.searchProvider || "auto",
+          searchApiKey: request.searchApiKey || "",
+          resumeSummary: request.resumeSummary || "",
+          saveToQueue: request.saveToQueue !== false,
+          ...(localAiOverride ? { aiOverride: localAiOverride } : {}),
+        }),
+      },
+      conn.device_token
+    );
+    // Refresh context cache so queuedJobs updates immediately
+    await syncCloudContextInternal(conn).catch(() => null);
+    return result;
+  }
+
+  if (action === "sugarCloud:recordApplication") {
+    const result = await cloud.apiFetch(
+      conn.origin,
+      "/api/extension-applications",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          action: "upsert_application",
+          ...(request.payload || {}),
+        }),
+      },
+      conn.device_token
+    );
+    await syncCloudContextInternal(conn).catch(() => null);
+    return result;
+  }
+
+  if (action === "sugarCloud:dismissLead") {
+    const result = await cloud.apiFetch(
+      conn.origin,
+      "/api/extension-applications",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          action: "dismiss_lead",
+          applicationId: request.applicationId,
+          hardDelete: Boolean(request.hardDelete),
+        }),
+      },
+      conn.device_token
+    );
+    await syncCloudContextInternal(conn).catch(() => null);
+    return result;
+  }
+
+  if (action === "sugarCloud:downloadPdf") {
+    const resumeId = String(request.resumeId || "").trim();
+    if (!resumeId) throw new Error("请先选择一份云端简历版本");
+    const meta = await cloud.apiFetch(
+      conn.origin,
+      `/api/extension-copilot-context?downloadResumeId=${encodeURIComponent(resumeId)}`,
+      { method: "GET" },
+      conn.device_token
+    );
+    if (!meta?.signedUrl) throw new Error("未获取到简历下载签名链接");
+
+    const fileRes = await fetch(meta.signedUrl);
+    if (!fileRes.ok) throw new Error(`拉取简历文件失败 (${fileRes.status})`);
+    const buffer = await fileRes.arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+    let binary = "";
+    const chunkSize = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+    }
+    return {
+      fileName: meta.fileName || `${meta.resumeName || "resume"}.pdf`,
+      mimeType: /\.docx$/i.test(meta.fileName || "")
+        ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        : "application/pdf",
+      size: bytes.byteLength,
+      base64: btoa(binary),
+    };
+  }
+
+  throw new Error(`未知云端指令：${action}`);
+}
+
+async function syncCloudContextInternal(conn) {
+  const cloud = globalThis.SugarCloud;
+  const resumeStorage = globalThis.ResumeStorage;
+  const context = await cloud.apiFetch(
+    conn.origin,
+    "/api/extension-copilot-context",
+    { method: "GET" },
+    conn.device_token
+  );
+
+  const cloudProfile = context?.autofillProfile?.profile;
+  if (cloudProfile && resumeStorage?.isMeaningfulProfile(cloudProfile)) {
+    const local = await resumeStorage.loadResumeData();
+    // Preserve sensitive local-only fields that cloud intentionally strips
+    const merged = mergePreservingLocalSensitive(local.profile, cloudProfile);
+    await resumeStorage.saveResumeProfile(merged, local.schemaVersion || 4);
+  }
+
+  await cloud.saveCachedContext(context);
+  await cloud.saveConnection({ ...conn, synced_at: new Date().toISOString() });
+  return context;
+}
+
+function mergePreservingLocalSensitive(localProfile, cloudProfile) {
+  const base = cloudProfile && typeof cloudProfile === "object" ? structuredClone(cloudProfile) : {};
+  if (!localProfile || typeof localProfile !== "object") return base;
+
+  const preservePaths = [
+    ["personal", "idNumber"],
+    ["personal", "passportNumber"],
+    ["contactAndLocation", "currentAddressLine1"],
+    ["contactAndLocation", "currentAddressLine2"],
+    ["identityAndAuthorization", "idNumber"],
+    ["identityAndAuthorization", "passportNumber"],
+  ];
+
+  for (const [sec, key] of preservePaths) {
+    const localVal = localProfile?.[sec]?.[key];
+    if (localVal && (!base[sec] || !base[sec][key])) {
+      base[sec] = { ...(base[sec] || {}), [key]: localVal };
+    }
+  }
+  return base;
+}
+
+async function getOptionalLocalAiOverride() {
+  try {
+    const modelStorage = globalThis.ResumeModelStorage;
+    if (!modelStorage) return null;
+    const cfg = await modelStorage.getModelConfig();
+    if (cfg?.baseUrl && cfg?.apiKey && cfg?.model) {
+      return {
+        provider: cfg.provider || cfg.id || "custom",
+        baseUrl: cfg.baseUrl,
+        apiKey: cfg.apiKey,
+        model: cfg.model,
+      };
+    }
+  } catch (_) {
+    // ignore
+  }
+  return null;
+}
 
 async function callAI(modelId, prompt, mode) {
   const modelStorage = globalThis.ResumeModelStorage;
   if (!modelStorage) {
     throw new Error("模型配置模块未加载，请重新加载扩展");
-  }
-
-  const config = await modelStorage.getModelConfig(modelId);
-  const { baseUrl, apiKey, model } = config || {};
-
-  if (!baseUrl || !apiKey || !model) {
-    throw new Error("请先在 API 设置中选择厂商并保存自己的 API Key");
-  }
-
-  const url = buildApiUrl(baseUrl);
-  const normalizedModel = String(model).trim();
-  if (!url.endsWith("/chat/completions")) {
-    throw new Error("Base URL 必须指向 API 根路径或 /chat/completions");
   }
 
   const systemPrompts = {
@@ -109,11 +308,49 @@ async function callAI(modelId, prompt, mode) {
 - { "type": "join", "separator": ", " }
 
 不要返回未列出的 transform。`,
+
+    open_question_answer: `你是求职者的专属网申主观题撰稿顾问。
+你将收到 JSON（含 jobContext、resumeSummary、questions）。
+要求：
+1) 严格基于 resumeSummary 中的真实教育、实习、工作、项目与技能作答，严禁捏造未出现的经历或数据。
+2) 第一人称“我”自然平实表达，不出现生硬 AI 套话或 Markdown 符号。
+3) 结合 jobContext 岗位需求突出契合亮点，默认每题 120–240 字（若有 maxLength 则控制在上限 80% 内）。
+4) 只输出合法 JSON：{"answers":[{"fieldId":"...","questionTitle":"...","answer":"..."}]}`,
   };
 
   const system = systemPrompts[mode];
   if (!system) {
     throw new Error(`不支持的 AI 模式：${mode}`);
+  }
+
+  const config = await modelStorage.getModelConfig(modelId);
+  const { baseUrl, apiKey, model } = config || {};
+
+  // 若本地未配置 API Key，自动检测是否已连接 Sugar 云端并使用云端 AI 网关兜底
+  if (!baseUrl || !apiKey || !model) {
+    const cloud = globalThis.SugarCloud;
+    const conn = cloud ? await cloud.getConnection() : null;
+    if (conn?.device_token) {
+      const cloudRes = await cloud.apiFetch(
+        conn.origin,
+        "/api/extension-ai-assist",
+        {
+          method: "POST",
+          body: JSON.stringify({ mode, prompt: String(prompt || "") }),
+        },
+        conn.device_token
+      );
+      if (cloudRes?.data) {
+        return String(cloudRes.data);
+      }
+    }
+    throw new Error("请先连接已配置 AI 的 Sugar 云端账号，或在右上角 API 设置中填写本地 API Key");
+  }
+
+  const url = buildApiUrl(baseUrl);
+  const normalizedModel = String(model).trim();
+  if (!url.endsWith("/chat/completions")) {
+    throw new Error("Base URL 必须指向 API 根路径或 /chat/completions");
   }
 
   const timeoutMs = 120_000;
@@ -131,7 +368,7 @@ async function callAI(modelId, prompt, mode) {
       },
       body: JSON.stringify({
         model: normalizedModel,
-        temperature: 0.2,
+        temperature: mode === "open_question_answer" ? 0.35 : 0.2,
         ...globalThis.ResumeProviderPresets.requestOptions(config),
         messages: [
           { role: "system", content: system },

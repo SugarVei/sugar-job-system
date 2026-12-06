@@ -201,8 +201,9 @@ function switchTab(tabKey) {
   document.querySelectorAll(".tab").forEach((tab) => {
     tab.classList.toggle("active", tab.dataset.tab === tabKey);
   });
-  tabFillEl.classList.toggle("active", tabKey === "fill");
-  tabResumeEl.classList.toggle("active", tabKey === "resume");
+  document.querySelectorAll(".tab-panel").forEach((panel) => {
+    panel.classList.toggle("active", panel.id === `tab-${tabKey}`);
+  });
 }
 
 function initModalEvents() {
@@ -1157,8 +1158,9 @@ async function importResumeToSchema(rawText) {
   }
 
   const activeModel = await getActiveModel();
-  if (!isModelConfigured(activeModel)) {
-    addLog("error", "请先在设置中配置模型");
+  const cloudReady = Boolean(await window.SugarCloud?.getConnection?.());
+  if (!isModelConfigured(activeModel) && !cloudReady) {
+    addLog("error", "请先连接 Sugar 云端账号，或在设置中配置本地模型 Key");
     openModal();
     return;
   }
@@ -1291,8 +1293,9 @@ async function runFill(actionKey) {
   }
 
   const activeModel = await getActiveModel();
-  if (!isModelConfigured(activeModel)) {
-    addLog("error", "请先在设置中配置模型");
+  const cloudReady = Boolean(await window.SugarCloud?.getConnection?.());
+  if (!isModelConfigured(activeModel) && !cloudReady) {
+    addLog("error", "请先连接 Sugar 云端账号，或在设置中配置本地模型 Key");
     openModal();
     return;
   }
@@ -1374,6 +1377,11 @@ async function runFill(actionKey) {
         filledCount: response.filledCount || 0,
       },
     });
+    if (window.SugarCopilotPanel?.afterDeterministicFill) {
+      await window.SugarCopilotPanel.afterDeterministicFill(tab, response, actionKey).catch(
+        (err) => console.warn("[SugarCopilot] 后置增强处理提示:", err)
+      );
+    }
   } catch (error) {
     addLog("error", `填充失败：${error.message}`);
     updateStatus("error", "失败");
@@ -1512,6 +1520,7 @@ async function injectContentScript(tabId) {
         "shared/content-bridge.js",
         "shared/ai-client.js",
         "content.js",
+        "shared/copilot-page-agent.js",
       ],
     });
 
@@ -1746,3 +1755,16 @@ chrome.runtime.onMessage.addListener((message) => {
       break;
   }
 });
+
+
+// Expose controlled hooks for Sugar Copilot Side Panel Extension
+window.__sugarPopupBridge = {
+  getResumeProfile: () => resumeProfile,
+  reloadResumeProfile: () => loadResumeProfile(),
+  addLog: (level, msg) => addLog(level, msg),
+  ensureContentScriptInjected: (tabId) => ensureContentScriptInjected(tabId),
+  sendTabMessage: (tabId, message) => sendTabMessage(tabId, message),
+  switchTab: (tabKey) => switchTab(tabKey),
+  getActiveModelId: async () => (await getActiveModel())?.id || "builtin-deepseek",
+  parseJsonFromAiText: (text) => parseJsonFromAiText(text),
+};

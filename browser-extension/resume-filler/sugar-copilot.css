@@ -1,0 +1,567 @@
+/* ==========================================================================
+   Sugar Copilot Side Panel & Editor — Apple × Sugar Design Language
+   ========================================================================== */
+
+body {
+  font-family: var(--sugar-font-sans);
+  background:
+    radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--sugar-ambient-1) 42%, transparent), transparent 48%),
+    radial-gradient(circle at 100% 8%, color-mix(in srgb, var(--sugar-ambient-2) 38%, transparent), transparent 46%),
+    var(--sugar-canvas);
+  color: var(--sugar-ink);
+}
+
+.app-content {
+  padding: 14px 16px 24px;
+  gap: 16px;
+}
+
+/* Brand Mark & Cloud Sync Pill */
+.sugar-brand-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--sugar-accent);
+  color: var(--sugar-on-accent);
+  font-family: var(--sugar-font-display);
+  font-weight: 700;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--sugar-accent) 28%, transparent);
+  flex-shrink: 0;
+}
+
+.brand-title-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.brand-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sugar-sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--sugar-radius-full);
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--sugar-line);
+  background: var(--sugar-surface);
+  color: var(--sugar-ink-secondary);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.sugar-sync-pill:hover {
+  border-color: var(--sugar-accent);
+  color: var(--sugar-accent);
+}
+
+.sugar-sync-pill.is-connected {
+  background: var(--sugar-status-success-bg);
+  color: var(--sugar-status-success);
+  border-color: color-mix(in srgb, var(--sugar-status-success) 24%, transparent);
+}
+
+.sugar-sync-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sugar-muted);
+}
+
+.sugar-sync-pill.is-connected .sugar-sync-dot {
+  background: var(--sugar-status-success);
+}
+
+/* Segmented Pill Tabs */
+.tabs {
+  border-radius: var(--sugar-radius-full);
+  padding: 4px;
+  background: var(--sugar-surface-muted);
+  border: 1px solid var(--sugar-line);
+  gap: 4px;
+}
+
+.tab {
+  border-radius: var(--sugar-radius-full);
+  font-size: 12.5px;
+  padding: 7px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.tab.active {
+  background: var(--sugar-surface);
+  color: var(--sugar-accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: var(--sugar-radius-full);
+  font-size: 10px;
+  font-weight: 700;
+  background: var(--sugar-accent-soft);
+  color: var(--sugar-accent);
+}
+
+/* Dynamic Agent Task Capsule */
+.sugar-task-capsule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--sugar-radius-md);
+  background: var(--sugar-surface);
+  border: 1px solid color-mix(in srgb, var(--sugar-accent) 32%, var(--sugar-line));
+  box-shadow: var(--shadow-md);
+  font-size: 12px;
+  color: var(--sugar-ink);
+}
+
+.sugar-task-capsule[hidden] {
+  display: none !important;
+}
+
+.sugar-orbit-canvas {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.sugar-task-text {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Cards & Controls */
+.sugar-card {
+  background: var(--sugar-surface);
+  border: 1px solid var(--sugar-line);
+  border-radius: var(--sugar-radius-lg);
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sugar-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sugar-card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sugar-ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sugar-card-sub {
+  font-size: 11.5px;
+  color: var(--sugar-muted);
+  line-height: 1.45;
+}
+
+.sugar-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--sugar-radius-full);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sugar-pill-badge.success {
+  background: var(--sugar-status-success-bg);
+  color: var(--sugar-status-success);
+}
+
+.sugar-pill-badge.applied {
+  background: var(--sugar-status-applied-bg);
+  color: var(--sugar-status-applied);
+}
+
+.sugar-pill-badge.interview {
+  background: var(--sugar-status-interview-bg);
+  color: var(--sugar-status-interview);
+}
+
+.sugar-pill-badge.offer {
+  background: var(--sugar-status-offer-bg);
+  color: var(--sugar-status-offer);
+}
+
+.sugar-pill-badge.neutral {
+  background: var(--sugar-status-neutral-bg);
+  color: var(--sugar-status-neutral);
+}
+
+/* Compact Form Controls */
+.sugar-field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.sugar-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sugar-field.full {
+  grid-column: 1 / -1;
+}
+
+.sugar-field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sugar-ink-secondary);
+}
+
+.sugar-input,
+.sugar-select {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--sugar-radius-sm);
+  border: 1px solid var(--sugar-line);
+  background: var(--sugar-canvas);
+  color: var(--sugar-ink);
+  font-size: 12.5px;
+  transition: border-color 0.16s, background 0.16s;
+}
+
+.sugar-input:focus,
+.sugar-select:focus,
+.sugar-mini-textarea:focus {
+  outline: none;
+  border-color: var(--sugar-accent);
+  background: var(--sugar-surface);
+  box-shadow: 0 0 0 3px var(--sugar-accent-soft);
+}
+
+.sugar-mini-textarea {
+  width: 100%;
+  min-height: 68px;
+  padding: 8px 10px;
+  border-radius: var(--sugar-radius-sm);
+  border: 1px solid var(--sugar-line);
+  background: var(--sugar-canvas);
+  color: var(--sugar-ink);
+  font-size: 12px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+/* Route Filter Chips */
+.sugar-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sugar-chip {
+  border: 1px solid var(--sugar-line);
+  background: var(--sugar-canvas);
+  color: var(--sugar-ink-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: var(--sugar-radius-full);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.sugar-chip.active {
+  background: var(--sugar-accent-soft);
+  border-color: color-mix(in srgb, var(--sugar-accent) 40%, transparent);
+  color: var(--sugar-accent);
+  font-weight: 600;
+}
+
+/* Job Discovery Queue Cards */
+.lead-queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lead-card {
+  background: var(--sugar-surface);
+  border: 1px solid var(--sugar-line);
+  border-left: 3.5px solid var(--sugar-accent);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.lead-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.lead-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lead-company {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--sugar-ink);
+}
+
+.lead-role {
+  font-size: 12px;
+  color: var(--sugar-ink-secondary);
+  margin-top: 2px;
+}
+
+.lead-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.lead-summary {
+  font-size: 11.5px;
+  color: var(--sugar-ink-secondary);
+  line-height: 1.5;
+  background: var(--sugar-canvas);
+  padding: 7px 9px;
+  border-radius: 8px;
+}
+
+.lead-referral-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--sugar-status-offer-bg);
+  color: var(--sugar-status-offer);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.lead-referral-code {
+  font-family: var(--sugar-font-mono);
+  font-weight: 700;
+}
+
+.lead-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.btn-sm {
+  height: 32px;
+  padding: 0 11px;
+  font-size: 12px;
+  border-radius: var(--sugar-radius-sm);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Fill Tab Context Banners & Stats */
+.copilot-banner {
+  padding: 10px 12px;
+  border-radius: var(--sugar-radius-md);
+  font-size: 12px;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.copilot-banner[hidden] {
+  display: none !important;
+}
+
+.copilot-banner.warning {
+  background: var(--sugar-status-offer-bg);
+  color: var(--sugar-status-offer);
+  border: 1px solid color-mix(in srgb, var(--sugar-status-offer) 25%, transparent);
+}
+
+.copilot-banner.referral {
+  background: var(--sugar-accent-soft);
+  color: var(--sugar-accent);
+  border: 1px solid color-mix(in srgb, var(--sugar-accent) 25%, transparent);
+}
+
+.copilot-banner.captcha {
+  background: var(--sugar-status-danger-bg);
+  color: var(--sugar-status-danger);
+  border: 1px solid color-mix(in srgb, var(--sugar-status-danger) 28%, transparent);
+}
+
+.copilot-banner-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stats-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.stat-card {
+  background: var(--sugar-surface);
+  padding: 10px 6px;
+  border-radius: var(--sugar-radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-value {
+  font-family: var(--sugar-font-display);
+  font-size: 20px;
+}
+
+.secondary-fill-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+/* Open Question Review Cards */
+.qa-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.qa-item-card {
+  padding: 10px;
+  border-radius: var(--sugar-radius-md);
+  background: var(--sugar-canvas);
+  border: 1px solid var(--sugar-line);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.qa-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sugar-ink);
+}
+
+/* Draggable PDF Resume Card */
+.pdf-drop-capsule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--sugar-radius-md);
+  border: 1.5px dashed color-mix(in srgb, var(--sugar-accent) 45%, var(--sugar-line));
+  background: color-mix(in srgb, var(--sugar-accent-soft) 45%, var(--sugar-surface));
+  cursor: grab;
+}
+
+.pdf-drop-capsule:active {
+  cursor: grabbing;
+}
+
+.pdf-file-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.pdf-file-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sugar-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pdf-file-hint {
+  font-size: 11px;
+  color: var(--sugar-muted);
+  margin-top: 2px;
+}
+
+/* Theme Swatch Selector */
+.sugar-theme-swatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sugar-swatch-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--sugar-surface);
+  box-shadow: 0 0 0 1px var(--sugar-line);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sugar-swatch-btn:hover {
+  transform: scale(1.1);
+}
+
+.sugar-swatch-btn.active {
+  box-shadow: 0 0 0 2px var(--sugar-accent);
+  transform: scale(1.12);
+}
+
+.empty-state-box {
+  padding: 18px 12px;
+  text-align: center;
+  border-radius: var(--sugar-radius-md);
+  background: var(--sugar-canvas);
+  border: 1px dashed var(--sugar-line);
+  color: var(--sugar-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}

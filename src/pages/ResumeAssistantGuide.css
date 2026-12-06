@@ -32,3 +32,35 @@
 
 .filler-page .filler-license{margin-top:28px;text-align:center;font-size:11px;line-height:18px;color:var(--ink-tertiary)}
 @media (max-width:600px){.filler-page .fill-form{grid-template-columns:1fr}.filler-page .filler-shot img{height:180px}}
+
+
+/* Copilot 云端搜岗与联动工作台 */
+.filler-page .copilot-hub-stack{display:flex;flex-direction:column;gap:18px}
+.filler-page .copilot-top-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.filler-page .copilot-card{padding:20px;display:flex;flex-direction:column;gap:14px}
+.filler-page .copilot-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.filler-page .copilot-card-head h3{margin:0 0 4px;font-size:16px;color:var(--ink)}
+.filler-page .copilot-card-head p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-secondary)}
+.filler-page .copilot-card-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.filler-page .copilot-device-list{display:flex;flex-direction:column;gap:8px}
+.filler-page .copilot-device-row{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:var(--radius-sm);background:var(--surface-muted);font-size:13px}
+.filler-page .copilot-inline-inputs{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:8px;align-items:center}
+.filler-page .copilot-control{height:38px;padding:0 12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);font-size:13px;width:100%}
+.filler-page .copilot-control:focus{outline:none;border-color:var(--accent)}
+.filler-page .copilot-profile-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-secondary)}
+.filler-page .copilot-hunt-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.filler-page .copilot-label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:var(--ink-secondary)}
+.filler-page .copilot-label.wide{grid-column:span 4}
+.filler-page .copilot-leads-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:4px}
+.filler-page .copilot-lead-item{padding:14px;border:1px solid var(--line);border-left:3.5px solid var(--accent);border-radius:var(--radius-md);background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.filler-page .copilot-lead-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.filler-page .copilot-lead-top strong{font-size:14.5px;color:var(--ink)}
+.filler-page .copilot-lead-top p{margin:2px 0 0;font-size:12.5px;color:var(--ink-secondary)}
+.filler-page .copilot-lead-summary{margin:0;padding:8px 10px;border-radius:8px;background:var(--surface-muted);font-size:12px;line-height:1.5;color:var(--ink-secondary)}
+.filler-page .copilot-lead-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto}
+@media (max-width:860px){
+  .filler-page .copilot-top-grid,.filler-page .copilot-leads-grid{grid-template-columns:1fr}
+  .filler-page .copilot-hunt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .filler-page .copilot-label.wide{grid-column:span 2}
+  .filler-page .copilot-inline-inputs{grid-template-columns:1fr}
+}
