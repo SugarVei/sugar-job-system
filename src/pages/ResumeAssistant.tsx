@@ -29,7 +29,6 @@ import {
   ChromeIcon,
   Mark,
   Modal,
-  ModuleTabs,
   type BrowserKind,
 } from "../components/guide/GuideKit";
 import { CopilotWorkspace } from "../components/resume-assistant/CopilotWorkspace";
@@ -37,7 +36,8 @@ import { CopilotWorkspace } from "../components/resume-assistant/CopilotWorkspac
 import "./SmartInformationEntry.css";
 import "./ResumeAssistantGuide.css";
 
-type GuideTab = "AI 搜岗与云同步" | "功能概览" | "安装与配置" | "操作演示" | "常见问题";
+type PrimaryMode = "工作台" | "使用指南";
+type GuideSection = "功能概览" | "安装与配置" | "操作演示" | "常见问题";
 type GuideDialog =
   | { kind: "download" }
   | { kind: "copy"; value: string }
@@ -45,7 +45,8 @@ type GuideDialog =
 type DemoField = { id: string; label: string; value: string | null; manual?: string };
 
 const DOWNLOAD = "/downloads/Sugar-Resume-Assistant-1.3.0.zip";
-const TABS: GuideTab[] = ["AI 搜岗与云同步", "功能概览", "安装与配置", "操作演示", "常见问题"];
+const PRIMARY_MODES: PrimaryMode[] = ["工作台", "使用指南"];
+const GUIDE_SECTIONS: GuideSection[] = ["功能概览", "安装与配置", "操作演示", "常见问题"];
 const STEPS = [
   { title: "下载并解压", short: "下载并解压", image: "" },
   { title: "安装到浏览器", short: "安装到浏览器", image: "install.png" },
@@ -163,7 +164,8 @@ function FillerPreview() {
 
 export default function ResumeAssistant() {
   const { setHeaderChrome } = useAppShell();
-  const [tab, setTab] = useState<GuideTab>("AI 搜岗与云同步"),
+  const [mode, setMode] = useState<PrimaryMode>("工作台"),
+    [guideSection, setGuideSection] = useState<GuideSection>("功能概览"),
     [step, setStep] = useState(0),
     [browser, setBrowser] = useState<BrowserKind>("Chrome"),
     [completed, setCompleted] = useState(new Set<number>());
@@ -200,7 +202,7 @@ export default function ResumeAssistant() {
     document
       .querySelector(".app-content-scroll")
       ?.scrollTo({ top: 0, behavior: "auto" });
-  }, [tab]);
+  }, [mode, guideSection]);
   const toast = (message: string) => {
     setNotice(message);
     clearTimeout(timer.current);
@@ -208,7 +210,8 @@ export default function ResumeAssistant() {
   };
   function guide(index = 0) {
     setStep(index);
-    setTab("安装与配置");
+    setMode("使用指南");
+    setGuideSection("安装与配置");
   }
   async function copy(value: string) {
     try {
@@ -222,7 +225,8 @@ export default function ResumeAssistant() {
     setCompleted((x) => new Set([...x, step]));
     if (step < 3) setStep(step + 1);
     else {
-      setTab("操作演示");
+      setMode("使用指南");
+      setGuideSection("操作演示");
       toast("准备好了，试试一次填表演示");
     }
   }
@@ -253,23 +257,77 @@ export default function ResumeAssistant() {
       `${q}${a}`.toLowerCase().includes(question.toLowerCase()),
   );
   const current = STEPS[step];
+  const primaryTabs = (
+    <div
+      className="copilot-segmented-tabs"
+      role="tablist"
+      aria-label="智能填表助手"
+      onKeyDown={(e) => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+        e.preventDefault();
+        const i = PRIMARY_MODES.indexOf(mode);
+        const next =
+          e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? PRIMARY_MODES.length - 1
+              : (i + (e.key === "ArrowRight" ? 1 : -1) + PRIMARY_MODES.length) %
+                PRIMARY_MODES.length;
+        setMode(PRIMARY_MODES[next]);
+        (e.currentTarget.children[next] as HTMLElement | undefined)?.focus();
+      }}
+    >
+      {PRIMARY_MODES.map((m, index) => (
+        <button
+          key={m}
+          id={`filler-tab-${index}`}
+          type="button"
+          role="tab"
+          tabIndex={mode === m ? 0 : -1}
+          aria-selected={mode === m}
+          aria-controls="module-content"
+          className={`copilot-seg-btn${mode === m ? " active" : ""}`}
+          onClick={() => setMode(m)}
+        >
+          {m}
+          {m === "使用指南" && (
+            <span className="copilot-seg-sub">安装 · 演示 · FAQ</span>
+          )}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <div className="smart-input-page filler-page">
-      <ModuleTabs
-        tabs={TABS}
-        value={tab}
-        onChange={setTab}
-        label="智能填表助手"
-        idPrefix="filler-tab"
-      />
       <div
         className="module-body"
         id="module-content"
         role="tabpanel"
-        aria-labelledby={`filler-tab-${TABS.indexOf(tab)}`}
+        aria-labelledby={`filler-tab-${PRIMARY_MODES.indexOf(mode)}`}
       >
-        {tab === "AI 搜岗与云同步" && <CopilotWorkspace onToast={toast} />}
-        {tab === "功能概览" && (
+        {mode === "工作台" ? (
+          <CopilotWorkspace onToast={toast} navSlot={primaryTabs} />
+        ) : (
+          <div className="copilot-fusion-bar">
+            {primaryTabs}
+            <div className="copilot-guide-subtabs" role="tablist" aria-label="使用指南子页面">
+              {GUIDE_SECTIONS.map((sec) => (
+                <button
+                  key={sec}
+                  type="button"
+                  role="tab"
+                  aria-selected={guideSection === sec}
+                  className={`copilot-subtab-btn${guideSection === sec ? " active" : ""}`}
+                  onClick={() => setGuideSection(sec)}
+                >
+                  {sec}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {mode === "使用指南" && guideSection === "功能概览" && (
           <>
             <section className="hero">
               <div className="hero-copy">
@@ -281,7 +339,7 @@ export default function ResumeAssistant() {
                   </button>
                   <button
                     className="text-button strong"
-                    onClick={() => setTab("操作演示")}
+                    onClick={() => setGuideSection("操作演示")}
                   >
                     操作演示 <ArrowRight size={16} />
                   </button>
@@ -312,7 +370,7 @@ export default function ResumeAssistant() {
             </section>
           </>
         )}
-        {tab === "安装与配置" && (
+        {mode === "使用指南" && guideSection === "安装与配置" && (
           <>
             <div className="view-heading">
               <div>
@@ -515,7 +573,7 @@ export default function ResumeAssistant() {
             </div>
           </>
         )}
-        {tab === "操作演示" && (
+        {mode === "使用指南" && guideSection === "操作演示" && (
           <>
             <div className="view-heading">
               <div>
@@ -654,7 +712,7 @@ export default function ResumeAssistant() {
             </div>
           </>
         )}
-        {tab === "常见问题" && (
+        {mode === "使用指南" && guideSection === "常见问题" && (
           <>
             <div className="faq-heading">
               <div>
@@ -728,7 +786,7 @@ export default function ResumeAssistant() {
                         {id === "submit" && (
                           <button
                             className="text-button"
-                            onClick={() => setTab("操作演示")}
+                            onClick={() => setGuideSection("操作演示")}
                           >
                             试试填表演示 <ArrowRight size={14} />
                           </button>
@@ -782,8 +840,7 @@ export default function ResumeAssistant() {
                 <span className="badge neutral">ZIP 安装包</span>
               </div>
               <p>
-                v1.3.0（Sugar Copilot 联动版），适用于电脑端 Chrome / Edge
-                114+。支持一键云端同步、全网搜岗队列、主观问答定制与投递回写。下载后先解压，再到浏览器扩展管理页加载。
+                v1.3.0（Sugar Copilot），适用于 Chrome / Edge 114+，支持云端同步、AI 搜岗与自动填表。下载后解压并在扩展管理页加载。
               </p>
               <BrowserSwitch browser={browser} setBrowser={setBrowser} />
               <a
