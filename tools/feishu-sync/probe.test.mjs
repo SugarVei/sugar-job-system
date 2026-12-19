@@ -40,6 +40,11 @@ test('selects the target sheet instead of unrelated sheets', () => {
   assert.equal(result.sheets.length, 1);
   assert.equal(result.sheets[0].name, '26、27校招汇总表');
 });
+test('finds the renamed 2027 sheet in a full workbook and refuses ambiguous targets', () => {
+  const full = { '📁2027校招汇总表': rows, '👩‍🎓实习汇总表': rows, '🚀央国企&事业单位名录': [['公司','链接']] };
+  assert.equal(validateWorkbook(workbook(full)).sheets[0].name, '📁2027校招汇总表');
+  assert.throws(() => validateWorkbook(workbook({ ...full, '26、27校招汇总表': rows })), /TARGET_SHEET_AMBIGUOUS/);
+});
 test('rejects login HTML disguised as an Excel download', () => {
   assert.throws(() => validateWorkbook(Buffer.from('<html>请登录</html>')), /INVALID_WORKBOOK/u);
 });

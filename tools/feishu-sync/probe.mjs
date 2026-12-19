@@ -10,7 +10,8 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 export const SOURCE_URL = 'https://yal2at57cvq.feishu.cn/base/GtSLbyyR3aCENOsJYC6cdlsVnih?share_id=b43f8a74d629482099b267bf16046475&table=tblH4au5rnBcqHgJ&view=vew8PFC7nG';
 export const TARGET_TABLE_ID = 'tblH4au5rnBcqHgJ';
 const MAX_BYTES = 20 * 1024 * 1024;
-const targetSheet = /26[、,，\s]*27.*校招汇总表/u;
+// The shared Base was renamed from “26、27校招汇总表” to “2027校招汇总表”.
+const targetSheet = /(?:^|[^\d])(?:26[、,，\s]*27|2027)\s*校招汇总表\s*$/u;
 
 export function validateWorkbook(bytes) {
   if (bytes.length < 4 || bytes.length > MAX_BYTES || bytes[0] !== 0x50 || bytes[1] !== 0x4b || bytes[2] !== 0x03 || bytes[3] !== 0x04) {
@@ -24,7 +25,8 @@ export function validateWorkbook(bytes) {
   }
   const selected = workbook.SheetNames.filter((name) => targetSheet.test(name));
   const names = selected.length ? selected : workbook.SheetNames.length === 1 ? workbook.SheetNames : [];
-  if (!names.length) throw new Error('TARGET_SHEET_MISSING: 未找到 26、27 校招汇总表。');
+  if (!names.length) throw new Error('TARGET_SHEET_MISSING: 未找到 2027 校招汇总表。');
+  if (names.length !== 1) throw new Error('TARGET_SHEET_AMBIGUOUS: 发现多张校招汇总表，请核实来源。');
   const sheets = names.map((name) => {
     const rows = XLSX.utils.sheet_to_json(workbook.Sheets[name], { header: 1, raw: false, defval: '', blankrows: false });
     const headerIndex = rows.slice(0, 30).findIndex((row) => row.some((cell) => /^(公司名称|企业名称)$/u.test(String(cell).trim()))
