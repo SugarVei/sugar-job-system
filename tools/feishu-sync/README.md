@@ -1,18 +1,18 @@
 # 飞书校招公司库自动同步
 
-招聘明细、面经双文档和当前定时配置见[生产同步维护说明](./recruitment-maintenance.md)。下文记录旧标准公司库的导出与会话续期流程。
+公司名单与三张招聘明细表共用一次飞书 Excel 导出。详见[生产同步维护说明](./recruitment-maintenance.md)。
 
-导出指定的「📁26、27校招汇总表」，校验 Excel 后复用网站现有的 27 届筛选、去重与字段合并规则，更新标准公司库。源表未出现的公司不会删除。
+从「📁2027校招汇总表」（原「26、27校招汇总表」）导出完整工作簿。公司名单沿用 27 届筛选、去重与字段合并规则。源表未出现的公司不会删除。
 
 ## 云端执行
 
-### 2026-11-04 更新
+### 执行时间和凭据
 
-- 招聘同步保留每天美东时间 08:17；新增 `.github/workflows/feishu-experience-sync.yml`，每周一美东时间 08:43 同步面经。GitHub 排队可能推迟实际运行时间。
-- 两个任务复用 `feishu-source-sync.yml`，串行读取同一个飞书账号。依赖安装不接触登录凭据；下载步骤只读取飞书会话，写库步骤只获得同步签名密钥。
+- 公司的云端任务为 `Feishu company catalog sync`，每天美东时间 08:17 触发。面经任务每小时第 43 分钟触发。GitHub 排队可能推迟执行。
+- 两个任务复用 `feishu-source-sync.yml`。同一来源的同步任务串行执行，面经与公司名单各自运行。招聘官方 API 工作流仅保留手动入口。
 - `FEISHU_SESSION_CIPHER_KEY` 是独立的 32 字节 Base64 AES-256-GCM 密钥，保存在 GitHub Secret。每次成功读取后保存更新的登录状态，仅将认证加密后的密文缓存到 GitHub Actions；不公开 Cookies、登录证明、密码、Excel 或原始浏览器状态。
 - `FEISHU_SESSION_GENERATION` 是仓库 Variable。手动登录续期并更新 `FEISHU_SESSION_GZIP_B64` 后，同时把它改为一个新的版本号，例如日期时间，以跳过旧会话缓存。
-- 新增 `FEISHU_RESOURCE_SYNC_URL` Variable 指向 `feishu-resource-sync` Edge Function；`FEISHU_EXPERIENCE_SYNC_ENABLED=true` 开启每周同步。
+- `FEISHU_RESOURCE_SYNC_URL` 指向 `feishu-resource-sync` Edge Function。`FEISHU_EXPERIENCE_SYNC_ENABLED=true` 开启面经同步。
 - 面经入口从侧栏“💎面经分享”实时发现，校验文档标题，连续滚动收集完整正文。按来源记录 ID 保持稳定，不把目录当成正文，不生成或改写原文。空内容、采集缺块或篇数大幅减少均拒绝发布。
 - `public.feishu_sync_resources` 提供只读共享快照和最近成功/失败时间。RLS 开启，网页账号不能写入；所有写入由签名 Edge Function 完成。失败只更新状态，保留上次正文和成功时间。
 - 网站分别显示招聘和面经同步状态，面经按云端快照读取，失败时保留已有内容。原文修改日期与同步检查日期分开显示。
@@ -24,13 +24,13 @@
 工作流为 `.github/workflows/feishu-catalog-sync.yml`，每天美东时间 08:17 运行，时区为 `America/New_York`，随夏令时调整；电脑无需开机。执行可能受 GitHub 队列影响。
 
 - `FEISHU_SESSION_GZIP_B64`：独立飞书登录会话，保存在 GitHub 加密 Secret。
-- `FEISHU_SYNC_SIGNING_KEY`：仅用于公司库同步的 Ed25519 私钥，保存在 GitHub 加密 Secret。
+- `FEISHU_SYNC_SIGNING_KEY` 用于为同步请求签名，保存在 GitHub 加密 Secret。
 - `FEISHU_CATALOG_SYNC_URL`：同步函数地址，保存在仓库 Variable。
 - `FEISHU_CATALOG_SYNC_ENABLED=true`：首次云端验证后开启每日运行。
 
 安装依赖时不提供凭据。下载步骤只获得飞书会话；写入步骤只获得签名私钥。数据库管理密钥留在 Supabase 函数内部，不传给 GitHub。工作流不上传登录状态、Excel 或浏览器跟踪作为公开产物。
 
-在 Actions 页面手动选择 `preview` 预览数量，或选择 `apply` 执行。源文件为空、缺列、损坏、会话失效或读取失败时停止，不发送数据库更新。所有公司变更通过一个数据库 upsert 事务完成；重复执行不会重复添加相同公司。
+在 Actions 页面选择 `company-catalog`。手动选择 `preview` 可查看公司与三类明细的增量，`apply` 执行导入。公司名单先独立合并，校招、实习、单位名录再一起校验和提交。若明细校验失败，已完成的公司名单导入仍然有效。详细数据和登录会话都不能上传为 Actions 产物。
 
 ## 本机验证与登录续期
 

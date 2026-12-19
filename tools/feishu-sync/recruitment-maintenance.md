@@ -29,9 +29,11 @@ node tools/feishu-sync/apply-reviewed-workbook.mjs verify latest.xlsx prepared
 
 ## 服务和配置
 
-现有 GitHub Actions 仓库 SugarVei/sugar-job-system 承担托管任务。旧 feishu-catalog-sync.yml 的每日旧库导出继续运行。新 feishu-recruitment-sync.yml 每小时第 7、22、37、52 分钟尝试飞书官方接口，逐表分页。feishu-experience-sync.yml 每小时第 43 分钟读取两个文档；手动触发可选 preview 或 apply。GitHub 的计划时间可能因为排队延后。已打开页面从本站读取版本，无需再次调用飞书。生产源编辑到页面的端到端延迟仍待应用授权及真实变更后测量。
+共享表格使用 `feishu-catalog-sync.yml` 每天美东时间 08:17 的完整 Excel 导出。公司名单合并后，`cloud-workbook.mjs` 通过签名接口按每页 500 条读取当前招聘基线，使用 `recruitment_workbook.py --automatic` 校验差异，按每批 250 条暂存。三类明细通过 `feishu_apply_workbook` 一次提交，再读回每条记录核验。自动流程禁止删除。发现歧义、缺失或异常变化时保留原明细并要求复核。预览模式不写入业务数据。导出日期按北京时间计算。
 
-绑定 Supabase 项目为 evnnkfclhxmjprttcmal。GitHub Actions Secrets 中新增 FEISHU_APP_ID、FEISHU_APP_SECRET，由能管理多维表格的人员给应用开放官方多维表格只读权限并授权此 Base 的三个完整表。这两项未配置时每个数据源记一次 FEISHU_APP_NOT_CONFIGURED，保留档案，工作流失败。无需提交应用密钥、第三方表副本或浏览器状态。已配置的 FEISHU_SYNC_SIGNING_KEY 用于 Ed25519 签名；Supabase 的 SUPABASE_URL、SUPABASE_SERVICE_ROLE_KEY 留在 Edge 环境内。
+`feishu-experience-sync.yml` 每小时第 43 分钟读取两个面经文档。GitHub 排队可能推迟执行。检查 Excel 导入结果时使用 `source_export_date`、`status` 和 `revision`。`last_success_at` 只记录官方 API 的成功时间。
+
+官方 API 仅保留手动入口 `feishu-recruitment-sync.yml`。只有表格管理员已授权应用读取三张完整表，且配置好 FEISHU_APP_ID 和 FEISHU_APP_SECRET 后才可切换。官方 API 首次成功会阻止 Excel 覆盖，切换前需调整每日任务。FEISHU_SYNC_SIGNING_KEY 用于 Ed25519 签名。SUPABASE_URL 和 SUPABASE_SERVICE_ROLE_KEY 留在 Edge 环境内。
 
 面经复用已配置的 FEISHU_SESSION_GZIP_B64、FEISHU_SESSION_CIPHER_KEY、FEISHU_SYNC_SIGNING_KEY（Actions Secrets），以及 FEISHU_EXPERIENCE_SYNC_ENABLED、FEISHU_SESSION_GENERATION、FEISHU_ACCOUNT_DISPLAY_NAME 和 FEISHU_RESOURCE_SYNC_URL（GitHub Variables）。旧公司库另使用 FEISHU_CATALOG_SYNC_URL、FEISHU_CATALOG_SYNC_ENABLED。人工重新验证导出会话的步骤见同目录 README。招聘官方 API 授权与浏览器导出授权独立。
 

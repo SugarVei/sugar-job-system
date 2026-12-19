@@ -94,9 +94,25 @@ async function findExport(page) {
   ]);
 }
 
-export async function ensureSourceLogin(page) {
-  await page.locator('.suite-more-menu button[data-e2e="suite-more-btn"]:visible, button.more-btn:not(.header-ssr-layout-component-MoreBtn):visible').first().waitFor({ timeout: 90_000 });
+const moreMenu = page => page.locator('.suite-more-menu button[data-e2e="suite-more-btn"]:visible, button.more-btn:not(.header-ssr-layout-component-MoreBtn):not(.header-ssr-layout-stage-0):visible').first();
+const loginError = page => page.locator('.ud__dialog__wrap:visible, [role="dialog"]:visible')
+  .filter({hasText:/登录[\s\S]{0,30}(?:账号|帐号)[\s\S]{0,20}异常|登录[\s\S]{0,18}失效/u}).first();
+
+export async function ensureSourceLogin(page, refreshed = false) {
   const login = page.getByText('登录/注册', { exact: true });
+  const problem = loginError(page);
+  await moreMenu(page).or(page.getByText('登录/注册', {exact:true}).filter({visible:true})).or(problem).first().waitFor({timeout:90_000});
+  if (await problem.isVisible()) {
+    const button = problem.getByRole('button', {name:'刷新',exact:true});
+    if (refreshed || !await button.isVisible()) throw new Error('INTERACTIVE_LOGIN_REQUIRED: 飞书要求重新验证。');
+    console.log('Feishu requested a page refresh. Checking authorization again.');
+    const oldDocument = await page.locator('html').elementHandle();
+    await button.click();
+    await oldDocument.waitForElementState('hidden',{timeout:8_000}).catch(()=>{});
+    await problem.waitFor({state:'hidden',timeout:20_000});
+    await page.waitForLoadState('domcontentloaded');
+    return ensureSourceLogin(page,true);
+  }
   if (!await login.isVisible()) return;
   const accountName = process.env.FEISHU_ACCOUNT_DISPLAY_NAME;
   if (!accountName) throw new Error('ACCOUNT_SELECTION_NOT_CONFIGURED');
@@ -132,12 +148,12 @@ export async function openExportMenu(page) {
   // Feishu can leave the SSR header mounted beside the hydrated header.
   // Exclude its placeholder even after stage-0 disappears, and select only a
   // visible live button so duplicate/hidden headers cannot break strict mode.
-  const menu = page.locator('.suite-more-menu button[data-e2e="suite-more-btn"]:visible, button.more-btn:not(.header-ssr-layout-component-MoreBtn):not(.header-ssr-layout-stage-0):visible').first();
+  const menu = moreMenu(page);
   await menu.waitFor({ state: 'visible', timeout: 90_000 });
   const direct = await findExport(page);
   if (direct) return direct;
   for (let attempt = 0; attempt < 3; attempt++) {
-    await menu.click();
+    await menu.click({timeout:10_000});
     await page.getByText(/^(导出|Export)$/iu, { exact: true }).first().waitFor({ state: 'visible', timeout: 10_000 }).catch(() => {});
     const item = await findExport(page);
     if (item) return item;
@@ -284,7 +300,15 @@ export async function main(command = process.argv[2]) {
       return;
     }
     await ensureSourceLogin(page);
-    const download = await downloadWorkbook(page);
+    let download;
+    try { download = await downloadWorkbook(page); }
+    catch (error) {
+      // The login dialog can arrive after the header. Only use Feishu's own
+      // refresh action. Never accept an agreement or dismiss verification.
+      if (!await loginError(page).isVisible()) throw error;
+      await ensureSourceLogin(page);
+      download = await downloadWorkbook(page);
+    }
     const pending = join(output, 'catalog.pending.xlsx');
     await download.saveAs(pending);
     const report = validateWorkbook(await readFile(pending));
