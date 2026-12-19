@@ -1,12 +1,12 @@
-name: Feishu recruitment records
+name: Feishu recruitment records (manual API)
 on:
-  schedule:
-    - cron: '7,22,37,52 * * * *'
+  # The shared Base allows browser exports. The daily company workflow
+  # imports the full workbook, including all three recruitment tables.
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: source-recruitment-records
+  group: feishu-authenticated-source-company-catalog
   cancel-in-progress: false
 jobs:
   synchronize:
@@ -24,4 +24,9 @@ jobs:
           FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
           FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
           FEISHU_SYNC_SIGNING_KEY: ${{ secrets.FEISHU_SYNC_SIGNING_KEY }}
-        run: node tools/feishu-sync/recruitment-api.mjs
+        run: |
+          if [ -z "$FEISHU_APP_ID" ] || [ -z "$FEISHU_APP_SECRET" ]; then
+            echo "::error::The API is not configured. Use Feishu company catalog sync for the shared Excel workbook."
+            exit 1
+          fi
+          node tools/feishu-sync/recruitment-api.mjs

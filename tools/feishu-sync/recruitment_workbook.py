@@ -209,7 +209,7 @@ def evidence_keys(f, kind):
         yield "company-announcement-roles", (company,f["officialUrl"],roles)
 
 
-def reconcile(kind, previous, current):
+def reconcile(kind, previous, current, automatic=False):
     old = {r["id"]: r["fields"] for r in previous}
     if len(old) != len(previous) or any(r["kind"] != kind or not r["id"].startswith("archive:") for r in previous):
         raise ValueError("Baseline must be a unique same-kind workbook snapshot")
@@ -223,17 +223,23 @@ def reconcile(kind, previous, current):
         del candidates[i]
         rules[rule] += 1
 
-    def exact_key_phase(key, label):
+    def exact_key_phase(key, label, pair_duplicates=False):
         left, right = defaultdict(list), defaultdict(list)
         for identity in remaining:
             left[key(old[identity])].append(identity)
         for i,item in candidates.items():
             right[key(item["fields"])].append(i)
         for signature, indexes in right.items():
-            if len(indexes) == len(left.get(signature, ())) == 1:
-                pair(indexes[0], left[signature][0], label)
+            identities = left.get(signature, ())
+            if pair_duplicates:
+                # Only fully identical business records are interchangeable. Use
+                # the workbook order and sorted prior IDs, never set/DB order.
+                for i, identity in zip(indexes, sorted(identities)):
+                    pair(i, identity, label)
+            elif len(indexes) == len(identities) == 1:
+                pair(indexes[0], identities[0], label)
 
-    exact_key_phase(lambda f: tuple(sorted(business(f).items())), "identicalFields")
+    exact_key_phase(lambda f: tuple(sorted(business(f).items())), "identicalFields", automatic)
     exact_key_phase(common_core, "identicalCore")
     # Never infer an update if independent matching rules point at different records.
     left, right = defaultdict(list), defaultdict(list)
@@ -251,8 +257,13 @@ def reconcile(kind, previous, current):
         if len(ids) == len(indexes) == 1:
             proposals[indexes[0]].add(ids[0])
             inverse[ids[0]].add(indexes[0])
+    if automatic:
+        # A single strong proposal must not hide competing, non-unique evidence.
+        for i,ids in conflicts.items():
+            for identity in ids:
+                inverse[identity].add(i)
     for i,ids in proposals.items():
-        if len(ids) == 1:
+        if len(ids) == 1 and (not automatic or conflicts[i] == ids):
             identity = next(iter(ids))
             if len(inverse[identity]) == 1:
                 pair(i, identity, "uniqueCorroborated")
@@ -261,10 +272,19 @@ def reconcile(kind, previous, current):
     changed_ids, same_ids, added_ids = [], [], []
     changed_columns = Counter()
     changed_core = 0
+    reserved = set(old) | {row["id"] for row in current}
     for i,row in enumerate(current):
         if i not in matched:
             if row["id"] in old:
-                raise ValueError("Unmatched row collides with a baseline identity")
+                if not automatic or row["id"] in remaining:
+                    raise ValueError("Unmatched row collides with a baseline identity")
+                # A moved record already retained this ID. Never overwrite it
+                # when a new row occupies its old position on a same-day retry.
+                suffix = 1
+                while f"{row['id']}:new{suffix}" in reserved:
+                    suffix += 1
+                row["id"] = f"{row['id']}:new{suffix}"
+                reserved.add(row["id"])
             added_ids.append(row["id"])
             continue
         row["id"] = identity = matched[i]
@@ -294,7 +314,33 @@ def write_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False,separators=(",",":")),encoding="utf8")
 
 
-def prepare(book_path, baseline, output, export_date, tables):
+def check_automatic(kind, previous, items, summary, export_date):
+    # Excel carries no stable Feishu record IDs. Missing records can only be
+    # retired after review, even when total row counts stayed the same.
+    if not previous:
+        raise ValueError(f"{kind}: automatic import requires a nonempty baseline")
+    if summary["ambiguous"] or summary["missingIds"]:
+        raise ValueError(f"{kind}: review required, ambiguous={summary['ambiguous']} missing={summary['missing']}")
+    if summary["added"] + summary["changed"] > max(10, len(previous) // 4):
+        raise ValueError(f"{kind}: unexpected volume of additions or changes, review required")
+    prior = {row["id"]:row["fields"] for row in previous}
+    if any((fields.get("sourceExportDate") or "") > export_date for fields in prior.values()):
+        raise ValueError(f"{kind}: export predates published records")
+    # A renamed or stripped column can affect a small minority of rows.
+    populated, lost = Counter(), Counter()
+    for row in items:
+        fields = row["fields"]
+        if not fields.get("company"):
+            raise ValueError(f"{kind}: missing company")
+        if row["id"] in prior:
+            keys = business(prior[row["id"]]).keys()
+            populated.update(keys)
+            lost.update(k for k in keys if not fields.get(k))
+    if any(n >= 5 and lost[key] * 2 > n for key,n in populated.items()):
+        raise ValueError(f"{kind}: unexpected loss of populated fields, review required")
+
+
+def prepare(book_path, baseline, output, export_date, tables, automatic=False):
     repo = Path(__file__).resolve().parents[2]
     if output.resolve().is_relative_to(repo) or output.resolve() == baseline.resolve():
         raise ValueError("Use a separate private output directory outside the repository")
@@ -326,7 +372,9 @@ def prepare(book_path, baseline, output, export_date, tables):
             if not items:
                 raise ValueError("Empty recruitment sheet: " + kind)
             previous = load_json(baseline/(kind+".json"))
-            summary = reconcile(kind, previous, items)
+            summary = reconcile(kind, previous, items, automatic=automatic)
+            if automatic:
+                check_automatic(kind, previous, items, summary, export_date)
             summary.update(sheet=sheet.title,sourceColumns=header,**counts)
             reports[kind] = summary
             result[kind] = items
@@ -357,10 +405,11 @@ if __name__ == "__main__":
     for name in ("workbook","baseline","output"):
         cli.add_argument(name,type=Path)
     cli.add_argument("--export-date",required=True)
+    cli.add_argument("--automatic", action="store_true", help="Require a safe update to all three sheets without archiving any records")
     for kind in KINDS:
         cli.add_argument("--"+kind+"-table",help="Verified visible source table ID")
     args = cli.parse_args()
     result = prepare(args.workbook, args.baseline, args.output, args.export_date,
-                     {k:getattr(args,k+"_table") for k in KINDS})
+                     {k:getattr(args,k+"_table") for k in KINDS}, automatic=args.automatic)
     for k,s in result["byKind"].items():
         print(k, {key:s[key] for key in ("count","added","changed","unchanged","missing","ambiguous")})

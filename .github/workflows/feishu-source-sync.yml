@@ -43,6 +43,12 @@ jobs:
           npm ci --prefix tools/feishu-sync --omit=dev --ignore-scripts --no-audit --no-fund
           cd tools/feishu-sync
           npx playwright install --with-deps chromium
+      - name: Install the Excel reader in an isolated environment
+        if: inputs.resource == 'company-catalog'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/feishu-python"
+          "$RUNNER_TEMP/feishu-python/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tools/feishu-sync/requirements.txt
+          echo "$RUNNER_TEMP/feishu-python/bin" >> "$GITHUB_PATH"
       - name: Restore encrypted renewed login session
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
@@ -81,7 +87,7 @@ jobs:
         with:
           path: ${{ env.FEISHU_SESSION_CACHE_DIR }}
           key: ${{ runner.os }}-feishu-session-v2-${{ vars.FEISHU_SESSION_GENERATION }}-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Apply company changes
+      - name: Preview or apply company changes
         if: inputs.resource == 'company-catalog'
         env:
           FEISHU_SYNC_SIGNING_KEY: ${{ secrets.FEISHU_SYNC_SIGNING_KEY }}
@@ -103,3 +109,9 @@ jobs:
           FEISHU_RESOURCE_SYNC_URL: ${{ vars.FEISHU_RESOURCE_SYNC_URL }}
           SYNC_RESOURCE: ${{ inputs.resource }}
         run: node tools/feishu-sync/resource-sync.mjs "$SYNC_RESOURCE" failure
+      - name: Reconcile all three recruitment sheets from the same export
+        if: success() && inputs.resource == 'company-catalog'
+        env:
+          FEISHU_SYNC_SIGNING_KEY: ${{ secrets.FEISHU_SYNC_SIGNING_KEY }}
+          SYNC_MODE: ${{ inputs.mode }}
+        run: node tools/feishu-sync/cloud-workbook.mjs "$SYNC_MODE"
