@@ -70,7 +70,7 @@ node --experimental-strip-types --import ./scripts/register-ts-ext.mjs tools/fei
 ## 验证命令
 
 - 根目录 `npm test`：现有功能及同步签名、分页、字段保留、重复执行、失败停止。
-- 本目录 `npm test`：有效 Excel、错误工作表、空表、缺列、损坏文件和登录 HTML。
+- 本目录 `npm test` 覆盖工作簿完整性、签名校验、分页一致性和数据库事务回滚。安装 `requirements.txt` 的依赖后，用 `python -B -m unittest test_recruitment_workbook` 检查明细匹配和异常保护。
 - 根目录 `npm run lint`、`npm run build`。
 
 实现参考：[Playwright 登录状态](https://playwright.dev/docs/auth)、[下载事件](https://playwright.dev/docs/downloads)、[GitHub 定时工作流](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onschedule)。

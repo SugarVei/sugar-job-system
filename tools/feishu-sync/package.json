@@ -6,7 +6,7 @@
     "login": "node probe.mjs login",
     "inspect": "node probe.mjs inspect",
     "export": "node probe.mjs export",
-    "test": "node --test probe.test.mjs session-cache.test.mjs recruitment-api.test.mjs"
+    "test": "node --experimental-strip-types --import ../../scripts/register-ts-ext.mjs --test probe.test.mjs session-cache.test.mjs recruitment-api.test.mjs workbook-edge.test.mjs cloud-workbook.test.mjs"
   },
   "dependencies": {
     "playwright": "1.64.1",
